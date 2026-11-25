@@ -3,21 +3,21 @@
 using namespace geode::prelude;
 
 namespace DefaultObjectOptions {
-    void ObjectOptions::addOption(int iD, std::string_view customString) {
-        m_options[iD].append(fmt::format(",{}", customString));
+    void ObjectOptions::addOption(int id, std::string_view customString) {
+        m_options[id].append(fmt::format(",{}", customString));
 
-        if (!iD) {
+        if (!id) {
             m_defaultOption = true;
         }
     }
 
-    bool ObjectOptions::idHasOptions(int iD) const {
-        return iD >= 0 && iD < m_options.size() && m_options[iD].size();
+    bool ObjectOptions::idHasOptions(int id) const {
+        return id >= 0 && id < m_options.size() && m_options[id].size();
     }
     // starts with ,
-    std::string ObjectOptions::getOptionsStringForID(int iD) const {
-        if (iD >= 0 && iD < m_options.size()) {
-            return m_options[iD];
+    std::string ObjectOptions::getOptionsStringForID(int id) const {
+        if (id >= 0 && id < m_options.size()) {
+            return m_options[id];
         }
 
         return "";

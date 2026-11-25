@@ -30,7 +30,7 @@ namespace TextObjectUtils {
         if (!GD::CustomizeObjectLayer::init(object, objects)) {
             return false;
         }
-    
+
         if (!m_textInput || !TextObjectUtils::enabled()) {
             return true;
         }

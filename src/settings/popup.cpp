@@ -375,8 +375,8 @@ namespace sillyedit::settings {
 
         this->scheduleUpdate();
 
-        this->addEventListener(SettingWithReloadChanged(), [this] (std::string iD, SettingReload reload) {
-            m_reloadSettingsActivated[iD] = reload;
+        this->addEventListener(SettingWithReloadChanged(), [this] (std::string id, SettingReload reload) {
+            m_reloadSettingsActivated[id] = reload;
         });
 
         nwo5::settings::listenForAllSavedSettingChanges(this, [this] (std::string_view, GenericSetting* setting) {

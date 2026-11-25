@@ -4,8 +4,8 @@
 using namespace geode::prelude;
 
 namespace sillyedit::features {
-    FeatureBase* FeatureManager::getFeature(geode::ZStringView iD) {
-        const auto it = m_features.find(iD);
+    FeatureBase* FeatureManager::getFeature(geode::ZStringView id) {
+        const auto it = m_features.find(id);
 
         if (it != m_features.end()) {
             return (*it).second;

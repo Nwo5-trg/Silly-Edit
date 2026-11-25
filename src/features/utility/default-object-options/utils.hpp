@@ -14,26 +14,26 @@ namespace DefaultObjectOptions {
         static constexpr size_t DEFAULT_OPTION_ID = 0;
 
         template<typename T>
-        void addOption(int iD, int key, T val) {
-            m_options[iD].append(fmt::format(",{},{}", key, val));
+        void addOption(int id, int key, T val) {
+            m_options[id].append(fmt::format(",{},{}", key, val));
 
-            if (!iD) {
+            if (!id) {
                 m_defaultOption = true;
             }
         }
         template<>
-        void addOption<bool>(int iD, int key, bool val) {
-            m_options[iD].append(fmt::format(",{},{}", key, static_cast<int>(val)));
+        void addOption<bool>(int id, int key, bool val) {
+            m_options[id].append(fmt::format(",{},{}", key, static_cast<int>(val)));
 
-            if (!iD) {
+            if (!id) {
                 m_defaultOption = true;
             }
         }
-        void addOption(int iD, std::string_view customString);
+        void addOption(int id, std::string_view customString);
 
-        bool idHasOptions(int iD) const;
+        bool idHasOptions(int id) const;
         // starts with ,
-        std::string getOptionsStringForID(int iD) const;
+        std::string getOptionsStringForID(int id) const;
 
         bool defaultExists() const;
         // starts with ,

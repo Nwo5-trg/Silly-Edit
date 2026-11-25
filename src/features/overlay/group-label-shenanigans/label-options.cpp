@@ -7,19 +7,19 @@ namespace GroupLabelShenanigans {
         this->reset();
     }
 
-    void LabelOptions::addConfig(int iD, const ObjectConfig& config) {
-        if (iD < m_objectConfigs.size() && iD > 0) {
-            m_objectConfigs[iD] = config;
+    void LabelOptions::addConfig(int id, const ObjectConfig& config) {
+        if (id < m_objectConfigs.size() && id > 0) {
+            m_objectConfigs[id] = config;
         }
     }
-    void LabelOptions::addExtra(int iD, const ExtraConfig& config) {
-        if (iD < m_extraConfigs.size() && iD > 0) {
-            m_extraConfigs[iD] = config;
+    void LabelOptions::addExtra(int id, const ExtraConfig& config) {
+        if (id < m_extraConfigs.size() && id > 0) {
+            m_extraConfigs[id] = config;
         }
     }
-    void LabelOptions::blacklist(int iD) {
-        if (iD < m_blacklist.size() && iD > 0) {
-            m_blacklist[iD] = true;
+    void LabelOptions::blacklist(int id) {
+        if (id < m_blacklist.size() && id > 0) {
+            m_blacklist[id] = true;
         }
     }
 

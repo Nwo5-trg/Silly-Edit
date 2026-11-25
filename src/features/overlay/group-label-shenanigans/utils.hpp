@@ -41,9 +41,9 @@ namespace GroupLabelShenanigans {
 
         LabelOptions();
         
-        void addConfig(int iD, const ObjectConfig& config);
+        void addConfig(int id, const ObjectConfig& config);
         void addExtra(int id, const ExtraConfig& config);
-        void blacklist(int iD);
+        void blacklist(int id);
 
         void stringForObject(char* buf, GameObject* obj);
         std::optional<cocos2d::ccColor4B> extraForObject(GameObject* obj);

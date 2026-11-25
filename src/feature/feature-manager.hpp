@@ -14,7 +14,7 @@ namespace sillyedit::features {
             return &inst;
         }
 
-        FeatureBase* getFeature(geode::ZStringView iD);
+        FeatureBase* getFeature(geode::ZStringView id);
         const geode::utils::StringMap<FeatureBase*>& getFeatures() const;
 
         void registerFeature(FeatureBase* feature);

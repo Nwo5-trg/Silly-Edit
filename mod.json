@@ -1,5 +1,5 @@
 {
-    "geode": "6.0.0-alpha.1",
+    "geode": "6.0.0-alpha.2",
     "gd": {
         "win": "2.2091",
         "mac": "2.2091",
@@ -19,7 +19,8 @@
         "geode.node-ids": ">=1.23.3",
         "nwo5.silly-api": ">=3.0.0",
         "alphalaneous.editortab_api": ">=v3.0.0",
-        "alphalaneous.alphas-ui-pack": ">=v1.5.0"
+        "alphalaneous.alphas-ui-pack": ">=v1.5.0",
+        "alphalaneous.level-storage-api": ">=v2.0.0"
     },
     "api": {
         "include": [

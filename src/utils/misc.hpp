@@ -74,7 +74,7 @@ namespace sillyedit::utils {
 
     // should mayb move these to sillyapi
     inline constexpr cocos2d::CCPoint TRIGGER_BODY_OFFSET{0.0f, -4.0f};
-    bool triggerHasBodyOffset(int iD);
+    bool triggerHasBodyOffset(int id);
 
     bool weightedFuzzyMatch(geode::ZStringView str, geode::ZStringView query, double wight, double& out);
 

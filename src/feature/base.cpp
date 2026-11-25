@@ -4,8 +4,8 @@
 using namespace geode::prelude;
 
 namespace sillyedit::features {
-    FeatureBase::FeatureBase(FeatureEnum enum) {
-        m_id = enum;
+    FeatureBase::FeatureBase(FeatureEnum val) {
+        m_id = val;
         
         FeatureManager::get()->registerFeature(this);
     }

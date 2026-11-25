@@ -23,8 +23,8 @@ namespace sillyedit::utils {
         return true;
     }
 
-    bool triggerHasBodyOffset(int iD) {
-        switch (iD) {
+    bool triggerHasBodyOffset(int id) {
+        switch (id) {
             case 22: [[fallthrough]];
             case 24: [[fallthrough]];
             case 23: [[fallthrough]];
@@ -46,7 +46,7 @@ namespace sillyedit::utils {
             default: {};
         }
 
-        return trigger::is(iD);
+        return trigger::is(id);
     }
 
     bool weightedFuzzyMatch(geode::ZStringView str, geode::ZStringView query, double wight, double& out) {

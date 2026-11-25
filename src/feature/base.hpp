@@ -60,7 +60,7 @@ namespace sillyedit::features {
 
         friend class FeatureManager;
     public:
-        FeatureBase(FeatureEnum enum);
+        FeatureBase(FeatureEnum val);
         ~FeatureBase();
 
         // lol

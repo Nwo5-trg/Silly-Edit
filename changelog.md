@@ -3,13 +3,16 @@
 
 **Added**
 
-- mobile (android) support again
+- mobile (android because im not finding a million ios bindings rn) support again
 - trigger indicators buttons to view tab
 - some dependencies
 
 **Changed**
-- renamed object tab icons to icon tweaks and added some new features >:3
+- renamed object tab icons to icon tweaks and added some new features
 - reworked some ui
+
+**Fixed**
+- api oops (also made it optional)
 
 **Removed**
 - hide ui feature
@@ -17,7 +20,8 @@
 
 **Internal**
 - rewrote settings
-- use geode::Button in all ui
+- use geode::Button/geode::Toggler in all ui
+- a bunch of stuff for 2.2091
 
 ## v0.1.0-beta.13
 **Added**

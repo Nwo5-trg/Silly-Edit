@@ -48,12 +48,12 @@ namespace sillyedit::utils {
             return ret;
         }
 
-        void scrollWheel(float y, float x) {
+        bool scrollWheel(float y, float x) {
             if (shouldBlockScrolling()) {
-                return;
+                return false;
             }
 
-            EditorUI::scrollWheel(y, x);
+            return EditorUI::scrollWheel(y, x);
         }
     };
 
@@ -67,16 +67,16 @@ namespace sillyedit::utils {
             CCLayer* hiddenLayer = nullptr;
         };
 
-        CCLayer* createLayer(std::string_view iD, int z) {
+        CCLayer* createLayer(std::string_view id, int z) {
             return Setup(CCLayer::create())
-                .id(iD)
+                .id(id)
                 .pos(CCPointZero)
                 .order(z)
                 .parent(m_objectLayer);
         }
-        SillyDrawNode* createDrawNode(std::string_view iD, CCNode* parent) {
+        SillyDrawNode* createDrawNode(std::string_view id, CCNode* parent) {
             return Setup(SillyDrawNode::create())
-                .id(iD)
+                .id(id)
                 .pos(CCPointZero)
                 .parent(parent);
         }

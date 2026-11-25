@@ -20,9 +20,8 @@
         FEATURE(BetterScale) \
         FEATURE(EditorPositionBar) \
         FEATURE(BetterLayers) \
-        FEATURE(ObjectTabIcons) \
+        FEATURE(IconTweaks) \
         FEATURE(BetterEditMenu) \
-        FEATURE(HideUI) \
     TITLE(Utility) \
         FEATURE(DefaultObjectOptions) \
         FEATURE(SelectionUtils) \
@@ -104,9 +103,9 @@ namespace sillyedit::features {
             return toString(*this);
         }
 
-        static std::optional<FeatureEnum> fromString(std::string_view iD) {
-            #define FEATURE(feature) if (iD == feature ) return FeatureEnum:: feature ;
-            #define TITLE(title) if (iD == GEODE_CONCAT( title , Title) ) return FeatureEnum:: GEODE_CONCAT( title , Title) ;
+        static std::optional<FeatureEnum> fromString(std::string_view id) {
+            #define FEATURE(feature) if (id == feature ) return FeatureEnum:: feature ;
+            #define TITLE(title) if (id == GEODE_CONCAT( title , Title) ) return FeatureEnum:: GEODE_CONCAT( title , Title) ;
                 SILLYEDIT_FEATURE_LIST
             #undef TITLE
             #undef FEATURE
@@ -125,8 +124,8 @@ namespace sillyedit::features {
         }
     };
 
-    #define FEATURE(feature) inline constexpr FeatureEnum feature = FeatureEnum::Order:: feature ;
-    #define TITLE(title) inline constexpr FeatureEnum GEODE_CONCAT(title , Title) = FeatureEnum::Order:: GEODE_CONCAT(title , Title);
+    #define FEATURE(feature) inline constexpr FeatureEnum FeatureEnum:: feature = FeatureEnum::Order:: feature ;
+    #define TITLE(title) inline constexpr FeatureEnum FeatureEnum:: GEODE_CONCAT( title , Title) = FeatureEnum::Order:: GEODE_CONCAT(title , Title);
         SILLYEDIT_FEATURE_LIST
     #undef TITLE
     #undef FEATURE
