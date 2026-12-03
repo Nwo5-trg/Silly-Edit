@@ -8,7 +8,7 @@ using namespace nwo5::ui::prelude;
 
 namespace sillyedit::settings {
     bool SettingsPopup::init() {
-        if (!Popup::init(SIZE.width, SIZE.height, ui::sprite::EMPTY_BACKGROUND)) {
+        if (!Popup::init(SIZE.width, SIZE.height, resources::sprite::EMPTY_BACKGROUND)) {
             return false;
         }
 
@@ -24,7 +24,7 @@ namespace sillyedit::settings {
             .id("settings-popup"_spr)
             .opacity(sillyedit::settings::popupOverlayOpacity.get());
 
-        m_background = ui::spr("game_bg_13_001.png");
+        m_background = ui::sprite("game_bg_13_001.png");
 
         Setup(m_background)
             .id("background"_spr)
@@ -63,7 +63,7 @@ namespace sillyedit::settings {
                 .grow()
             )
                 .children(
-                    ui::sprFrame(ui::frame::WARNING)
+                    ui::spriteFrame(resources::frame::WARNING)
                         .scaleToFit(INCOMPAT_WARNING_HEIGHT),
                     ui::label("Potential Incompat", Font::Gold)
                         .scaleHeightToFit(INCOMPAT_WARNING_HEIGHT * (3.0f/4.0f))
@@ -73,7 +73,7 @@ namespace sillyedit::settings {
             .id("incompat-warning-button")
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Feature potentially conflicting with installed mods, click for more info"));
 
-        m_topShadow = ui::sprFrame("d_gradient_c_01_001.png")
+        m_topShadow = ui::spriteFrame("d_gradient_c_01_001.png")
             .id("shadow"_spr)
             .layoutAnchor(Anchor::Bottom)
             .anchor(Anchor::Top)
@@ -108,13 +108,13 @@ namespace sillyedit::settings {
                             .scaleHeightToFit(TOP_BAR_BUTTON_SIZE)
                             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Reset all settings")),
                         ui::circleButtonFrame(
-                            ui::frame::FOLDER, CircleBaseColor::Green, this, menu_selector(SettingsPopup::onOpenConfigDir)
+                            resources::frame::FOLDER, CircleBaseColor::Green, this, menu_selector(SettingsPopup::onOpenConfigDir)
                         )
                             .id("config-dir-button"_spr)
                             .scaleToFit(TOP_BAR_BUTTON_SIZE)
                             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Open config dir")),
                         ui::circleButtonFrame(
-                            ui::frame::SAVE, CircleBaseColor::Green, this, menu_selector(SettingsPopup::onOpenSaveDir)
+                            resources::frame::SAVE, CircleBaseColor::Green, this, menu_selector(SettingsPopup::onOpenSaveDir)
                         )
                             .id("save-dir-button"_spr)
                             .scaleToFit(TOP_BAR_BUTTON_SIZE)
@@ -262,7 +262,7 @@ namespace sillyedit::settings {
                 .height(FEATURE_LABEL_HEIGHT)
                 .anchor(Anchor::Left)
                 .children(
-                    ui::spr(category->logo())
+                    ui::sprite(category->logo())
                         .scaleHeightToFit(FEATURE_LABEL_HEIGHT),
                     Setup(featureButton)
                         .scaleHeightToFit(FEATURE_LABEL_HEIGHT)
@@ -287,12 +287,12 @@ namespace sillyedit::settings {
             .order(1)
             .parent(m_settingsScroll);
 
-        auto searchSpacer = *ui::sprFrame("edit_vLine_001.png")
+        auto searchSpacer = *ui::spriteFrame("edit_vLine_001.png")
             .id("search-spacer"_spr)
             .stretchToFit(1.0f, FLOATING_MENU_BUTTON_SIZE)
             .hide();
 
-        auto searchCycleDownButton = *ui::buttonFrame(ui::frame::BLUE_ARROW, this, menu_selector(SettingsPopup::onCycleSearch))
+        auto searchCycleDownButton = *ui::buttonFrame(resources::frame::BLUE_ARROW, this, menu_selector(SettingsPopup::onCycleSearch))
             .id("search-cycle-down-button"_spr)
             .tag(SearchCycleArrow::Down)
             .rotation(-90.0f)
@@ -300,7 +300,7 @@ namespace sillyedit::settings {
             .hide()
             .layoutPrevGap(SEARCH_CYCLE_BUTTON_GAP);
 
-        auto searchCycleUpButton = *ui::buttonFrame(ui::frame::BLUE_ARROW, this, menu_selector(SettingsPopup::onCycleSearch))
+        auto searchCycleUpButton = *ui::buttonFrame(resources::frame::BLUE_ARROW, this, menu_selector(SettingsPopup::onCycleSearch))
             .id("search-cycle-up-button"_spr)
             .tag(SearchCycleArrow::Up)
             .rotation(90.0f)
@@ -353,7 +353,7 @@ namespace sillyedit::settings {
                             .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
                             .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING, POPUP_OFFSET + PADDING)
                             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("I should add commiting settings icl")),
-                        ui::circleButtonFrame(ui::frame::SEARCH, CircleBaseColor::Green, this, menu_selector(SettingsPopup::onOpenSearch))
+                        ui::circleButtonFrame(resources::frame::SEARCH, CircleBaseColor::Green, this, menu_selector(SettingsPopup::onOpenSearch))
                             .id("search-button"_spr)
                             .scaleToFit(FLOATING_MENU_BUTTON_SIZE)
                             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Toogle search settings")),

@@ -3,8 +3,9 @@
 
 **Added**
 
-- mobile (android because im not finding a million ios bindings rn) support again
+- mobile support again
 - trigger indicators buttons to view tab
+- trigger id search
 - some dependencies
 
 **Changed**

@@ -44,3 +44,4 @@
 - add some recommended dependencies (my editorwindowpopup mod, idk wat else but i wanna add a couple more)
 - rename object tab icons to icon tweaks and change the ugly view tab icons and the ui eye with the be ui eye and mayb some other stuff
 - tinker ui scale listener
+- add an isdown member to modifertype settings cuz i can do that no shit

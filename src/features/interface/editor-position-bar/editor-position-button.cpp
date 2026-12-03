@@ -30,7 +30,7 @@ namespace EditorPositionBar {
     bool EditorPositionButton::init(int index, CCPoint pos) {
         const CCSize view{EditorPositionBar::snapshotSize, EditorPositionBar::snapshotSize * (SIZE.height / SIZE.width)} ;
         
-        auto nineSlice = *ui::nineSlice(ui::sprite::EMPTY_BACKGROUND);
+        auto nineSlice = *ui::nineSlice(resources::sprite::EMPTY_BACKGROUND);
         nineSlice->setScaleMultiplier(0.5f);
 
         if (!Button::initWithNode(

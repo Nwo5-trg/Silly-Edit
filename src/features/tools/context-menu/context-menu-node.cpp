@@ -14,7 +14,7 @@ namespace ContextMenu {
             .id("context-menu"_spr)
             .hide();
 
-        m_background = ui::nineSlice(ui::sprite::SQUARE)
+        m_background = ui::nineSlice(resources::sprite::SQUARE)
             .id("background"_spr)
             .opacity(100)
             .parent(this);
@@ -96,7 +96,7 @@ namespace ContextMenu {
                 .id("wrapper"_spr)
                 .size(ui::w(m_optionsMenu) - PADDING, OPTION_HEIGHT)
                 .children(
-                    ui::spr("extra-dot.png"_spr)
+                    ui::sprite("extra-dot.png"_spr)
                         .id("icon"_spr)
                         .scaleToFit(ICON_SIZE)
                         .color(option->color)

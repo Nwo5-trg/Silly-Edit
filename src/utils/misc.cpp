@@ -1,9 +1,6 @@
 #include <settings/include.hpp>
 #include "include.hpp"
 
-#define FTS_FUZZY_MATCH_IMPLEMENTATION
-#include <Geode/external/fts/fts_fuzzy_match.h>
-
 using namespace geode::prelude;
 
 namespace sillyedit::utils {
@@ -46,31 +43,7 @@ namespace sillyedit::utils {
             default: {};
         }
 
-        return trigger::is(id);
-    }
-
-    bool weightedFuzzyMatch(geode::ZStringView str, geode::ZStringView query, double wight, double& out) {
-        int score;
-
-        if (fts::fuzzy_match(query.c_str(), str.c_str(), score)) {
-            out = std::max(out, score * wight);
-            
-            return true;
-        }
-        
-        return false;
-    } 
-
-    bool modifierDown(const settings::Setting<std::string>& str) {
-        // lollllll
-        switch (str.get().length()) {
-            case 3: return CCKeyboardDispatcher::get()->getAltKeyPressed();
-            case 4: return CCKeyboardDispatcher::get()->getControlKeyPressed();
-            case 5: return CCKeyboardDispatcher::get()->getShiftKeyPressed();
-            case 7: return CCKeyboardDispatcher::get()->getCommandKeyPressed();
-            case 12: return CCKeyboardDispatcher::get()->getControlKeyPressed() || CCKeyboardDispatcher::get()->getCommandKeyPressed();
-            default: return false;
-        }
+        return id <= editor::constants::MAX_OBJECT_ID && localTriggerInfoArray[id].isTrigger();
     }
 
     CCTextInputNode* findUITextInputs(cocos2d::CCPoint pos) {

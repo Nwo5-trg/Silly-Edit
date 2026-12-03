@@ -170,7 +170,7 @@ namespace GroupLabelShenanigans {
         }
 
         if (!fields->sprite) {
-            fields->sprite = ui::spr("extra-dot.png"_spr)
+            fields->sprite = ui::sprite("extra-dot.png"_spr)
                 .id("extra"_spr)
                 .scale(0.75f)
                 .tag(255)

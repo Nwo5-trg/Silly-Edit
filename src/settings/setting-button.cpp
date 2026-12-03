@@ -31,14 +31,14 @@ namespace sillyedit::settings {
             .parent(this);
 
         m_helpButton = ui::buttonFrame(
-            ui::frame::HELP, this, menu_selector(SettingButtonBase::onHelp)
+            resources::frame::HELP, this, menu_selector(SettingButtonBase::onHelp)
         )
             .id("help-button"_spr)
             .scaleToFit(HELP_BUTTON_SIZE)
             .hide();
 
         m_resetButton = ui::circleButtonFrame(
-            ui::frame::RELOAD, CircleBaseColor::Green, this, menu_selector(SettingButtonBase::onReset)
+            resources::frame::RELOAD, CircleBaseColor::Green, this, menu_selector(SettingButtonBase::onReset)
         )
             .id("reset-button"_spr)
             .scaleToFit(HELP_BUTTON_SIZE)
@@ -46,7 +46,7 @@ namespace sillyedit::settings {
             .hide();
 
         m_reloadIndicator = ui::buttonFrame(
-            ui::frame::UPDATE, this, nullptr
+            resources::frame::UPDATE, this, nullptr
         )
             .id("reload-button"_spr)
             .scaleToFit(HELP_BUTTON_SIZE)
@@ -113,7 +113,7 @@ namespace sillyedit::settings {
             return false;
         }
 
-        m_colorFill = ui::spr("color-button-fill.png"_spr);
+        m_colorFill = ui::sprite("color-button-fill.png"_spr);
 
         ui::button(
             m_colorFill, this, menu_selector(ColorSettingButtonBase::onColorPick)
@@ -123,7 +123,7 @@ namespace sillyedit::settings {
             .pos(CCPointZero)
             .parent(m_inputMenu);
 
-        m_colorFill->addChildAtPosition(ui::spr("color-button-frame.png"_spr), Anchor::Center);
+        m_colorFill->addChildAtPosition(ui::sprite("color-button-frame.png"_spr), Anchor::Center);
 
         m_label->setFitBox({LABEL_SIZE.width - LABEL_PADDING, LABEL_SIZE.height - LABEL_PADDING}, 0.5f);
 

@@ -6,7 +6,7 @@ using namespace nwo5::ui::prelude;
 
 namespace EasingPreview {
     bool EasingButton::init(EasingType easing, PreviewType type, float exponent, geode::CopyableFunction<void(EasingType)> callback) {
-        auto bg = ui::node(Setup(NineSlice::create(ui::sprite::SQUARE))
+        auto bg = ui::node(Setup(NineSlice::create(resources::sprite::SQUARE))
             .id("background"_spr)
             .size(SIZE)
             .opacity(100)
@@ -32,7 +32,7 @@ namespace EasingPreview {
             .size(SIZE - PADDING)
             .parent(this).center();
 
-        m_dot = ui::spr("smallDot.png")
+        m_dot = ui::sprite("smallDot.png")
             .id("dot"_spr)
             .pos(ui::pos(m_drawnode) - ui::size(m_drawnode) / 2)
             .scaleToFit(DOT_SIZE)
@@ -58,7 +58,7 @@ namespace EasingPreview {
             return true;
         }
 
-        m_sprite = ui::sprFrame("square_01_001.png")
+        m_sprite = ui::spriteFrame("square_01_001.png")
             .id("sprite"_spr)
             .scaleToFit(SPRITE_SIZE)
             .opacity(0)

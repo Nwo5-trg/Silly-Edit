@@ -1,4 +1,4 @@
-#include <alphalaneous.editortab_api/EditorTabAPI.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -32,22 +32,27 @@ namespace BetterEditMenu {
         m_buttonsScroll->setOvershoot(BUTTONS_SCROLL_OVERSHOOT);
         m_buttonsScroll->setVerticalScroll(false);
         m_buttonsScroll->setHorizontalScroll(true);
-        m_buttonsScroll->blockTouchBehind(true);
 
         this->addEventListener(AdvancedScrollLayer::ScrollEvent(m_buttonsScroll), [this] (auto, auto) {
             this->updateArrowButtons();
         });
 
-        m_leftArrow = ui::buttonFrame(ui::frame::BLUE_ARROW, this, menu_selector(EditMenu::onButtonArrow))
-            .id("previous-button"_spr)
-            .scaleToFit(BUTTONS_SCROLL_ARROW_SIZE)
-            .tag(ButtonScrollArrow::Previous);
+        m_leftArrow = ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
+            m_buttonsScroll->setScrollX(m_buttonsScroll->getScrollPoint().x - ui::w(m_buttonsScroll), true);
 
-        m_rightArrow = ui::buttonFrame(ui::frame::BLUE_ARROW, this, menu_selector(EditMenu::onButtonArrow))
+            this->updateArrowButtons();
+        })
+            .id("previous-button"_spr)
+            .scaleToFit(BUTTONS_SCROLL_ARROW_SIZE);
+
+        m_rightArrow = ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
+            m_buttonsScroll->setScrollX(m_buttonsScroll->getScrollPoint().x + ui::w(m_buttonsScroll), true);
+
+            this->updateArrowButtons();
+        })
             .id("next-button"_spr)
             .scaleToFit(BUTTONS_SCROLL_ARROW_SIZE)
-            .flipX()
-            .tag(ButtonScrollArrow::Next);
+            .flipX();
 
         m_buttonsMenu = ui::menu(ui::row()
             .alignment(AxisAlignment::Center)
@@ -73,12 +78,12 @@ namespace BetterEditMenu {
             .id("move-shortcuts-menu"_spr)
             .size(MOVE_SHORTCUT_SIZE * 3 + MOVE_SHORTCUT_GAP * 2, MOVE_SHORTCUT_SIZE * 2 + MOVE_SHORTCUT_GAP);
 
-        const auto moveInputDefaultString = misc::numToString(BetterEditMenu::moveInputDefault.get());
+        const auto moveInputDefaultString = misc::formatFloat(BetterEditMenu::moveInputDefault.get());
 
         m_moveAmountInput = ui::input(MOVE_AMOUNT_INPUT_SIZE, moveInputDefaultString)
             .id("move-amount-input"_spr)
             .filter("1234567890.")
-            .text(moveInputDefaultString);
+            .string(moveInputDefaultString);
 
         m_moveMenu = ui::menu(ui::row()
             .alignment(AxisAlignment::Start)
@@ -102,18 +107,15 @@ namespace BetterEditMenu {
                     .size(MOVE_AMOUNT_INPUT_SIZE.width, MOVE_INPUT_EXTRA_SIZE * 2 + MOVE_INPUT_MENU_GAP)
                     .children(
                         m_moveAmountInput,
-                        // temp as i figure out what to do with these
-                        ui::circleButtonFrame(
-                            ui::frame::HORIZONTAL_ARROWS, CircleBaseColor::Green, 
-                            this, menu_selector(EditMenu::onFlip)
-                        )
-                            .tag(FlipButton::X)
+                        ui::circleButtonFrame(resources::frame::HORIZONTAL_ARROWS, [this] (auto) {
+                            editor::ui()->transformObjectCall(EditCommand::FlipX);
+                            editor::update();
+                        })
                             .scaleToFit(MOVE_INPUT_EXTRA_SIZE),
-                        ui::circleButtonFrame(
-                            ui::frame::VERTICAL_ARROWS, CircleBaseColor::Green,
-                            this, menu_selector(EditMenu::onFlip)
-                        )
-                            .tag(FlipButton::Y)
+                        ui::circleButtonFrame(resources::frame::VERTICAL_ARROWS, [this] (auto) {
+                            editor::ui()->transformObjectCall(EditCommand::FlipX);
+                            editor::update();
+                        })
                             .scaleToFit(MOVE_INPUT_EXTRA_SIZE)
                     ),
                 ui::menu(ui::column()
@@ -126,44 +128,64 @@ namespace BetterEditMenu {
                     .size(MOVE_BUTTON_SIZE * 3 + MOVE_BUTTON_GAP * 2, MOVE_BUTTON_SIZE * 2 + MOVE_BUTTON_GAP)
                     .children(
                         // this ordering doesnt have any logic behind it icl its js wat works after a bit of trial and error
-                        ui::button(
-                            EditorButtonSprite::createWithSprite("direction-5.png"_spr, 0.85f, EditorBaseColor::Green),
-                            this, menu_selector(EditMenu::onMoveArrow)
-                        )
-                            .tag(MoveButton::Right)
+                        ui::button(EditorButtonSprite::createWithSprite("direction-5.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
+                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
+
+                            if (res.isErr() || selection::empty()) {
+                                return;
+                            }
+
+                            object::moveBy(selection::get(), {res.unwrap(), 0.0f}, true);
+                            editor::update();
+                        })
                             .scaleToFit(MOVE_BUTTON_SIZE)
                             .layoutBreakLine(),
-                        ui::button(
-                            EditorButtonSprite::createWithSprite("direction-7.png"_spr, 0.85f, EditorBaseColor::Green),
-                            this, menu_selector(EditMenu::onMoveArrow)
-                        )
-                            .tag(MoveButton::Down)
+                        ui::button(EditorButtonSprite::createWithSprite("direction-7.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
+                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
+
+                            if (res.isErr() || selection::empty()) {
+                                return;
+                            }
+
+                            object::moveBy(selection::get(), {0.0f, -res.unwrap()}, true);
+                            editor::update();
+                        })
                             .scaleToFit(MOVE_BUTTON_SIZE),
-                        ui::button(
-                            EditorButtonSprite::createWithSprite("direction-1.png"_spr, 0.85f, EditorBaseColor::Green),
-                            this, menu_selector(EditMenu::onMoveArrow)
-                        )
-                            .tag(MoveButton::Up)
+                        ui::button(EditorButtonSprite::createWithSprite("direction-1.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
+                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
+
+                            if (res.isErr() || selection::empty()) {
+                                return;
+                            }
+
+                            object::moveBy(selection::get(), {0.0f, res.unwrap()}, true);
+                            editor::update();
+                        })
                             .scaleToFit(MOVE_BUTTON_SIZE)
                             .layoutBreakLine(),
-                        ui::button(
-                            EditorButtonSprite::createWithSprite("direction-3.png"_spr, 0.85f, EditorBaseColor::Green),
-                            this, menu_selector(EditMenu::onMoveArrow)
-                        )
-                            .tag(MoveButton::Left)
+                        ui::button(EditorButtonSprite::createWithSprite("direction-3.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
+                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
+
+                            if (res.isErr() || selection::empty()) {
+                                return;
+                            }
+
+                            object::moveBy(selection::get(), {-res.unwrap(), 0.0f}, true);
+                            editor::update();
+                        })
                             .scaleToFit(MOVE_BUTTON_SIZE)
                     )
             )
             .parent(this);
 
-        const auto rotationInputDefaultString = misc::numToString(BetterEditMenu::rotationInputDefault.get());
+        const auto rotationInputDefaultString = misc::formatFloat(BetterEditMenu::rotationInputDefault.get());
 
         m_rotationAmountInput = ui::input(ROTATION_INPUT_SIZE, rotationInputDefaultString)
             .id("rotation-amount-input"_spr)
             .filter("1234567890.")
-            .text(rotationInputDefaultString);
+            .string(rotationInputDefaultString);
 
-        m_rotationLock = ui::togglerFrame("warpLockOffBtn_001.png", "warpLockOnBtn_001.png", this, nullptr)
+        m_rotationLock = ui::togglerFrame("warpLockOffBtn_001.png", "warpLockOnBtn_001.png")
             .id("rotation-lock-toggle"_spr)
             .scaleToFit(ROTATION_LOCK_SIZE);
 
@@ -200,17 +222,27 @@ namespace BetterEditMenu {
                 )
                     .id("rotation-buttons-menu"_spr)
                     .children(
-                        ui::button(
-                            EditorButtonSprite::createWithSprite("rotate-ccw.png"_spr, 0.85f, EditorBaseColor::Green),
-                            this, menu_selector(EditMenu::onRotationArrow)
-                        )
-                            .tag(RotationButton::CCW)
+                        ui::button(EditorButtonSprite::createWithSprite("rotate-ccw.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
+                            const auto res = utils::numFromString<float>(m_rotationAmountInput->getString());
+
+                            if (res.isErr() || selection::empty()) {
+                                return;
+                            }
+
+                            object::rotateBy(selection::get(), -res.unwrap(), true, std::nullopt, !m_rotationLock->isToggled());
+                            editor::update();
+                        })
                             .scaleToFit(ROTATION_BUTTON_SIZE),
-                        ui::button(
-                            EditorButtonSprite::createWithSprite("rotate-cw.png"_spr, 0.85f, EditorBaseColor::Green),
-                            this, menu_selector(EditMenu::onRotationArrow)
-                        )
-                            .tag(RotationButton::CW)
+                        ui::button(EditorButtonSprite::createWithSprite("rotate-cw.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
+                            const auto res = utils::numFromString<float>(m_rotationAmountInput->getString());
+
+                            if (res.isErr() || selection::empty()) {
+                                return;
+                            }
+
+                            object::rotateBy(selection::get(), res.unwrap(), true, std::nullopt, !m_rotationLock->isToggled());
+                            editor::update();
+                        })
                             .scaleToFit(ROTATION_BUTTON_SIZE)
                     )
             )
@@ -245,114 +277,10 @@ namespace BetterEditMenu {
         m_rightArrow->setVisible(!BetterEditMenu::hideArrowsIfUnused || !hide);
     }
 
-    void EditMenu::onMoveArrow(cocos2d::CCObject* sender) {
-        if (selection::empty()) {
-            return;
-        }
-
-        // parsing input every arrow click instead of whenever input is updated is dumb but :3c
-        auto res = utils::numFromString<float>(m_moveAmountInput->getString());
-
-        if (res.isErr()) {
-            return;
-        }
-
-        const auto val = res.unwrap();
-
-        // my api has a bug i cant fix until 2.209 so
-        auto objs = editor::ui()->m_selectedObjects;
-
-        if (auto selectedObj = editor::ui()->m_selectedObject) {
-            objs = CCArray::createWithObject(selectedObj);
-        }
-
-        switch (sender->getTag()) {
-            case MoveButton::Left: {
-                object::moveBy(objs, {-val, 0.0f}, true);
-            break; }
-            case MoveButton::Up: {
-                object::moveBy(objs, {0.0f, val}, true);
-            break; }
-            case MoveButton::Down: {
-                object::moveBy(objs, {0.0f, -val}, true);
-            break; }
-            case MoveButton::Right: {
-                object::moveBy(objs, {val, 0.0f}, true);
-            break; }
-            default: {};
-        }
-
-        editor::update();
-    }
-    void EditMenu::onMoveShortcut(cocos2d::CCObject* sender) {
-        const auto value = static_cast<ObjWrapper<float>*>(static_cast<CCNode*>(sender)->getUserObject("value"_spr));
-        m_moveAmountInput->setString(misc::numToString(value->getValue()));
-    }
-    void EditMenu::onRotationArrow(cocos2d::CCObject* sender) {
-        if (selection::empty()) {
-            return;
-        }
-
-        auto res = utils::numFromString<float>(m_rotationAmountInput->getString());
-
-        if (res.isErr()) {
-            return;
-        }
-
-        const auto val = res.unwrap();
-
-        auto objs = editor::ui()->m_selectedObjects;
-
-        if (auto selectedObj = editor::ui()->m_selectedObject) {
-            objs = CCArray::createWithObject(selectedObj);
-        }
-
-        switch (sender->getTag()) {
-            case RotationButton::CW: {
-                object::rotateBy(objs, val, true, AUTO_CENTER, !m_rotationLock->isToggled());
-            break; }
-            case RotationButton::CCW: {
-                object::rotateBy(objs, -val, true, AUTO_CENTER, !m_rotationLock->isToggled());
-            break; }
-            default: {};
-        }
-
-        editor::update();
-    }
-    void EditMenu::onRotationShortcut(cocos2d::CCObject* sender) {
-        const auto value = static_cast<ObjWrapper<float>*>(static_cast<CCNode*>(sender)->getUserObject("value"_spr));
-        m_rotationAmountInput->setString(misc::numToString(value->getValue()));
-    }
-    void EditMenu::onFlip(cocos2d::CCObject* sender) {
-        switch (sender->getTag()) {
-            case FlipButton::X: {
-                editor::ui()->transformObjectCall(EditCommand::FlipX);
-            break; }
-            case FlipButton::Y: {
-                editor::ui()->transformObjectCall(EditCommand::FlipY);
-            break; }
-            default: {};
-        }
-
-        editor::update();
-    }
-    void EditMenu::onButtonArrow(CCObject* sender) {
-        const auto scrollX = m_buttonsScroll->getScrollPoint().x;
-
-        if (sender->getTag() == ButtonScrollArrow::Next) {
-            m_buttonsScroll->setScrollX(scrollX + ui::w(m_buttonsScroll), true);
-        }
-        else {
-            m_buttonsScroll->setScrollX(scrollX - ui::w(m_buttonsScroll), true);
-        }
-
-        this->updateArrowButtons();
-    }
-
     void EditMenu::createMoveShortcuts() {
         m_moveShortcutsMenu->removeAllChildrenWithCleanup(true);
 
-        auto createButton = [this] (std::string_view str, int tag) {
+        auto createButton = [this] (std::string_view str) {
             auto split = string::splitView(str, ";");
             float value = 0.0f;
             std::string text;
@@ -369,21 +297,19 @@ namespace BetterEditMenu {
             }
 
             this->m_moveShortcutsMenu->addChild(
-                ui::circleButton(
-                    ui::label(text, Font::Default), CircleBaseColor::Green, this, menu_selector(EditMenu::onMoveShortcut)
-                )
+                ui::circleButton(ui::label(text, Font::Default), [this, str = misc::formatFloat(value)] (auto) {
+                    m_moveAmountInput->setString(str);
+                })
                     .scaleToFit(MOVE_SHORTCUT_SIZE)
-                    .tag(tag)
-                    .userObject("value"_spr, ObjWrapper<float>::create(value))
             );
         };
 
-        createButton(BetterEditMenu::moveShortcut1.get(), 1);
-        createButton(BetterEditMenu::moveShortcut2.get(), 2);
-        createButton(BetterEditMenu::moveShortcut3.get(), 3);
-        createButton(BetterEditMenu::moveShortcut4.get(), 4);
-        createButton(BetterEditMenu::moveShortcut5.get(), 5);
-        createButton(BetterEditMenu::moveShortcut6.get(), 6);
+        createButton(BetterEditMenu::moveShortcut1.get());
+        createButton(BetterEditMenu::moveShortcut2.get());
+        createButton(BetterEditMenu::moveShortcut3.get());
+        createButton(BetterEditMenu::moveShortcut4.get());
+        createButton(BetterEditMenu::moveShortcut5.get());
+        createButton(BetterEditMenu::moveShortcut6.get());
 
         m_moveShortcutsMenu->updateLayout();
         m_moveMenu->updateLayout();
@@ -396,7 +322,7 @@ namespace BetterEditMenu {
             }
         }
 
-        auto createButton = [this] (std::string_view str, int tag) {
+        auto createButton = [this] (std::string_view str) {
             auto split = string::splitView(str, ";");
             float value = 0.0f;
             std::string text;
@@ -413,18 +339,16 @@ namespace BetterEditMenu {
             }
 
             this->m_rotationShortcutsMenu->addChild(
-                ui::circleButton(
-                    ui::label(text, Font::Default), CircleBaseColor::Green, this, menu_selector(EditMenu::onRotationShortcut)
-                )
+                ui::circleButton(ui::label(text, Font::Default), [this, str = misc::formatFloat(value)] (auto) {
+                    m_rotationAmountInput->setString(str);
+                })
                     .scaleToFit(ROTATION_SHORTCUT_SIZE)
-                    .tag(tag)
-                    .userObject("value"_spr, ObjWrapper<float>::create(value))
             );
         };
 
-        createButton(BetterEditMenu::rotateShortcut1.get(), 1);
-        createButton(BetterEditMenu::rotateShortcut2.get(), 2);
-        createButton(BetterEditMenu::rotateShortcut3.get(), 3);
+        createButton(BetterEditMenu::rotateShortcut1.get());
+        createButton(BetterEditMenu::rotateShortcut2.get());
+        createButton(BetterEditMenu::rotateShortcut3.get());
 
         m_rotationShortcutsMenu->updateLayout();
         m_rotationMenu->updateLayout();
@@ -495,7 +419,7 @@ namespace BetterEditMenu {
 
     // i was getting a weird bug where it would just show whenever i paused the game no matter what tab i was on so wtv, its dumb but it works
     void EditMenu::setVisible(bool visible) {
-        CCNode::setVisible(visible && alpha::editor_tabs::getCurrentTab().unwrapOrDefault() == "edit");
+        CCNode::setVisible(visible && alpha::editor_tabs::getCurrentTabID() == "edit");
     }
 
     EditMenu* EditMenu::create() {

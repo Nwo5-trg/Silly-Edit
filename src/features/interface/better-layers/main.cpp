@@ -23,14 +23,14 @@ namespace BetterLayers {
             fields->layerInput->setString("All");
         }
         else {
-            fields->layerInput->setString(misc::numToString(layer));
+            fields->layerInput->setString(fmt::to_string(layer));
         }
         
         if (editor::layerLocked(layer)) {
-            fields->layerInput->getInputNode()->getTextLabel()->setColor({255, 200, 0});
+            fields->layerInput->setTextColor(Col::Gold);
         }
         else {
-            fields->layerInput->getInputNode()->getTextLabel()->setColor(Col::White);
+            fields->layerInput->setTextColor(Col::White);
         }
 
         fields->lockLayerButton->setVisible(
@@ -65,43 +65,7 @@ namespace BetterLayers {
         }
     }
 
-
     
-    // hjfod highway robbery
-    void EditorUI::onNextFreeLayer(CCObject*) {
-        std::set<short> usedLayers;
-        
-        for (auto obj : CCArrayExt<GameObject*>(m_editorLayer->m_objects)) {
-            usedLayers.insert(obj->m_editorLayer);
-            usedLayers.insert(obj->m_editorLayer2);
-        }
-
-        short nextFree;
-        for (nextFree = 0; nextFree < std::numeric_limits<short>::max(); nextFree++) {
-            if (!usedLayers.contains(nextFree)) {
-                break;
-            }
-        }
-        
-        editor::setLayer(nextFree);
-    }
-
-    void EditorUI::onLayerSettings(CCObject*) {
-        if (editor::currentLayer() == editor::constants::ALL_LAYERS) {
-            EditAllLayersPopup::create(m_fields->settings.get())->show();
-        }
-        else {
-            EditLayerPopup::create(m_fields->settings.get())->show();
-        }
-    }
-
-    void EditorUI::onToggleLayerLocked(CCObject*) {
-        m_fields->updateLockButton = false;
-
-        editor::lockLayer(editor::currentLayer(), !editor::layerLocked(editor::currentLayer()));
-        
-        m_fields->updateLockButton = true;
-    }
 
     void EditorUI::updateGroupIDLabel() {
         GD::EditorUI::updateGroupIDLabel();
@@ -238,22 +202,30 @@ namespace BetterLayers {
         // will i make this a ccobject managed obj in the future, mayb if i remember
         fields->settings = std::make_unique<LayerSettings>();
 
-        fields->layerSettingsButton = ui::buttonFrame(
-            ui::frame::OPTIONS_BUTTON, self, menu_selector(BetterLayers::EditorUI::onLayerSettings)
-        )
+        fields->layerSettingsButton = ui::buttonFrame(resources::frame::OPTIONS_BUTTON, [self] (auto) {
+            if (editor::currentLayer() == editor::constants::ALL_LAYERS) {
+                EditAllLayersPopup::create(self->m_fields->settings.get())->show();
+            }
+            else {
+                EditLayerPopup::create(self->m_fields->settings.get())->show();
+            }
+        })
             .id("layer-settings-button"_spr)
             .scaleToFit((LAYER_SHIFT_BUTTON_SIZE + LAYER_EXTRA_BUTTON_SIZE) / 2);
 
-        fields->allLayersButton = ui::buttonFrame(
-            // girl robtop, ur function names, what the fuck is this, why only name it layer here </3
-            ui::frame::BLUE_ARROW, self, menu_selector(BetterLayers::EditorUI::onGoToBaseLayer)
-        )
+        fields->allLayersButton = ui::buttonFrame(resources::frame::BLUE_ARROW, [self] (auto) {
+            self->onGoToBaseLayer(nullptr);
+        })
             .id("next-free-layer-button"_spr)
             .scaleToFit(LAYER_EXTRA_BUTTON_SIZE);
 
-        fields->lockLayerButton = ui::togglerSprite(
-            "lock-off.png"_spr, "lock-on.png"_spr, self, menu_selector(BetterLayers::EditorUI::onToggleLayerLocked)
-        )
+        fields->lockLayerButton = ui::togglerSprite("lock-off.png"_spr, "lock-on.png"_spr, [self] (auto, bool toggled) {
+            self->m_fields->updateLockButton = false;
+
+            editor::lockLayer(editor::currentLayer(), toggled);
+            
+            self->m_fields->updateLockButton = true;
+        })
             .id("lock-layer-button"_spr);
 
         fields->layerInput = ui::input(LAYER_INPUT_SIZE, "All");
@@ -289,9 +261,24 @@ namespace BetterLayers {
                     )
             );
 
-        fields->nextFreeButton = ui::buttonFrame(
-            ui::frame::PLUS_BUTTON, self, menu_selector(BetterLayers::EditorUI::onNextFreeLayer)
-        )
+        fields->nextFreeButton = ui::buttonFrame(resources::frame::PLUS_BUTTON, [self] (auto) {
+            // hjfod highway robbery
+            std::set<short> usedLayers;
+            
+            for (auto obj : CCArrayExt<GameObject*>(self->m_editorLayer->m_objects)) {
+                usedLayers.insert(obj->m_editorLayer);
+                usedLayers.insert(obj->m_editorLayer2);
+            }
+
+            short nextFree;
+            for (nextFree = 0; nextFree < std::numeric_limits<short>::max(); nextFree++) {
+                if (!usedLayers.contains(nextFree)) {
+                    break;
+                }
+            }
+            
+            editor::setLayer(nextFree);
+        })
             .id("next-free-layer-button"_spr)
             .scaleToFit(LAYER_EXTRA_BUTTON_SIZE);
 
@@ -307,22 +294,22 @@ namespace BetterLayers {
         )
             .id("new-layer-menu"_spr)
             .children(
-                    fields->layerSettingsButton,
-                    fields->allLayersButton,
-                    ui::buttonFrame(
-                        ui::frame::PINK_ARROW, self, menu_selector(BetterLayers::EditorUI::onGroupDown)
-                    )
-                        .id("prev-layer-button"_spr)
-                        .scaleToFit(LAYER_SHIFT_BUTTON_SIZE),
-                    fields->layerInput,
-                    ui::buttonFrame(
-                        ui::frame::PINK_ARROW, self, menu_selector(BetterLayers::EditorUI::onGroupUp)
-                    )
-                        .id("next-layer-button"_spr)
-                        .scaleToFit(LAYER_SHIFT_BUTTON_SIZE)
-                        .flipX(),
-                    fields->nextFreeButton
-                )
+                fields->layerSettingsButton,
+                fields->allLayersButton,
+                ui::buttonFrame(resources::frame::PINK_ARROW, [self] (auto) {
+                    self->onGroupDown(nullptr);
+                })
+                    .id("prev-layer-button"_spr)
+                    .scaleToFit(LAYER_SHIFT_BUTTON_SIZE),
+                fields->layerInput,
+                ui::buttonFrame(resources::frame::PINK_ARROW, [self] (auto) {
+                    self->onGroupUp(nullptr);
+                })
+                    .id("next-layer-button"_spr)
+                    .scaleToFit(LAYER_SHIFT_BUTTON_SIZE)
+                    .flipX(),
+                fields->nextFreeButton
+            )
             .parent(self)
             .addTo(self->m_uiItems);
 

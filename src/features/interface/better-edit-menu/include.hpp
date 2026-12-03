@@ -19,12 +19,6 @@ namespace BetterEditMenu {
         struct Fields {
             EditMenu* editMenu = nullptr;
         };
-
-        static void onModify(auto& self) {
-            (void)self.setHookPriorityAfterPost("EditorUI::init", BETTER_EDIT_ID);
-        }
-
-        bool init(LevelEditorLayer* editorLayer);
     };
     
     class $feature_modify(EditButtonBar) {

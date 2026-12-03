@@ -91,7 +91,7 @@ namespace ZoomInput {
                     .scaleHeightToFit(BASE_ZOOM_INPUT_SIZE.height),
                 fields->zoomInput,
                 ui::circleButtonFrame(
-                    ui::frame::FIND, CircleBaseColor::Green, self, menu_selector(ZoomInput::EditorUI::onZoomInputButton)
+                    resources::frame::FIND, CircleBaseColor::Green, self, menu_selector(ZoomInput::EditorUI::onZoomInputButton)
                 )
                     .id("zoom-button"_spr)
                     .scaleHeightToFit(BASE_ZOOM_INPUT_SIZE.height)

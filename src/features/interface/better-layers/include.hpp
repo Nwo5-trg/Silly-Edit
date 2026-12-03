@@ -2,6 +2,7 @@
 
 #include <Geode/modify/EditorUI.hpp>
 #include <feature/include.hpp>
+#include "Geode/ui/Toggler.hpp"
 #include "utils.hpp"
 #include "shared.hpp"
 
@@ -25,10 +26,10 @@ namespace BetterLayers {
         struct Fields {
             cocos2d::CCMenu* newLayerMenu = nullptr;
             geode::TextInput* layerInput = nullptr;
-            CCMenuItemSpriteExtra* nextFreeButton = nullptr;
-            CCMenuItemSpriteExtra* allLayersButton = nullptr;
-            CCMenuItemSpriteExtra* layerSettingsButton = nullptr;
-            CCMenuItemToggler* lockLayerButton = nullptr;
+            geode::Button* nextFreeButton = nullptr;
+            geode::Button* allLayersButton = nullptr;
+            geode::Button* layerSettingsButton = nullptr;
+            geode::Toggler* lockLayerButton = nullptr;
             
             std::unique_ptr<BetterLayers::LayerSettings> settings = nullptr;
 
@@ -40,9 +41,6 @@ namespace BetterLayers {
 
         void updateLayerMenu();
 
-        void onNextFreeLayer(cocos2d::CCObject* sender);
-        void onLayerSettings(cocos2d::CCObject* sender);
-        void onToggleLayerLocked(cocos2d::CCObject* sender);
         void updateGroupIDLabel();
         void createUndoSelectObject(bool redo);
         bool canSelectObject(GameObject* object);

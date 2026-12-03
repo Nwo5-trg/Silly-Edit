@@ -1,4 +1,4 @@
-#include <alphalaneous.editortab_api/EditorTabAPI.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -6,21 +6,6 @@ using namespace nwo5::ui::prelude;
 using namespace alpha::prelude;
 
 namespace BetterEditMenu {
-    bool EditorUI::init(LevelEditorLayer* editorLayer) {
-        if (!BetterEditMenu::enabled()) {
-            return GD::EditorUI::init(editorLayer);
-        }
-        
-        const auto newEditMenu = sillyedit::utils::getBetterEditSetting<bool>("new-edit-menu").value_or(false);
-        sillyedit::utils::setBetterEditSetting<bool>("new-edit-menu", false);
-
-        const auto ret = GD::EditorUI::init(editorLayer);
-
-        sillyedit::utils::setBetterEditSetting<bool>("new-edit-menu", newEditMenu);
-
-        return ret;
-    }
-
     void EditButtonBar::loadFromItems(CCArray* objects, int rows, int columns, bool keepPage) {
         GD::EditButtonBar::loadFromItems(objects, rows, columns, keepPage);
 
@@ -33,7 +18,7 @@ namespace BetterEditMenu {
 
             for (auto button : CCArrayExt<CCNode*>(m_buttonArray)) {
                 if (BetterEditMenu::noDefaultMoveButtons) {
-                    static std::unordered_set<std::string> map{
+                    static StringSet map{
                         "move-up-small-button", 
                         "move-down-small-button", 
                         "move-left-small-button", 
@@ -62,7 +47,7 @@ namespace BetterEditMenu {
                 }
 
                 if (BetterEditMenu::noDefaultRotateButtons) {
-                    static std::unordered_set<std::string> map{
+                    static StringSet map{
                         "rotate-cw-button", 
                         "rotate-ccw-button", 
                         "rotate-cw-button", 
@@ -77,7 +62,7 @@ namespace BetterEditMenu {
                 }
 
                 if (BetterEditMenu::noDefaultFlipButtons) {
-                    static std::unordered_set<std::string> map{
+                    static StringSet map{
                         "flip-x-button", 
                         "flip-y-button"
                     };
@@ -100,11 +85,10 @@ namespace BetterEditMenu {
 
     void Feature::onEditor() {
         auto self = editor::ui<BetterEditMenu::EditorUI>();
-        auto fields = self->m_fields.self();
 
-        alpha::editor_tabs::addTabSwitchCallback([self] (ZStringView tab) {
+        self->addEventListener(alpha::editor_tabs::Tab::SwitchTabEvent(alpha::editor_tabs::getTab("edit")), [self] (bool show) {
             if (auto editMenu = self->m_fields->editMenu) {
-                editMenu->setVisible(tab == "edit");
+                editMenu->setVisible(show);
             }
         });
     }
@@ -122,7 +106,7 @@ namespace BetterEditMenu {
         if (enabled) {
             fields->editMenu = Setup(EditMenu::create())
                 .id("edit-menu"_spr)
-                .visible(alpha::editor_tabs::getCurrentTab().unwrapOrDefault() == "edit")
+                .visible(alpha::editor_tabs::getCurrentTabID() == "edit")
                 .order(self->m_editButtonBar)
                 .parent(self)
                 .addTo(self->m_uiItems);
@@ -131,8 +115,8 @@ namespace BetterEditMenu {
             self->m_uiItems->removeObject(fields->editMenu);
             fields->editMenu->removeMeAndCleanup();
             fields->editMenu = nullptr;
-            
-            self->m_editButtonBar->setVisible(alpha::editor_tabs::getCurrentTab().unwrapOrDefault() == "edit");
+             
+            self->m_editButtonBar->setVisible(alpha::editor_tabs::getCurrentTabID() == "edit");
         }
         
         editor::updateEditorTabButtons();

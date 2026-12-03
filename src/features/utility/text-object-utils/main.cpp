@@ -79,25 +79,25 @@ namespace TextObjectUtils {
             .pos(CCPointZero)
             .children(
                 ui::buttonFrame(
-                    ui::frame::COPY_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onCopyText)
+                    resources::frame::COPY_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onCopyText)
                 )
                     .id("copy-text-button"_spr)
                     .pos(ui::x(inputBG) + (TextObjectUtils::swapCopyPaste.get() ? -SIDE_BUTTON_DISTANCE : SIDE_BUTTON_DISTANCE), ui::y(inputBG))
                     .scaleToFit(SIDE_BUTTON_SIZE),
                 ui::buttonFrame(
-                    ui::frame::PASTE_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onPasteText)
+                    resources::frame::PASTE_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onPasteText)
                 )
                     .id("paste-text-button"_spr)
                     .pos(ui::x(inputBG) + (TextObjectUtils::swapCopyPaste.get() ? SIDE_BUTTON_DISTANCE : -SIDE_BUTTON_DISTANCE), ui::y(inputBG))
                     .scaleToFit(SIDE_BUTTON_SIZE),
                 ui::buttonFrame(
-                    ui::frame::TRASH_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onClearText)
+                    resources::frame::TRASH_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onClearText)
                 )
                     .id("clear-text-button"_spr)
                     .pos(ui::x(inputBG) + SIDE_BUTTON_DISTANCE + SIDE_BUTTON_SIZE + SIDE_BUTTON_GAP, ui::y(inputBG))
                     .scaleToFit(SIDE_BUTTON_SIZE),
                 ui::buttonFrame(
-                    ui::frame::REDO_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onNewline)
+                    resources::frame::REDO_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onNewline)
                 )
                     .id("newline-text-button"_spr)
                     .pos(ui::x(inputBG) - SIDE_BUTTON_DISTANCE - SIDE_BUTTON_SIZE - SIDE_BUTTON_GAP, ui::y(inputBG))

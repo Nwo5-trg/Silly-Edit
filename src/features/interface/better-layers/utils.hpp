@@ -8,8 +8,6 @@ namespace BetterLayers {
 
     class LayerSettings final{
     private:
-        int m_id = 0;
-
         std::optional<short> m_focusedLayer;
         std::optional<unsigned char> m_defaultOpacity;
         std::array<LayerState, std::numeric_limits<short>::max() + 1> m_layerMap;

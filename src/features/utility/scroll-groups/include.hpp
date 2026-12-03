@@ -23,8 +23,8 @@ namespace ScrollGroups {
 
     class $setting_category("scroll-groups-logo.png"_spr, "Scroll groups while holding a modifier (shift by default), configurable in keybinds");
 
-    inline Setting<sillyedit::settings::Modifier> modifier{
-        "Modifier", feature, "Shift", sillyedit::settings::modifierSettingOptions()
+    inline Setting<ModifierType> modifier{
+        "Modifier", feature, ModifierType::Shift
     };
     inline Setting<float> scrollSensitivity{
         "Scroll Sensitivity", feature, 1.0f, {0.1f, 10.0f}, "to scroll a group, you must scroll 2.5 / [scroll sensitivity] units"
@@ -32,8 +32,8 @@ namespace ScrollGroups {
     inline Setting<bool> reverseScroll{
         "Reverse Scroll", feature, false
     };
-    inline Setting<sillyedit::settings::Modifier> secondaryScroll{
-        "Secondary Scroll", feature, "Ctrl+Command", sillyedit::settings::modifierSettingOptions(), "hold to scroll center group instead"
+    inline Setting<ModifierType> secondaryScroll{
+        "Secondary Scroll", feature, ModifierType::CtrlCommand, "hold to scroll center group instead"
     };
     inline Setting<int> scrollTimeout{
         "Scroll Timeout", feature, 250, {10, 10000}, "reset scrolling distance if mouse not scrolled for this many milliseconds, u prolly wont need to touch this"

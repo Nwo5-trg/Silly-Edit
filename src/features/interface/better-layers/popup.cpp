@@ -52,7 +52,7 @@ namespace BetterLayers {
                     .id("opacity-label"_spr)
                     .scaleHeightToFit(LABEL_HEIGHT),
                 m_opacityInput,
-                ui::buttonFrame(ui::frame::TRASH_BUTTON, this, menu_selector(EditLayerPopup::onClearOpacity))
+                ui::buttonFrame(resources::frame::TRASH_BUTTON, this, menu_selector(EditLayerPopup::onClearOpacity))
                     .id("clear-opacity-button"_spr)
             )
             .parent(m_mainLayer);
@@ -66,7 +66,7 @@ namespace BetterLayers {
             .toggle(m_settings->isLayerHidden(m_layer))
             .parent(m_buttonMenu);
         ui::togglerFrame(
-            ui::frame::GRAY_STAR, ui::frame::STAR, this, menu_selector(EditLayerPopup::onToggleFocused)
+            resources::frame::GRAY_STAR, resources::frame::STAR, this, menu_selector(EditLayerPopup::onToggleFocused)
         )
             .id("focus-layer-toggle"_spr)
             .scaleToFit(BUTTON_SIZE)
@@ -191,14 +191,14 @@ namespace BetterLayers {
                     .scaleHeightToFit(LABEL_HEIGHT),
                 m_defaultOpacityInput,
                 ui::buttonFrame(
-                    ui::frame::TRASH_BUTTON, this, menu_selector(EditAllLayersPopup::onClearDefaultOpacity)
+                    resources::frame::TRASH_BUTTON, this, menu_selector(EditAllLayersPopup::onClearDefaultOpacity)
                 )
                     .id("clear-default-opacity-button"_spr),
                 ui::label("Focused Layer:", Font::Default)
                     .id("focused-layer-label"_spr)
                     .scaleHeightToFit(LABEL_HEIGHT),
                 m_focusedLayerInput,
-                ui::buttonFrame(ui::frame::TRASH_BUTTON, this, menu_selector(EditAllLayersPopup::onUnfocusLayer))
+                ui::buttonFrame(resources::frame::TRASH_BUTTON, this, menu_selector(EditAllLayersPopup::onUnfocusLayer))
                     .id("unfocus-layer-button"_spr)
             )
             .parent(m_mainLayer);
