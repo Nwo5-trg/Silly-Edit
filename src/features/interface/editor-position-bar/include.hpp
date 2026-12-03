@@ -29,7 +29,7 @@ namespace EditorPositionBar {
         void showPositonText(int index);
         void moveEditorToSavedPos(cocos2d::CCPoint pos);
 
-        void keyDown(cocos2d::enumKeyCodes key, double timestamp);
+        bool handleEditorAction(int action, bool down, double timestamp);
     };
 
     class $setting_category("editor-position-bar-logo.png"_spr, "Show thumbnails of editor positions but also some other cool things");
@@ -48,11 +48,5 @@ namespace EditorPositionBar {
     };
     inline Setting<float> snapshotSize{
         "Snapshot Size", feature, 512.0f, {50.0f, 10000.0f}, "30 = one block"
-    };
-    inline Setting<sillyedit::settings::Modifier> createPositionModifier{
-        "Create Position Modifier", feature, "Alt", sillyedit::settings::modifierSettingOptions()
-    };
-    inline Setting<sillyedit::settings::Modifier> goToPositionModifier{
-        "Go To Position Modifier", feature, "Ctrl", sillyedit::settings::modifierSettingOptions()
     };
 }

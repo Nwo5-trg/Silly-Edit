@@ -46,11 +46,9 @@ namespace BetterScale {
         static constexpr float EXTRAS_BUTTON_SIZE = 30.0f;
         static constexpr float EXTRAS_GAP = 5.0f;
 
-        static constexpr float DEFAULT_SLIDER_Y_HEIGHT = 60.0f;
-        static constexpr float DEFAULT_LABEL_Y_HEIGHT = 90.0f;
-
-        static constexpr float DEFAULT_LOCK_HEIGHT = 60.0f;
-        static constexpr float DEFAULT_LOCK_XY_HEIGHT = 120.0f;
+        static constexpr float DEFAULT_LOCK_HEIGHT = 80.0f;
+        static constexpr float DEFAULT_CONTAINER_Y_HEIGHT = 80.0f;
+        static constexpr float DEFAULT_LOCK_XY_HEIGHT = 140.0f;
 
         static void onModify(auto& self) {
             (void)self.setHookPriorityAfterPost("GJScaleControl::init", TINKER_EDIT_ID);
@@ -60,8 +58,6 @@ namespace BetterScale {
         void updateShortcuts();
         void updateInputValues();
         void updateCustomNodes();
-        void onScaleShortcut(cocos2d::CCObject* sender);
-        void onSwitchMode(cocos2d::CCObject* sender);
 
         bool init();
         void ccTouchMoved(cocos2d::CCTouch* touch, cocos2d::CCEvent* event);

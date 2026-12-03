@@ -100,7 +100,7 @@ namespace sillyedit::settings {
             INPUT_SIZE.width - INPUT_PADDING, INPUT_SIZE.height * (2.0f / 3.0f) - INPUT_PADDING, std::nullopt
         )
             .id("input"_spr)
-            .pos(CCPointZero)
+            .pos(CCPoint{})
             .parent(m_inputMenu);
 
         m_label->setFitBox({LABEL_SIZE.width - LABEL_PADDING, LABEL_SIZE.height - LABEL_PADDING}, 0.5f);
@@ -120,7 +120,7 @@ namespace sillyedit::settings {
         )
             .id("color_button"_spr)
             .scaleToFit(INPUT_SIZE.width * (4.0f/5.0f) - INPUT_PADDING)
-            .pos(CCPointZero)
+            .pos(CCPoint{})
             .parent(m_inputMenu);
 
         m_colorFill->addChildAtPosition(ui::sprite("color-button-frame.png"_spr), Anchor::Center);
@@ -166,7 +166,7 @@ namespace sillyedit::settings {
         )
             .id("toggle"_spr)
             .scaleToFit(INPUT_SIZE.width * (4.0f/5.0f) - INPUT_PADDING)
-            .pos(CCPointZero)
+            .pos(CCPoint{})
             .parent(m_inputMenu)
             .toggle(setting->get());
         
@@ -230,7 +230,7 @@ namespace sillyedit::settings {
                     this->set<T>(std::clamp(geode::utils::numFromString<T>(str).unwrapOrDefault(), setting->min(), setting->max()));
                     
                     if (str != "0") {
-                        this->m_input->setString(misc::numToString(setting->get()));
+                        m_input->setString(misc::numToString(setting->get()));
                     }
                 }
 
@@ -293,7 +293,7 @@ namespace sillyedit::settings {
                     this->set<T>(std::clamp(geode::utils::numFromString<T>(str).unwrapOrDefault(), setting->min(), setting->max()));
 
                     if (!str.ends_with('.') && !str.ends_with('-') && str != "0") {
-                        this->m_input->setString(misc::numToString(setting->get()));
+                        m_input->setString(misc::numToString(setting->get()));
                     }
                 }
 
@@ -332,7 +332,7 @@ namespace sillyedit::settings {
 
         this->setup<T>();
 
-        m_inputMenu->setPosition(CCPointZero);
+        m_inputMenu->setPosition(CCPoint{});
 
         m_slider = Setup(SliderNode::create(nullptr, true))
             .id("input"_spr)
@@ -341,7 +341,7 @@ namespace sillyedit::settings {
             .callback([this] (auto, auto) {
                 auto setting = this->setting<T>();
 
-                this->set<T>(std::clamp<int>(this->m_slider->getPercent() * 255, 0, 255));
+                this->set<T>(std::clamp<int>(m_slider->getPercent() * 255, 0, 255));
 
                 this->updateVisuals();
 
@@ -411,7 +411,7 @@ namespace sillyedit::settings {
 
         this->setup<T>();
 
-        m_inputMenu->setPosition(CCPointZero);
+        m_inputMenu->setPosition(CCPoint{});
 
         m_input = ui::input(
             SIZE.width - PADDING, SIZE.height / 2 - PADDING / 2, std::nullopt
@@ -472,7 +472,7 @@ namespace sillyedit::settings {
 
         this->setup<T>();
 
-        m_inputMenu->setPosition(CCPointZero);
+        m_inputMenu->setPosition(CCPoint{});
 
         m_currentLabel = ui::label()
             .id("current-label"_spr)

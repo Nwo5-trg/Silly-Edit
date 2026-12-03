@@ -76,7 +76,7 @@ namespace TextObjectUtils {
  
         fields->textObjectUtilsMenu = ui::menu(true)
             .id("text-object-utils-menu"_spr)
-            .pos(CCPointZero)
+            .pos(CCPoint{})
             .children(
                 ui::buttonFrame(
                     resources::frame::COPY_BUTTON, this, menu_selector(TextObjectUtils::CustomizeObjectLayer::onCopyText)
@@ -115,8 +115,8 @@ namespace TextObjectUtils {
                 }
 
                 const auto kerning = utils::numFromString<int>(str).unwrapOrDefault();
-                this->m_kerningAmount = kerning;
-                this->m_kerningSlider->setValue(std::clamp(kerning + 10.0f, 0.0f, 30.0f) / 30);
+                m_kerningAmount = kerning;
+                m_kerningSlider->setValue(std::clamp(kerning + 10.0f, 0.0f, 30.0f) / 30);
 
                 for (auto obj : m_fields->textObjects) {
                     obj->updateTextKerning(kerning);

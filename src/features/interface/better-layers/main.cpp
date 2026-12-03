@@ -228,25 +228,24 @@ namespace BetterLayers {
         })
             .id("lock-layer-button"_spr);
 
-        fields->layerInput = ui::input(LAYER_INPUT_SIZE, "All");
+        fields->layerInput = ui::input(LAYER_INPUT_SIZE, "All", [self] (const std::string& str) {
+            if (str == "a" || str == "A") {
+                editor::setLayer(editor::constants::ALL_LAYERS);
+            }
+            else if (str.contains('A') || str.contains('l')) {
+                self->m_fields->layerInput->setString(string::remove(str, "Al"));
+            }
+            else if (!str.empty()) {
+                if (auto res = utils::numFromString<int>(str); res.isOk()) {
+                    editor::setLayer(std::clamp(res.unwrap(), -1, editor::constants::MAX_LAYERS));
+                }
+            }
+        });
 
         Setup(fields->layerInput)
             .id("layer-input"_spr)
             .layout(ui::anchor())
             .layoutNextGap(INPUT_GAP).layoutPrevGap(INPUT_GAP)
-            .callback([self] (const std::string& str) {
-                if (str == "a" || str == "A") {
-                    editor::setLayer(editor::constants::ALL_LAYERS);
-                }
-                else if (str.contains('A') || str.contains('l')) {
-                    self->m_fields->layerInput->setString(string::remove(str, "Al"));
-                }
-                else if (!str.empty()) {
-                    if (auto res = utils::numFromString<int>(str); res.isOk()) {
-                        editor::setLayer(std::clamp(res.unwrap(), -1, editor::constants::MAX_LAYERS));
-                    }
-                }
-            })
             .filter("aA1234567890")
             .maxCharCount(4)
             .children(
@@ -256,7 +255,7 @@ namespace BetterLayers {
                     .layoutAnchor(Anchor::TopRight, false).layoutAnchorOffset(-4.0f, -4.0f)
                     .children(
                         Setup(fields->lockLayerButton)
-                            .pos(CCPointZero)
+                            .pos(CCPoint{})
                             .scaleToFit(LAYER_LOCK_SIZE / fields->layerInput->getScale())
                     )
             );

@@ -9,17 +9,21 @@
 - some dependencies
 
 **Changed**
+
 - renamed object tab icons to icon tweaks and added some new features
 - reworked some ui
 
 **Fixed**
+
 - api oops (also made it optional)
 
 **Removed**
+
 - hide ui feature
 - some dependencies
 
 **Internal**
+
 - rewrote settings
 - use geode::Button/geode::Toggler in all ui
 - a bunch of stuff for 2.2091

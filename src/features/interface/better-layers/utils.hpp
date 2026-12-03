@@ -57,10 +57,6 @@ namespace BetterLayers {
 
         bool init(LayerSettings* settings);
 
-        void onClearOpacity(cocos2d::CCObject*);
-        void onToggleHidden(cocos2d::CCObject*);
-        void onToggleFocused(cocos2d::CCObject*);
-
     public:
         static EditLayerPopup* create(LayerSettings* settings);
     };
@@ -81,9 +77,6 @@ namespace BetterLayers {
         static constexpr float HEIGHT = 200.0f;
 
         bool init(LayerSettings* settings);
-
-        void onClearDefaultOpacity(cocos2d::CCObject*);
-        void onUnfocusLayer(cocos2d::CCObject*);
 
     public:
         static EditAllLayersPopup* create(LayerSettings* settings);

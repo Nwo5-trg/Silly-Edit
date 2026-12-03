@@ -24,13 +24,13 @@ namespace sillyedit::utils {
             // evil hack to get around tinkers scrolling reimpl (its either this or i stop propgating the event entirely ok :sob:)
             this->addEventListener(ScrollWheelEvent(), [this] (double, double) {
                 if (shouldBlockScrolling()) {
-                    m_fields->playbackModeRet = this->m_editorLayer->m_playbackMode;
-                    this->m_editorLayer->m_playbackMode = PlaybackMode::Playing;
+                    m_fields->playbackModeRet = m_editorLayer->m_playbackMode;
+                    m_editorLayer->m_playbackMode = PlaybackMode::Playing;
                 }
             }, Priority::Normal - 1);
             this->addEventListener(ScrollWheelEvent(), [this] (double, double) {
                 if (shouldBlockScrolling()) {
-                    this->m_editorLayer->m_playbackMode = m_fields->playbackModeRet;
+                    m_editorLayer->m_playbackMode = m_fields->playbackModeRet;
                 }
             }, Priority::Normal + 1);
 
@@ -70,14 +70,14 @@ namespace sillyedit::utils {
         CCLayer* createLayer(std::string_view id, int z) {
             return Setup(CCLayer::create())
                 .id(id)
-                .pos(CCPointZero)
+                .pos(CCPoint{})
                 .order(z)
                 .parent(m_objectLayer);
         }
         SillyDrawNode* createDrawNode(std::string_view id, CCNode* parent) {
             return Setup(SillyDrawNode::create())
                 .id(id)
-                .pos(CCPointZero)
+                .pos(CCPoint{})
                 .parent(parent);
         }
 

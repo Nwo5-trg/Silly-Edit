@@ -130,17 +130,17 @@ namespace TriggerIndicators {
     }
 
     cocos2d::CCPoint Drawer::inputExtraPosFor(GameObject* obj) {
-        return obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET : CCPointZero) - CCPoint{TriggerIndicators::extrasOffset * obj->getScaleX(), 0.0f};
+        return obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET : CCPoint{}) - CCPoint{TriggerIndicators::extrasOffset * obj->getScaleX(), 0.0f};
     }
     std::pair<cocos2d::CCPoint, cocos2d::CCPoint> Drawer::outputExtraPosFor(GameObject* obj, bool hasCenter) {
-        const auto pos = obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET : CCPointZero);
+        const auto pos = obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET : CCPoint{});
         const auto hw = TriggerIndicators::extrasOffset * obj->getScaleX();
 
         if (hasCenter) {
             return {{pos.x + hw, pos.y + 5.0f}, {pos.x + hw, pos.y - 5.0f}};
         }
         else {
-            return {{pos.x + hw, pos.y}, CCPointZero};
+            return {{pos.x + hw, pos.y}, CCPoint{}};
         }
     }
 
@@ -371,7 +371,7 @@ namespace TriggerIndicators {
                 this->drawOutputExtra(targetOutPos, scale, opacity);
 
                 // obvious issue with this but no one will ever notice >:3 (and if they do ill just change it to a more obscure magic number lol)
-                if (centerOutPos != CCPointZero) {
+                if (centerOutPos != CCPoint{}) {
                     this->drawOutputExtra(centerOutPos, scale, opacity);
                 }
 

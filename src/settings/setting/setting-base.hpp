@@ -102,7 +102,7 @@ namespace sillyedit::settings {
             return m_name;
         }
         const std::string& key() const {
-           return this->m_key; 
+           return nwo5::cache::ValueCache<T>::key(); 
         }
         const std::string& description() const {
             return m_description;

@@ -54,7 +54,7 @@ namespace PlaceObjectPreview {
             // MY DUMBASS HEAD WAS STEADFAST ON THE BELIEF THAT IT WAS A DELETE UNDO COMMAND FOR NO FUCKING REASON
             // from there the fix was easy since theres only 1 place in that that undo command can even happen
             // fml
-            obj = m_editorLayer->createObject(m_selectedObjectIndex, CCPointZero, true);
+            obj = m_editorLayer->createObject(m_selectedObjectIndex, CCPoint{}, true);
 
             if (obj) { // ty alpha for the decomp
                 if (obj->m_pixelScaleX != 1.0 || obj->m_pixelScaleY != 1.0) {

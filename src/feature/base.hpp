@@ -15,8 +15,8 @@ namespace sillyedit::features {
                 std::vector<std::string> list;
 
                 IncompatibleModsList() = default;
-                IncompatibleModsList(std::string mod) {
-                    list.push_back(std::move(mod));
+                IncompatibleModsList(std::string_view mod) {
+                    list.emplace_back(mod);
                 }
                 IncompatibleModsList(std::initializer_list<std::string> mods) {
                     list = mods;

@@ -210,10 +210,10 @@ namespace SelectionUtils {
             const auto theta = kmDegreesToRadians(-obj->getRotation());
 
             const CCPoint v[] = {
-                CCPoint{-scale.width, -scale.height}.rotateByAngle(CCPointZero, theta) + pos,
-                CCPoint{-scale.width, scale.height}.rotateByAngle(CCPointZero, theta) + pos,
-                CCPoint{scale.width, scale.height}.rotateByAngle(CCPointZero, theta) + pos,
-                CCPoint{scale.width, -scale.height}.rotateByAngle(CCPointZero, theta) + pos
+                CCPoint{-scale.width, -scale.height}.rotateByAngle(CCPoint{}, theta) + pos,
+                CCPoint{-scale.width, scale.height}.rotateByAngle(CCPoint{}, theta) + pos,
+                CCPoint{scale.width, scale.height}.rotateByAngle(CCPoint{}, theta) + pos,
+                CCPoint{scale.width, -scale.height}.rotateByAngle(CCPoint{}, theta) + pos
             };
 
             sillyedit::utils::getGridDraw()->drawPolygon(

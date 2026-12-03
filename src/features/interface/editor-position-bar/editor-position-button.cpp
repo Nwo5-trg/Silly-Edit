@@ -60,7 +60,7 @@ namespace EditorPositionBar {
                 const CCPoint objLayerPos = (ui::winSize() / 2 - ui::pos(editor::layer()->m_objectLayer) + CCPoint{0.0f, editor::ui()->m_toolbarHeight / 2}) / editor::zoom();
 
                 if (pos.fuzzyEquals(objLayerPos, 5.0f)) {
-                    pos = CCPointZero;
+                    pos = CCPoint{};
 
                     auto parent = self->getParent();
 

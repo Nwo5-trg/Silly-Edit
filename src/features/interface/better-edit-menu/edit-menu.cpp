@@ -296,7 +296,7 @@ namespace BetterEditMenu {
                 }
             }
 
-            this->m_moveShortcutsMenu->addChild(
+            m_moveShortcutsMenu->addChild(
                 ui::circleButton(ui::label(text, Font::Default), [this, str = misc::formatFloat(value)] (auto) {
                     m_moveAmountInput->setString(str);
                 })
@@ -338,7 +338,7 @@ namespace BetterEditMenu {
                 }
             }
 
-            this->m_rotationShortcutsMenu->addChild(
+            m_rotationShortcutsMenu->addChild(
                 ui::circleButton(ui::label(text, Font::Default), [this, str = misc::formatFloat(value)] (auto) {
                     m_rotationAmountInput->setString(str);
                 })

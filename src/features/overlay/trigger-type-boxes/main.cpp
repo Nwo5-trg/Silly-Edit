@@ -25,7 +25,7 @@ namespace TriggerTypeBoxes {
                 trigger->getRealPosition(),
                 sillyedit::utils::triggerHasBodyOffset(trigger->m_objectID) && TriggerTypeBoxes::offsetTouchTrigger 
                     ? sillyedit::utils::TRIGGER_BODY_OFFSET 
-                    : CCPointZero
+                    : CCPoint{}
             );
             const auto col = misc::setOpacity(
                 TriggerTypeBoxes::chroma 
@@ -61,7 +61,7 @@ namespace TriggerTypeBoxes {
                 trigger->getRealPosition(),
                 sillyedit::utils::triggerHasBodyOffset(trigger->m_objectID)
                     ? sillyedit::utils::TRIGGER_BODY_OFFSET
-                    : CCPointZero
+                    : CCPoint{}
             );
             const auto col = misc::setOpacity(
                 TriggerTypeBoxes::chroma 

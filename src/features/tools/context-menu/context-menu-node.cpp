@@ -39,19 +39,19 @@ namespace ContextMenu {
         const auto down = sillyedit::utils::modifierDown(ContextMenu::specialModifier);
 
         // we abusing implicit conversions with this one
-        if (this->m_specialDown == down || forceUpdate == true) {
+        if (m_specialDown == down || forceUpdate == true) {
             return;
         }
         
-        this->m_specialDown = down;
+        m_specialDown = down;
 
         if (!this->isVisible()) {
             return;
         }
 
-        for (auto [label, option] : this->m_labels) {
+        for (auto [label, option] : m_labels) {
             Setup(label)
-                .text(this->m_specialDown ? option->name.special.value() : option->name.label)
+                .text(m_specialDown ? option->name.special.value() : option->name.label)
                 .scaleHeightToFit(OPTION_HEIGHT)
                 .limitScaleWidthToFit(LABEL_WIDTH);
 
@@ -115,7 +115,7 @@ namespace ContextMenu {
             ui::button(wrapper, nullptr)
                 .id("{}-option"_spr, string::replace(string::toLower(option->name.label), " ", "-"))
                 .callback([this, option] (auto) {
-                    option->callback(this->m_specialDown);
+                    option->callback(m_specialDown);
 
                     this->hide();
                 })

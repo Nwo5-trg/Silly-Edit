@@ -21,43 +21,42 @@ namespace EditorPositionBar {
 
 
 
-    void EditorUI::keyDown(cocos2d::enumKeyCodes key, double timestamp) {
+    bool EditorUI::handleEditorAction(int action, bool down, double timestamp) {
         if (!EditorPositionBar::enabled()) {
-            GD::EditorUI::keyDown(key, timestamp);
+            return GD::EditorUI::handleEditorAction(action, down, timestamp);
         }
 
-        if (key >= enumKeyCodes::KEY_Zero && key <= enumKeyCodes::KEY_Nine) {
-            const auto num = key - enumKeyCodes::KEY_Zero;
+        if (action >= std::to_underlying(GJActionID::SavePos0) && action <= std::to_underlying(GJActionID::SavePos9)) {
+            const auto num = action - std::to_underlying(GJActionID::SavePos0);
 
-            if (sillyedit::utils::modifierDown(EditorPositionBar::createPositionModifier)) {
-                const auto objLayerPos = editor::layer()->m_objectLayer->getPosition();
-                const auto pos = (ui::winSize() / 2 + CCPoint{0.0f, m_toolbarHeight / 2} - objLayerPos) / editor::zoom();
+            const auto objLayerPos = editor::layer()->m_objectLayer->getPosition();
+            const auto pos = (ui::winSize() / 2 + CCPoint{0.0f, m_toolbarHeight / 2} - objLayerPos) / editor::zoom();
 
-                m_editorLayer->m_savedPositions[num] = pos;
+            m_editorLayer->m_savedPositions[num] = pos;
 
+            this->addChild(
+                TextAlertPopup::create(fmt::format("Position {} saved.", num), 0.5f, 0.6f, 150, Font::Default), 100, 150
+            );
+
+            return true;
+        }
+        else if (action >= std::to_underlying(GJActionID::LoadPos0) && action <= std::to_underlying(GJActionID::LoadPos9)) {
+            const auto num = action - std::to_underlying(GJActionID::SavePos0);
+
+            if (m_editorLayer->m_savedPositions[num] == CCPoint{}) {
                 this->addChild(
-                    TextAlertPopup::create(fmt::format("Position {} saved.", num), 0.5f, 0.6f, 150, Font::Default), 100, 150
+                    TextAlertPopup::create(fmt::format("Position {} empty.", num), 0.5f, 0.6f, 150, Font::Default), 100, 150
                 );
-
-                return;
             }
-
-            if (sillyedit::utils::modifierDown(EditorPositionBar::goToPositionModifier) && m_editorLayer->m_savedPositions[num] != CCPointZero) {
+            else {
                 this->showPositonText(num);
                 this->moveEditorToSavedPos(m_editorLayer->m_savedPositions[num]);
-
-                return;
             }
+
+            return true;
         }
 
-        // dont call the original gd one
-        if (key >= enumKeyCodes::KEY_Zero && key <= enumKeyCodes::KEY_Nine) {
-            if (CCKeyboardDispatcher::get()->getAltKeyPressed() || CCKeyboardDispatcher::get()->getControlKeyPressed()) {
-                return;
-            }
-        }
-
-        GD::EditorUI::keyDown(key, timestamp);
+        return GD::EditorUI::handleEditorAction(action, down, timestamp);
     }
 
 
@@ -91,7 +90,7 @@ namespace EditorPositionBar {
                 const auto pos = savedPositions[i];
                 auto button = fields->positionBarMenu->getChildByTag(i);
 
-                if (pos == CCPointZero) {
+                if (pos == CCPoint{}) {
                     if (button) {
                         button->removeMeAndCleanup();
                     }
