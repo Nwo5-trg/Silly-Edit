@@ -18,7 +18,7 @@ namespace TriggerIndicators {
 
         std::vector<EffectGameObject*> m_triggers;
         std::array<bool, nwo5::editor::constants::MAX_GROUPS + 1> m_groupBlacklist;
-        std::array<bool, nwo5::editor::constants::OBJECT_IDS + 1> m_triggerBlacklist;
+        std::array<bool, nwo5::editor::constants::MAX_OBJECT_ID + 1> m_triggerBlacklist;
 
         void drawTargets(cocos2d::CCPoint start, bool targetingTrigger);
 

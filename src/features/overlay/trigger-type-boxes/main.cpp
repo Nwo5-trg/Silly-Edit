@@ -24,7 +24,7 @@ namespace TriggerTypeBoxes {
             const auto pos = ccAdd(
                 trigger->getRealPosition(),
                 sillyedit::utils::triggerHasBodyOffset(trigger->m_objectID) && TriggerTypeBoxes::offsetTouchTrigger 
-                    ? sillyedit::utils::TRIGGER_BODY_OFFSET 
+                    ? editor::constants::TRIGGER_BODY_OFFSET 
                     : CCPoint{}
             );
             const auto col = misc::setOpacity(
@@ -60,7 +60,7 @@ namespace TriggerTypeBoxes {
             const auto pos = ccAdd(
                 trigger->getRealPosition(),
                 sillyedit::utils::triggerHasBodyOffset(trigger->m_objectID)
-                    ? sillyedit::utils::TRIGGER_BODY_OFFSET
+                    ? editor::constants::TRIGGER_BODY_OFFSET
                     : CCPoint{}
             );
             const auto col = misc::setOpacity(
@@ -106,7 +106,7 @@ namespace TriggerTypeBoxes {
 
         m_drawTriggerBoxes = ret;
 
-        object::forEachInSection([this] (GameObject* obj) {
+        editor::forEachInSection([this] (GameObject* obj) {
             this->drawTriggerTypeBoxes(obj);
         });
     }

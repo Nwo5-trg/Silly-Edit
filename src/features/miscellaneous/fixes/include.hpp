@@ -26,7 +26,7 @@ namespace Fixes {
         };
         
         void loadUpToPosition(float position, int order, int channel);
-        void processAreaEffects(gd::vector<EnterEffectInstance>* effects, GJAreaActionType type, float dt, bool visibleFrame);
+        void processAreaEffects(std::vector<EnterEffectInstance>* effects, GJAreaActionType type, float dt, bool visibleFrame);
     };
 
     class $feature_modify(PlayerObject) {

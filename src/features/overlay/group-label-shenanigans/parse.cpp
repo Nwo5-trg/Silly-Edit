@@ -2,7 +2,7 @@
 
 using namespace geode::prelude;
 
-static std::filesystem::path getPath() {
+static asp::fs::Path getPath() {
     if (GroupLabelShenanigans::mode == "More Info") {
         return Mod::get()->getResourcesDir() / "more-info.json";
     }
@@ -44,7 +44,7 @@ namespace GroupLabelShenanigans {
     void parseLabels(LabelOptions& labelOptions) {
         labelOptions.reset();
 
-        const auto path = string::pathToString(getPath()); 
+        const auto path = getPath().string(); 
 
         if (!asp::fs::exists(path)) {
             log::error("(group label shenanigans) not real path {}", path);

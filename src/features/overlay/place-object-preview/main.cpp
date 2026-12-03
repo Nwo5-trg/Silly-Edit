@@ -23,7 +23,7 @@ namespace PlaceObjectPreview {
         if (m_selectedObjectIndex <= 0 || m_selectedMode != 2) {
             return sillyedit::shared::removePreviewObject();
         }
-        if (m_selectedObjectIndex == 1329 && m_editorLayer->m_coinCount.value() >= 3) {
+        if (m_selectedObjectIndex == ObjectID::UserCoin && m_editorLayer->m_coinCount.value() >= 3) {
             return sillyedit::shared::removePreviewObject();
         }
         if (CCDirector::get()->getRunningScene()->getChildByType<FLAlertLayer*>(0)) {
@@ -89,7 +89,7 @@ namespace PlaceObjectPreview {
         obj->m_editorLayer = editor::currentLayer();
 
         // i hate teleportals i hate teleportals i hate teleportals i hate teleportals i hate teleportals i hate teleportals i hate teleportals
-        if (obj->m_objectID == 747) {
+        if (obj->m_objectID == ObjectID::LinkedTeleportPortals) {
             if (auto orange = static_cast<TeleportPortalObject*>(obj)->m_orangePortal) {
                 orange->m_editorLayer = editor::currentLayer();
 
@@ -137,13 +137,13 @@ namespace PlaceObjectPreview {
 
     // some actual bullshit for tinker
     void LevelEditorLayer::addSpecial(GameObject* object) {
-        if (!PlaceObjectPreview::enabled() || object->m_objectID != 31 || !sillyedit::utils::isTinkerLoaded() || editor::notLoaded(editor::LoadedType::UI)) {
+        if (!PlaceObjectPreview::enabled() || object->m_objectID != ObjectID::StartPos || !sillyedit::utils::isTinkerLoaded() || editor::notLoaded(editor::LoadedType::UI)) {
             return GD::LevelEditorLayer::addSpecial(object);
         }
         if (auto obj = editor::ui<PlaceObjectPreview::EditorUI>()->m_fields->previewObject; obj && object == obj) {
             obj->m_objectID = 0;
             GD::LevelEditorLayer::addSpecial(object);
-            obj->m_objectID = 31;
+            obj->m_objectID = ObjectID::StartPos;
         }
         else {
             GD::LevelEditorLayer::addSpecial(object);
@@ -151,7 +151,7 @@ namespace PlaceObjectPreview {
     }
 
     // *should* fix better edit auto save
-    gd::string LevelEditorLayer::getLevelString() {
+    std::string LevelEditorLayer::getLevelString() {
         sillyedit::shared::removePreviewObject();
         
         return GD::LevelEditorLayer::getLevelString();
@@ -235,7 +235,7 @@ namespace PlaceObjectPreview {
                 updateObjectLabel(obj);
             }
 
-            if (obj->m_objectID == 747) {
+            if (obj->m_objectID == ObjectID::LinkedTeleportPortals) {
                 if (auto orange = static_cast<TeleportPortalObject*>(obj)->m_orangePortal) {
                     orange->setOpacity(sillyedit::utils::modifyOpacity(obj->getOpacity(), PlaceObjectPreview::opacity));
                 }

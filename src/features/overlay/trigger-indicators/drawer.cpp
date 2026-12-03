@@ -8,7 +8,7 @@ namespace TriggerIndicators {
     void Drawer::drawTargets(CCPoint start, bool targetingTrigger) {
         const auto& objs = targetingTrigger ? m_state.triggerTargets : m_state.objectTargets;
         const auto shouldCluster = targetingTrigger ? TriggerIndicators::clusterTriggers.get() : TriggerIndicators::clusterObjects;
-        const auto shouldFallback = objs.size() > (targetingTrigger ? TriggerIndicators::triggerClustersMaxThreshold : TriggerIndicators::objectClustersMaxThreshold);
+        const auto shouldFallback = objs.size() > (targetingTrigger ? TriggerIndicators::triggerClustersMaxThreshold.get() : TriggerIndicators::objectClustersMaxThreshold);
         const auto shouldRectFallback = !(targetingTrigger ? TriggerIndicators::triggerClusterLineFallback : TriggerIndicators::objectClusterLineFallback);
 
         if (!shouldCluster || (shouldFallback && !shouldRectFallback)) {
@@ -19,7 +19,7 @@ namespace TriggerIndicators {
                 this->drawLine(start, end);
 
                 if (!TriggerIndicators::alwaysDrawExtras && targetingTrigger) {
-                    this->drawInputExtra(end, {ui::sx(obj), ui::sy(obj)}, obj->getOpacity() / 255.0f);
+                    this->drawInputExtra(end, {obj->m_scaleX, obj->m_scaleY}, obj->getOpacity() / 255.0f);
                 }
             }
 
@@ -42,7 +42,7 @@ namespace TriggerIndicators {
                 this->drawLine(start, end);
 
                 if (!TriggerIndicators::alwaysDrawExtras && targetingTrigger) {
-                    this->drawInputExtra(end, {ui::sx(obj), ui::sy(obj)}, obj->getOpacity() / 255.0f);
+                    this->drawInputExtra(end, {obj->m_scaleX, obj->m_scaleY}, obj->getOpacity() / 255.0f);
                 }
             }
             else {
@@ -55,7 +55,7 @@ namespace TriggerIndicators {
         rect.origin = ccSub(rect.origin, m_state.thickness);
         rect.size = ccAdd(rect.size, m_state.thickness * 2);
 
-        this->drawLine(start, sillyedit::utils::getLineCut(start, rect));
+        this->drawLine(start, misc::getLineCut(start, rect));
         
         if (m_state.isCenter && TriggerIndicators::dottedCenterLines) {
             sillyedit::utils::getGridDraw()->drawDashedLine(
@@ -130,10 +130,10 @@ namespace TriggerIndicators {
     }
 
     cocos2d::CCPoint Drawer::inputExtraPosFor(GameObject* obj) {
-        return obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET : CCPoint{}) - CCPoint{TriggerIndicators::extrasOffset * obj->getScaleX(), 0.0f};
+        return obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? editor::constants::TRIGGER_BODY_OFFSET : CCPoint{}) - CCPoint{TriggerIndicators::extrasOffset * obj->getScaleX(), 0.0f};
     }
     std::pair<cocos2d::CCPoint, cocos2d::CCPoint> Drawer::outputExtraPosFor(GameObject* obj, bool hasCenter) {
-        const auto pos = obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET : CCPoint{});
+        const auto pos = obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? editor::constants::TRIGGER_BODY_OFFSET : CCPoint{});
         const auto hw = TriggerIndicators::extrasOffset * obj->getScaleX();
 
         if (hasCenter) {
@@ -304,7 +304,7 @@ namespace TriggerIndicators {
             }
 
             const auto [targetOutPos, centerOutPos] = this->outputExtraPosFor(obj, center);
-            const CCSize scale{ui::sx(obj), ui::sy(obj)};
+            const CCSize scale{obj->m_scaleX, obj->m_scaleY};
             const auto opacity = obj->getOpacity() / 255.0f;
             
             if (m_triggerBlacklist[id]) {
@@ -314,16 +314,16 @@ namespace TriggerIndicators {
             if (TriggerIndicators::chroma) {
                 const auto base = TriggerIndicators::chromaByObject ? obj->m_uniqueID : id;
 
-                m_state.color = sillyedit::utils::getChroma<ccColor4F>(sillyedit::utils::hashInt(base) % 360);
+                m_state.color = sillyedit::utils::getChroma<ccColor4F>(misc::hashInt(base) % 360);
 
-                if (id == trigger::TOGGLE_TRIGGER && trigger::activateGroup(obj)) {
-                    m_state.color = sillyedit::utils::getChroma<ccColor4F>((sillyedit::utils::hashInt(base) + 180) % 360);
+                if (id == ObjectID::ToggleTrigger && trigger::activateGroup(obj)) {
+                    m_state.color = sillyedit::utils::getChroma<ccColor4F>((misc::hashInt(base) + 180) % 360);
                 }
             }
             else {
-                m_state.color = color_cast<ccColor4F>(trigger::color(id));
+                m_state.color = color_cast<ccColor4F>(trigger::spriteColor(id));
 
-                if (id == trigger::TOGGLE_TRIGGER && trigger::activateGroup(obj)) {
+                if (id == ObjectID::ToggleTrigger && trigger::activateGroup(obj)) {
                     m_state.color = {0.0f, 1.0f, 0.5f, 1.0f};
                 }
             }
@@ -404,7 +404,7 @@ namespace TriggerIndicators {
                 continue;
             }
 
-            if (const auto val = res.unwrap(); 0 < val && val <= editor::constants::OBJECT_IDS) {
+            if (const auto val = res.unwrap(); 0 < val && val <= editor::constants::MAX_OBJECT_ID) {
                 m_triggerBlacklist[val] = true;
             }
         }
@@ -420,7 +420,7 @@ namespace TriggerIndicators {
 
             const auto id = obj->m_objectID;
 
-            if (id > editor::constants::OBJECT_IDS) {
+            if (id > editor::constants::MAX_OBJECT_ID) {
                 continue;
             }
 

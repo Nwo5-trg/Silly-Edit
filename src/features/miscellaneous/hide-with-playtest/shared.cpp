@@ -7,14 +7,14 @@ enum class HideWithPlaytestType {
 };
 
 static constexpr auto createTypeArray() {
-    std::array<HideWithPlaytestType, editor::constants::OBJECT_IDS + 1> arr;
+    std::array<HideWithPlaytestType, editor::constants::MAX_OBJECT_ID + 1> arr;
     arr.fill(HideWithPlaytestType::Default);
 
-    arr[1755] = HideWithPlaytestType::DBlock;
-    arr[1813] = HideWithPlaytestType::DBlock;
-    arr[1829] = HideWithPlaytestType::DBlock;
-    arr[1859] = HideWithPlaytestType::DBlock;
-    arr[2866] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::AllowWaveDragModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::StopJumpBufferModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::StopDashModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::AllowHeadCollisionModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::GravityFlipModifier] = HideWithPlaytestType::DBlock;
 
     return arr;
 }

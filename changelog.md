@@ -7,6 +7,7 @@
 - trigger indicators buttons to view tab
 - trigger id search
 - some dependencies
+- keybind info to contributing.md
 
 **Changed**
 

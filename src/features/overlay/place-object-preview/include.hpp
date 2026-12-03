@@ -38,7 +38,7 @@ namespace PlaceObjectPreview {
         }
 
         void addSpecial(GameObject* object);
-        gd::string getLevelString();
+        std::string getLevelString();
         bool typeExistsAtPosition(int objectID, cocos2d::CCPoint position, bool flipX, bool flipY, float rotation);
         GameObject* objectAtPosition(cocos2d::CCPoint position);
         cocos2d::CCArray* objectsAtPosition(cocos2d::CCPoint position);

@@ -26,7 +26,9 @@ namespace sillyedit::settings {
         /// only show setting on desktop or android but disable bool settings by default on android (if bool setting it gets automatically disabled on unsupported platform)
         DesktopAndAndroidDisable,
         /// show on everything but ios (if bool setting it gets automatically disabled on unsupported platform)
-        IOSDisable
+        IOSDisable,
+        /// disable for everything lol
+        Disable
     };
 
     enum class SettingType {

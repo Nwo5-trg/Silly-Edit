@@ -1,10 +1,10 @@
 # Contributing
 this isnt exactlyyyy a contributing md its more like "how to do anything in the project guide"
 
-## AI
+## ai
 dont use ai for anything whatsoever oki thx \<3
 
-## Conventions
+## conventions
 - *variables/constants* `camelCase`
 - *constexpr constants* `UPPER_SNAKE_CASE`
 - *parameters* `camelCase`
@@ -21,12 +21,12 @@ dont use ai for anything whatsoever oki thx \<3
 
 look at the code for the rest idk
 
-## Making a feature
+## making a feature
 there are pretty much only 3 parts to a feature, their registry, their `include.hpp` and their main.cpp
 
 (feature templates are in `examples/feature`)
 
-## Registering
+## registering
 just go into `features/registry.hpp` and add ur feature to the `SILLYEDIT_FEATURE_LIST` macro in `PascalCase`, features are organized in settings popup as they appear in the macro (2 consecutive uppercase letters dont play nice so b warned)
 
 after that just make your feature directory, the path should be something like `features/title/silly-feature` (title being tools, utility, etc..)
@@ -179,3 +179,41 @@ include `utils.hpp` in `feature.hpp`
 u can impl stuff in `utils.hpp` wherever other than `main.cpp` preferably, like u can impl in `utils.cpp` or just split impl across multiple files (hell if ur feature is primarily ui most of it will be defined outside of `main.cpp` anyway as thats mainly for hooks)
 
 impl for utils also doesnt have strict formatting rules
+
+## keybinds
+my system for this is rly stupid
+
+basically
+
+```json
+{
+    "Feature Name With Spaces": {
+        "type": "title",
+        "name": "Feature Name"
+    },
+    "Feature-Name-Without-Spaces-Enabled": {
+        "type": "bool",
+        "name": "Enabled",
+        "default": true
+    },
+    "Feature Name With Spaces-kebab-case-setting-name": {
+       "type": "keybind",
+        "name": "Setting Name",
+        "category": "editor",
+        "default": "S",
+        "enable-if": "Feature-Name-Without-Spaces-Enabled"
+    },
+}
+```
+
+inside of main.cpp in onEditor
+
+```cpp
+void Feature::onEditor() {
+    auto self = editor::ui();
+
+    feature.registerKeybind<"kebab-case-setting-name">([self] (bool down, bool repeat) {
+        // do silly stuff
+    });
+}
+```

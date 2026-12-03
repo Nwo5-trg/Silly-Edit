@@ -31,28 +31,28 @@ namespace GroupLabelShenanigans {
             return;
         }
 
-        object::forEachInSection([&] (GameObject* obj) {
+        editor::forEachInSection([&] (GameObject* obj) {
             if (!canHaveLabel(obj)) {
                 return;
             }
 
-            auto obj = reinterpret_cast<GroupLabelShenanigans::EffectGameObject*>(obj);
+            auto trigger = reinterpret_cast<GroupLabelShenanigans::EffectGameObject*>(obj);
 
-            if (!obj->isVisible()) {
+            if (!trigger->isVisible()) {
                 return;
             }
 
-            if (getObjectArray().find(obj) == getObjectArray().end()) {
-                obj->addShenanigans(options);
+            if (getObjectArray().find(trigger) == getObjectArray().end()) {
+                trigger->addShenanigans(options);
             }
 
             if (positionsOnly) {
-                auto fields = obj->m_fields.self();
+                auto fields = trigger->m_fields.self();
 
-                obj->updateShenaniganPositions(fields->label, fields->sprite);
+                trigger->updateShenaniganPositions(fields->label, fields->sprite);
             }
             else {
-                obj->updateShenanigans(options);
+                trigger->updateShenanigans(options);
             }
         });
     }
@@ -109,7 +109,7 @@ namespace GroupLabelShenanigans {
     void EffectGameObject::updateShenaniganPositions(geode::Label* label, CCSprite* sprite) {
         if (label) {
             Setup(label)
-                .pos(CCPoint{0.0f, sillyedit::utils::triggerHasBodyOffset(m_objectID) ? sillyedit::utils::TRIGGER_BODY_OFFSET.y : 0.0f} + ui::size(this) / 2)
+                .pos(CCPoint{0.0f, sillyedit::utils::triggerHasBodyOffset(m_objectID) ? editor::constants::TRIGGER_BODY_OFFSET.y : 0.0f} + ui::size(this) / 2)
                 .opacity(this)
                 .rotation(GroupLabelShenanigans::dontRotateLabel ? -this->getRotation() : 0.0f);
         }
@@ -226,14 +226,14 @@ namespace GroupLabelShenanigans {
         if (ptr) {
             getObjectArray().clear();
 
-            object::forEachInSection([&, self] (GameObject* obj) {
+            editor::forEachInSection([&, self] (GameObject* obj) {
                 if (!canHaveLabel(obj)) {
                     return;
                 }
 
-                auto obj = reinterpret_cast<GroupLabelShenanigans::EffectGameObject*>(obj);
+                auto trigger = reinterpret_cast<GroupLabelShenanigans::EffectGameObject*>(obj);
 
-                obj->removeShenanigans();
+                trigger->removeShenanigans();
                 self->updateObjectLabel(obj);
             });
 
