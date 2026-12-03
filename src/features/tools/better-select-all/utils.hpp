@@ -32,10 +32,6 @@ namespace BetterSelectAll {
 
         bool init();
 
-        void onSelectButton(cocos2d::CCObject* sender);
-        void onToggleBypassAll(cocos2d::CCObject* sender);
-        void onToggleSelectedObjectMode(cocos2d::CCObject* sender);
-
     public:
         static BetterSelectAllPopup* create();
     };

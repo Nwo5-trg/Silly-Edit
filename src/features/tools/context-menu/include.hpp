@@ -4,7 +4,7 @@
 #include <feature/include.hpp>
 #include "utils.hpp"
 
-namespace ContextMenu {
+namespace CM {
     class $feature(ContextMenu) {
         void setup() override {
             m_data.condition = SettingCondition::DesktopOnly;
@@ -34,8 +34,8 @@ namespace ContextMenu {
     inline Setting<bool> scrollAway{
         "Scroll Away", feature, false, "instead of blocking scrolling when context menu is showing, close context menu when scroll is attempted"
     };
-    inline Setting<sillyedit::settings::Modifier> specialModifier{
-        "Special Modifier", feature, "Shift", sillyedit::settings::modifierSettingOptions(), "e.g. changes copy to copy special, scale to scale xy"
+    inline Setting<ModifierType> specialModifier{
+        "Special Modifier", feature, ModifierType::Shift, "e.g. changes copy to copy special, scale to scale xy"
     };
     inline Setting<bool> editGroup{
         "Edit Group", feature, true

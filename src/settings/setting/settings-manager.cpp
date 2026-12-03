@@ -44,6 +44,19 @@ namespace sillyedit::settings {
             }
         }
     }
+    GenericSetting* SettingsManager::getSetting(geode::ZStringView category, geode::ZStringView key) {
+        auto it = std::ranges::find_if(m_categories, [&] (const auto& c) { return c.name == category; });
+
+        if (it != m_categories.end()) {
+            auto out = std::ranges::find_if(it->settings, [&] (const auto& s) { return s->key() == key; });
+
+            if (out != it->settings.end()) {
+                return *out;
+            }
+        }
+        
+        return nullptr
+    }
     const std::vector<SettingsManager::Category>& SettingsManager::categories() const {
         return m_categories;
     }

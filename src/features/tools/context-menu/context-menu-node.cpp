@@ -4,7 +4,7 @@
 using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
-namespace ContextMenu {
+namespace CM {
     bool ContextMenuNode::init() {
         if (!CCNode::create()) {
             return false;
@@ -17,6 +17,7 @@ namespace ContextMenu {
         m_background = ui::nineSlice(resources::sprite::SQUARE)
             .id("background"_spr)
             .opacity(100)
+            .scaleMultiplier(0.5f)
             .parent(this);
 
         m_optionsMenu = ui::menu(ui::column()
@@ -26,7 +27,7 @@ namespace ContextMenu {
             .autoScale(false)
             .reverse()
             .grow()
-            .padding({PADDING / 2, PADDING / 2, PADDING / 2, PADDING / 2})
+            .padding(Padding::uniform(PADDING))
         )
             .id("menu"_spr)
             .parent(this);
@@ -36,7 +37,7 @@ namespace ContextMenu {
         return true;
     }
     void ContextMenuNode::update(float forceUpdate) {
-        const auto down = sillyedit::utils::modifierDown(ContextMenu::specialModifier);
+        const auto down = CM::specialModifier.down();
 
         // we abusing implicit conversions with this one
         if (m_specialDown == down || forceUpdate == true) {
@@ -152,7 +153,7 @@ namespace ContextMenu {
         Setup(this)
             .anchor(pos.x + ui::sw(this) + PADDING > ui::winWidth() ? 1.0f : 0.0f, 1.0f)
             .pos(pos.x, y)
-            .scale(ContextMenu::scaleMultiplier)
+            .scale(CM::scaleMultiplier)
             .visible(true);
 
         Setup(m_optionsMenu).center();

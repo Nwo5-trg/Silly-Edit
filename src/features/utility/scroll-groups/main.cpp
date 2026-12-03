@@ -30,7 +30,7 @@ namespace ScrollGroups {
         self->addEventListener(ScrollWheelEvent(), [self] (double x, double y) {
             auto fields = self->m_fields.self();
 
-            if (!ScrollGroups::enabled() || !sillyedit::utils::modifierDown(ScrollGroups::modifier) || sillyedit::utils::shouldBlockScrolling()) {
+            if (!ScrollGroups::enabled() || !ScrollGroups::modifier.down() || sillyedit::utils::shouldBlockScrolling()) {
                 return;
             }
 
@@ -62,8 +62,7 @@ namespace ScrollGroups {
                 auto dispatcher = CCKeyboardDispatcher::get();
 
                 self->scrollGroup(
-                    obj, fields->scrollingDistance > 0,
-                    sillyedit::utils::modifierDown(ScrollGroups::secondaryScroll)
+                    obj, fields->scrollingDistance > 0, ScrollGroups::secondaryScroll.down()
                 );
 
                 fields->scrollingDistance = 0;

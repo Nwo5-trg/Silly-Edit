@@ -1,5 +1,6 @@
 #pragma once
 
+#include <nwo5.silly-api/utils/misc.hpp>
 #include "settings-manager.hpp"
 
 namespace sillyedit::settings {
@@ -182,6 +183,22 @@ namespace sillyedit::settings {
             : Setting<std::string>(std::move(name), std::move(category), modiferTypeToString(defaultValue), {"Shift", "Ctrl+Command", "Alt", "Ctrl", "Command", "None"}, condition, std::move(description)) {}
         Setting(std::string name, std::string category, ModifierType defaultValue, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
             : Setting<std::string>(std::move(name), std::move(category), modiferTypeToString(defaultValue), {"Shift", "Ctrl+Command", "Alt", "Ctrl", "Command", "None"}, reloadRequired, condition, std::move(description)) {}
+
+        // this is dumb i should cache this highkirkenuinely
+        bool down() const {
+            if (m_value.starts_with('N')) {
+                return false;
+            }
+
+            switch (m_value.size()) {
+                case 3: return nwo5::utils::modifierDown(geode::KeyboardModifier::Alt);
+                case 4: return nwo5::utils::modifierDown(geode::KeyboardModifier::Control);
+                case 5: return nwo5::utils::modifierDown(geode::KeyboardModifier::Shift);
+                case 7: return nwo5::utils::modifierDown(geode::KeyboardModifier::Super);
+                case 12: return nwo5::utils::modifierDown(geode::KeyboardModifier::Control | geode::KeyboardModifier::Super);
+                default: return false;
+            }
+        }
     };
 
     template<>

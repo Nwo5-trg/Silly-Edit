@@ -23,7 +23,7 @@ namespace BetterSelectAll {
             }
         };
         
-        for (auto obj : CCArrayExt<GameObject*>(object::getAll())) {
+        for (auto obj : CCArrayExt<GameObject*>(editor::objectArray())) {
             if (shouldInclude(obj->getRealPosition())) {
                 objs->addObject(obj);
             }

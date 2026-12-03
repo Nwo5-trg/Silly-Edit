@@ -3,7 +3,7 @@
 
 using namespace geode::prelude;
 
-namespace ContextMenu {
+namespace CM {
     OptionsRegistry::OptionsRegistry() {
         Option::registerOptions(m_options);
     }

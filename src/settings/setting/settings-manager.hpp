@@ -30,6 +30,7 @@ namespace sillyedit {
             std::string registerCategory(features::FeatureEnum category, std::string logo, std::string description);
             void registerSetting(geode::ZStringView category, GenericSetting* setting);
             void unregisterSetting(GenericSetting* setting);
+            GenericSetting* getSetting(geode::ZStringView category, geode::ZStringView key);
             const std::vector<Category>& categories() const;
         };
     }

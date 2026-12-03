@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Geode/modify/EditorUI.hpp>
-#include <Geode/modify/EditorPauseLayer.hpp>
+#include <Geode/modify/EditorCommandsPopup.hpp>
 #include <feature/include.hpp>
 #include "utils.hpp"
 
@@ -10,8 +10,8 @@ namespace BetterSelectAll {
         void onEditor() override;
     } feature;
 
-    class $feature_modify(EditorPauseLayer) {
-        void onSelectAll(cocos2d::CCObject* sender);
+    class $feature_modify(EditorCommandsPopup) {
+        void onCommand(cocos2d::CCObject* sender);
     };
 
     class $setting_category("better-select-all-logo.png"_spr, "Select all with/without filters, select all in a certain direction, or select none if thats what you prefer");

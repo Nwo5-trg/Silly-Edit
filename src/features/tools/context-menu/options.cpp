@@ -3,7 +3,7 @@
 
 using namespace geode::prelude;
 
-namespace ContextMenu {
+namespace CM {
     void Option::registerOptions(std::deque<Option>& options) {options = {
         Option{"Edit Group", Col::Salmon, {Condition::Default, [] {
             return editor::ui()->m_editGroupBtn->m_animationEnabled;
@@ -18,10 +18,7 @@ namespace ContextMenu {
         Option{"Edit Extras", Col::DarkAqua, {Condition::Default, [] {
             return editor::ui()->m_editGroupBtn->m_animationEnabled;
         }}, [] (bool) {
-            auto obj = editor::ui()->m_selectedObject;
-            auto objs = editor::ui()->m_selectedObjects;
-
-            SetupObjectOptionsPopup::create(obj, objs, SetGroupIDLayer::create(obj, objs))->show();
+            SetupObjectOptionsPopup::create(editor::ui()->m_selectedObject, editor::ui()->m_selectedObjects)->show();
         }},
         Option{"Edit Special", Col::Teal, {Condition::Default, [] {
             return editor::ui()->m_editSpecialBtn->m_animationEnabled;
@@ -167,9 +164,7 @@ namespace ContextMenu {
         return m_setting ? m_setting->get() : false;
     }
 
-    Setting<bool>* Option::setupSetting() {
-        return static_cast<Setting<bool>*>(SettingsManager::get()->getSetting(
-            nwo5::settings::generateKey(name.label, feature)
-        ));
+    ::Setting<bool>* Option::setupSetting() {
+        return static_cast<::Setting<bool>*>(sillyedit::settings::SettingsManager::get()->getSetting(feature.id(), name.label));
     }
 }

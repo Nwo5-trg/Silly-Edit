@@ -2,7 +2,7 @@
 
 #include <settings/include.hpp>
 
-namespace ContextMenu {
+namespace CM {
     class Option;
 
     class ContextMenuNode final : public cocos2d::CCNode {

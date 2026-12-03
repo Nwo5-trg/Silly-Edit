@@ -4,12 +4,13 @@
 using namespace geode::prelude;
 
 namespace BetterSelectAll {
-    void EditorPauseLayer::onSelectAll(CCObject* sender) {
-        if (BetterSelectAll::enabled() && BetterSelectAll::openPopup) {
+    void EditorCommandsPopup::onCommand(CCObject* sender) {
+        // ignore the bs enum shenanigans i js wanted to b silly
+        if (BetterSelectAll::enabled() && BetterSelectAll::openPopup && (sender->getTag() - std::to_underlying(EditorCommand::SelectAll) <= 2)) {
             BetterSelectAllPopup::create()->show();
         }
         else {
-            GD::EditorPauseLayer::onSelectAll(sender);
+            GD::EditorCommandsPopup::onCommand(sender);
         }
     }
 

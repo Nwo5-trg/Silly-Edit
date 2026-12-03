@@ -25,14 +25,18 @@ namespace BetterSelectAll {
             .parent(m_mainLayer);
 
         for (int i = 0; i < 9; i++) {
-            ui::button(
-                EditorButtonSprite::createWithSprite(
-                    fmt::format("direction-{}.png"_spr, i).c_str(), 1.0f, EditorBaseColor::Gray
-                ), this, menu_selector(BetterSelectAllPopup::onSelectButton)
-            )
+            ui::button(EditorButtonSprite::createWithSprite(fmt::format("direction-{}.png"_spr, i).c_str(), 1.0f, EditorBaseColor::Gray), [this, i] (auto) {
+                selection::add(
+                    getObjectsWithDirection(enum_cast<SelectDirection>(i), m_selectedObjectMode), 
+                    true, !m_bypassAll
+                );
+
+                editor::update(false, true);
+
+                this->onClose(nullptr);
+            })
                 .id(fmt::format("select-button-{}", i))
                 .scaleToFit(SELECT_BUTTON_SIZE)
-                .tag(i)
                 .parent(menu);
         }
 
@@ -43,7 +47,11 @@ namespace BetterSelectAll {
         auto selectedObjectModeToggle = *ui::toggler(
             CircleButtonSprite::createWithSpriteFrameName("edit_areaModeBtn05_001.png", 0.75f, CircleBaseColor::Blue),
             CircleButtonSprite::createWithSpriteFrameName("square_01_001.png", 0.75f, CircleBaseColor::Blue),
-            this, menu_selector(BetterSelectAllPopup::onToggleSelectedObjectMode)
+            [this] (auto, bool toggled) {
+                m_bypassAll = toggled;
+
+                Mod::get()->setSavedValue<bool>("better-select-all-bypass-all", m_bypassAll);
+            }
         )
             .id("selected-object-mode-toggle"_spr)
             .scaleToFit(BUTTON_SIZE)
@@ -56,7 +64,11 @@ namespace BetterSelectAll {
         auto bypassAllToggle = *ui::toggler(
             CircleButtonSprite::createWithSpriteFrameName("GJ_filterIcon_001.png", 1.0f, CircleBaseColor::Green),
             CircleButtonSprite::createWithSpriteFrameName("deleteFilter_none_001.png", 1.0f, CircleBaseColor::Gray),
-            this, menu_selector(BetterSelectAllPopup::onToggleBypassAll)
+            [this] (auto, bool toggled) {
+                m_selectedObjectMode = toggled;
+
+                Mod::get()->setSavedValue<bool>("better-select-all-selected-object-mode", m_selectedObjectMode);
+            }
         )
             .id("bypass-all-toggle"_spr)
             .scaleToFit(BUTTON_SIZE)
@@ -67,27 +79,6 @@ namespace BetterSelectAll {
         bypassAllToggle->toggle(m_bypassAll);
 
         return true;
-    }
-
-    void BetterSelectAllPopup::onSelectButton(cocos2d::CCObject* sender) {
-        selection::add(
-            getObjectsWithDirection(static_cast<SelectDirection>(sender->getTag()), m_selectedObjectMode), 
-            true, !m_bypassAll
-        );
-
-        editor::update(false, true);
-
-        onClose(nullptr);
-    }
-    void BetterSelectAllPopup::onToggleBypassAll(cocos2d::CCObject* sender) {
-        m_bypassAll = misc::isToggled(sender);
-
-        Mod::get()->setSavedValue<bool>("better-select-all-bypass-all", m_bypassAll);
-    }
-    void BetterSelectAllPopup::onToggleSelectedObjectMode(cocos2d::CCObject* sender) {
-        m_selectedObjectMode = misc::isToggled(sender);
-
-        Mod::get()->setSavedValue<bool>("better-select-all-selected-object-mode", m_selectedObjectMode);
     }
 
     BetterSelectAllPopup* BetterSelectAllPopup::create() {
