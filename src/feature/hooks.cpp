@@ -1,6 +1,7 @@
-#include <utils/include.hpp>
-#include <Geode/modify/EditorUI.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
+#include <Geode/modify/EditorUI.hpp>
+#include <alphalaneous.tinker/UIScaling.hpp>
+#include <utils/include.hpp>
 #include "feature-manager.hpp"
 
 using namespace geode::prelude;
@@ -16,6 +17,10 @@ class $modify(EditorUI) {
         }
 
         sillyedit::features::FeatureManager::get()->onEditorInit();
+
+        this->addEventListener(tinker::api::ui_scaling::UIScaleUpdated(), [] (float scale, bool) {
+            sillyedit::features::FeatureManager::get()->onEditorUIUpdated(scale);
+        });
         
         return true;
     }

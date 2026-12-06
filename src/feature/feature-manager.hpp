@@ -20,6 +20,7 @@ namespace sillyedit::features {
         void registerFeature(FeatureBase* feature);
  
         void onEditorInit();
+        void onEditorUIUpdated(float scale);
         void onEditorUpdate();
 
         void load();

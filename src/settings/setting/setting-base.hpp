@@ -68,7 +68,7 @@ namespace sillyedit::settings {
         virtual ~GenericSetting() = default;
         
         virtual const std::string& name() const = 0;
-        virtual const std::string& key() const = 0;
+        virtual std::string key() const = 0;
         virtual const std::string& description() const = 0;
         virtual bool hasDescription() const = 0;
         virtual SettingReload reload() const = 0;
@@ -103,7 +103,7 @@ namespace sillyedit::settings {
         const std::string& name() const {
             return m_name;
         }
-        const std::string& key() const {
+        std::string key() const {
            return nwo5::cache::ValueCache<T>::key(); 
         }
         const std::string& description() const {

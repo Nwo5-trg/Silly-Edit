@@ -1,4 +1,4 @@
-#include <nwo5.ui-scaling/include.hpp>
+#include <alphalaneous.good_grid/DrawLayers.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -7,14 +7,8 @@ using namespace nwo5::ui::prelude;
 namespace ZoomInput {
     void EditorUI::updateZoomInput(float zoom = editor::zoom()) {
         if (auto input = m_fields->zoomInput) {
-            input->setString(misc::numToString(zoom));
+            input->setString(misc::formatFloat(zoom));
         }
-    }
-
-    void EditorUI::onZoomInputButton(CCObject*) {
-        const auto val = utils::numFromString<float>(m_fields->zoomInput->getString()).unwrapOr(1.0f);
-
-        GD::EditorUI::updateZoom(val > 0.0f ? val : 1.0f);
     }
 
 
@@ -90,9 +84,11 @@ namespace ZoomInput {
                     .id("zoom-label"_spr)
                     .scaleHeightToFit(BASE_ZOOM_INPUT_SIZE.height),
                 fields->zoomInput,
-                ui::circleButtonFrame(
-                    resources::frame::FIND, CircleBaseColor::Green, self, menu_selector(ZoomInput::EditorUI::onZoomInputButton)
-                )
+                ui::circleButtonFrame(resources::frame::FIND, [self] (auto) {
+                    const auto val = utils::numFromString<float>(self->m_fields->zoomInput->getString()).unwrapOr(1.0f);
+
+                    self->GD::EditorUI::updateZoom(val > 0.0f ? val : 1.0f);
+                })
                     .id("zoom-button"_spr)
                     .scaleHeightToFit(BASE_ZOOM_INPUT_SIZE.height)
                     .layoutPrevGap(5.0f)
@@ -117,8 +113,8 @@ namespace ZoomInput {
 
         const auto scale = self->m_positionSlider->getScale();
         const auto pos = (positionBarMenu && positionBarMenu->getChildrenCount())
-            ? ui::pos(positionBarMenu) - CCPoint{0.0f, ui::sh(positionBarMenu)}
-            : ui::pos(self->m_positionSlider) - CCPoint{0.0f, ui::sh(self->m_positionSlider) / 2};
+            ? ui::bottom(positionBarMenu)
+            : ui::bottom(self->m_positionSlider);
 
         Setup(fields->zoomContainer)
             .scale(scale * ZoomInput::scale)

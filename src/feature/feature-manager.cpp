@@ -24,16 +24,19 @@ namespace sillyedit::features {
     }
 
     void FeatureManager::onEditorInit() {
-        for (auto [_, feature] : sillyedit::features::FeatureManager::get()->getFeatures()) {
+        for (auto [_, feature] : m_features) {
             feature->onEditor();
         }
 
-        for (auto [_, feature] : sillyedit::features::FeatureManager::get()->getFeatures()) {
+        for (auto [_, feature] : m_features) {
             feature->onToggled(feature->enabled());
         }
 
-        for (auto [_, feature] : sillyedit::features::FeatureManager::get()->getFeatures()) {
-            feature->onUIUpdated(1.0f);
+        this->onEditorUIUpdated(1.0f);
+    }
+    void FeatureManager::onEditorUIUpdated(float scale) {
+        for (auto [_, feature] : m_features) {
+            feature->onUIUpdated(scale);
         }
     }
     void FeatureManager::onEditorUpdate() {

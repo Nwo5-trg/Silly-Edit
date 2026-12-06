@@ -27,6 +27,18 @@
         "alphalaneous.tinker": {
             "version": ">=1.2.0-beta.8",
             "required": false
+        },
+        "nwo5.humanslop-editor-windows": {
+            "version": ">=1.0.0",
+            "required": false
+        },
+        "nwo5.text-object-fix": {
+            "version": ">=1.0.0",
+            "required": false
+        },
+        "hiimjustin000.more_object_info": {
+            "version": ">=1.2.6",
+            "required": false
         }
     },
     "api": {

@@ -28,8 +28,8 @@ namespace Ruler {
     inline Setting<bool> useGDUnits{
         "Use GD Units", feature, true, "one block = 10 gd units = 30 units, if enabled will show 45 units as '1, 5'"
     };
-    inline Setting<bool> editorTabButton{
-        "Editor Tab Button", feature, true, SettingReload::Editor
+    inline Setting<bool> editTabButton{
+        "Edit Tab Button", feature, true, SettingReload::Editor
     };
     inline Setting<float> thickness{
         "Thickness", feature, 2.5f, {0.0f, std::nullopt}

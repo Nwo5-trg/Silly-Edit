@@ -30,10 +30,8 @@ namespace DefaultObjectOptions {
     void parseOptions(ObjectOptions& objectOptions) {
         objectOptions.reset();
 
-        const auto path = string::pathToString(
-            Mod::get()->getConfigDir() / DefaultObjectOptions::path.get()
-        ); 
-
+        const auto path = (Mod::get()->getConfigDir() / DefaultObjectOptions::path.get()).string();
+    
         if (!asp::fs::exists(path)) {
             log::error("(default object options) not real path {}", path);
             return;

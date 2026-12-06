@@ -27,7 +27,7 @@ namespace DefaultObjectOptions {
             objectString = objectString.substr(0, i);
         }
 
-        auto obj = static_cast<GameObject*>(this->createObjectsFromString(objectString, noUndo, true)->firstObject());
+        auto obj = object::create(objectString, !noUndo);
 
         if (!obj) {
             return nullptr;
@@ -36,11 +36,12 @@ namespace DefaultObjectOptions {
         // for some reason some of the effectgameobject setup stuff that is set in init isnt being set with createobjectsfromstring
         // (but also some other stuff in init like classtype is being set ???? im so fucking confused)
         // meaning triggers dont get place with a default m_duration = 0.5f and stuff, so im just gonna reimplement that here
+        // update: idk if this is still needed but id ont feel like testing
 
         if (obj->m_classType == GameObjectClassType::Effect) {
             auto trigger = static_cast<EffectGameObject*>(obj);
 
-            trigger->m_bUnkBool2 = false;
+            trigger->m_bDisableScheduling = false;
             trigger->m_triggerTargetColor = ccColor3B{255, 255, 255};
             trigger->m_duration = 0.5f;
             trigger->m_legacyHSV = true;

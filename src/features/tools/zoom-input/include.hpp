@@ -26,7 +26,6 @@ namespace ZoomInput {
 
         void updateZoomInput(float zoom);
         void updateZoomContainer();
-        void onZoomInputButton(cocos2d::CCObject*);
 
         void updateZoom(float zoom);
         void constrainGameLayerPosition(float x, float y);
@@ -48,6 +47,6 @@ namespace ZoomInput {
         "Offset", feature, -7.5f
     };
     inline Setting<bool> noConstrainPosition{
-        "No Constrain Position", feature, false, "use at ur own risk idk if this is a good hacky workaround uwu, works regardless of zook input being enabled"
+        "No Constrain Position", feature, false, "use at ur own risk idk if this is a good hacky workaround uwu, works regardless of zoom input being enabled"
     };
 }

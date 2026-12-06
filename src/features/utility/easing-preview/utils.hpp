@@ -1,6 +1,6 @@
 #pragma once
 
-#include <nwo5.silly-api/utils/include.hpp>
+#include <nwo5.silly-api/nodes/include.hpp>
 
 namespace EasingPreview {
     enum class PreviewType {
@@ -16,7 +16,7 @@ namespace EasingPreview {
     protected:
         cocos2d::CCSprite* m_sprite = nullptr;
         cocos2d::CCSprite* m_dot = nullptr;
-        nwo5::utils::SillyDrawNode* m_drawnode = nullptr;
+        nwo5::nodes::SillyDrawNode* m_drawnode = nullptr;
         EasingType m_easing = EasingType::None;
         float m_exponent = 1.0f;
 
@@ -52,8 +52,7 @@ namespace EasingPreview {
         static constexpr cocos2d::CCSize SIZE = MENU_SIZE + cocos2d::CCSize{PADDING, PADDING + 30.0F};
 
         bool init(SetupTriggerPopup* popup, PreviewType type, int prop);
-
-        void onGraphModeToggle(cocos2d::CCObject* sender);
+        
     public:
         static SelectEasingPopup* create(SetupTriggerPopup* popup, PreviewType type, int prop);
 

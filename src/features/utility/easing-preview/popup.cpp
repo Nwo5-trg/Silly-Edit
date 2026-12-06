@@ -36,10 +36,11 @@ namespace EasingPreview {
                     return true;
                 }
 
-                button = ui::circleTogglerFrame(
-                    "GJ_sTrendingIcon_001.png", CircleBaseColor::Green, "square_01_001.png", CircleBaseColor::Blue,
-                    this, menu_selector(SelectEasingPopup::onGraphModeToggle), 1.0f, 0.75f
-                )
+                button = ui::circleTogglerFrame("GJ_sTrendingIcon_001.png", "square_01_001.png", [this] (auto, bool toggled) {
+                    for (auto button : m_buttons) {
+                        button->setGraphMode(toggled);
+                    }
+                }, CircleBaseColor::Green, CircleBaseColor::Blue, 1.0f, 0.75f)
                     .id("graph-mode-toggle"_spr)
                     .scaleToFit(GRAPH_MODE_TOGGLE_SIZE);
 
@@ -50,17 +51,17 @@ namespace EasingPreview {
             else {
                 const auto rate = prop == 30 ? popup->m_easingRate : popup->getValue(prop == 242 ? 243 : 249);
                 
-                button = Setup(EasingButton::create(enum_cast<EasingType>(i), type, rate, [this, type = i, prop = prop, popup = popup] (EasingType type) {
-                    popup->valueChanged(prop, type);
+                button = Setup(EasingButton::create(enum_cast<EasingType>(i), type, rate, [this, prop, popup] (EasingType easingType) {
+                    popup->valueChanged(prop, std::to_underlying(easingType));
 
                     if (prop == 30) {
-                        popup->m_easingType = enum_cast<EasingType>(type);
+                        popup->m_easingType = enum_cast<EasingType>(easingType);
                         
                         popup->updateEaseLabel();
                         popup->toggleEaseRateVisibility();
                     }
                     else {
-                        popup->updateCustomEaseLabel(prop, type);
+                        popup->updateCustomEaseLabel(prop, std::to_underlying(easingType));
 
                         if (auto obj = popup->m_customEasingTags->objectForKey(prop)) {
                             popup->toggleCustomEaseRateVisibility(prop, obj->getTag());
@@ -86,7 +87,7 @@ namespace EasingPreview {
                 .size(EasingButton::SIZE.width, EasingButton::SIZE.height + MENU_GAP + LABEL_HEIGHT)
                 .children(
                     button,
-                    Setup(ui::label(str, Font::Default))
+                    ui::label(str, Font::Default)
                         .id("label"_spr)
                         .scaleHeightToFit(LABEL_HEIGHT)
                         .limitScaleWidthToFit(EasingButton::SIZE.width)
@@ -95,12 +96,6 @@ namespace EasingPreview {
         }
 
         return true;
-    }
-
-    void SelectEasingPopup::onGraphModeToggle(CCObject* sender) {
-        for (auto button : m_buttons) {
-            button->setGraphMode(misc::isToggled(sender));
-        }
     }
 
     SelectEasingPopup* SelectEasingPopup::create(GD::SetupTriggerPopup* popup, PreviewType type, int prop) {

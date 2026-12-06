@@ -6,11 +6,10 @@ using namespace nwo5::ui::prelude;
 
 namespace EasingPreview {
     bool EasingButton::init(EasingType easing, PreviewType type, float exponent, geode::CopyableFunction<void(EasingType)> callback) {
-        auto bg = ui::node(Setup(NineSlice::create(resources::sprite::SQUARE))
+        auto bg = ui::nineSlice(resources::sprite::SQUARE)
             .id("background"_spr)
             .size(SIZE)
-            .opacity(100)
-        );
+            .opacity(100);
 
         if (!CCMenuItemSpriteExtra::init(bg, nullptr, nullptr, nullptr)) {
             return false;
@@ -58,7 +57,7 @@ namespace EasingPreview {
             return true;
         }
 
-        m_sprite = ui::spriteFrame("square_01_001.png")
+        m_sprite = ui::frame("square_01_001.png")
             .id("sprite"_spr)
             .scaleToFit(SPRITE_SIZE)
             .opacity(0)

@@ -5,7 +5,7 @@
 namespace DefaultObjectOptions {
     class ObjectOptions final {
     protected:
-        std::array<std::string, nwo5::editor::constants::OBJECT_IDS + 1> m_options;
+        std::array<std::string, nwo5::editor::constants::MAX_OBJECT_ID + 1> m_options;
         bool m_defaultOption = false;
 
         std::string m_simpleOptionsString;

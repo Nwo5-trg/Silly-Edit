@@ -1,3 +1,4 @@
+#include <alphalaneous.editortab_api/API.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
@@ -36,22 +37,23 @@ namespace Ruler {
     }
 
     std::string EditorUI::getMeasurementString(float measure) {
+        const auto converted = measure / (Ruler::useGDUnits ? editor::constants::GRID_SIZE : 1);
+
         if (Ruler::useGDUnits) {
             // i think the correct way to do the math is slightly different but this works so
-            const auto measure = measure / (Ruler::useGDUnits ? editor::constants::GRID_SIZE : 1);
-            const auto units = std::floor(measure);
+            const auto units = std::floor(converted);
 
-            const auto str =  misc::numToString(units);
+            const auto str =  misc::formatFloat(units);
 
             // floating point trust issues
-            if (std::abs(measure - units) > std::numeric_limits<float>::epsilon()) {
-                return fmt::format("{}, {}", str, misc::numToString((measure - units) * editor::constants::GRID_SIZE_OBJECT));
+            if (std::abs(converted - units) > std::numeric_limits<float>::epsilon()) {
+                return fmt::format("{}, {}", str, misc::formatFloat((converted - units) * editor::constants::GRID_SIZE_OBJECT));
             }
 
             return str;
         }
         else {
-            return misc::numToString(measure);
+            return misc::formatFloat(converted);
         }
     }
 
@@ -131,17 +133,22 @@ namespace Ruler {
     void Feature::onToggled(bool enabled) {
         auto self = editor::ui<Ruler::EditorUI>();
 
-        editor::conditionallyRegisterEditTabButtonFrame(
-            enabled && Ruler::editorTabButton,
-            "ruler.png"_spr, "create-measurement-button"_spr, 1, [self] (auto) {
-                if (selection::empty()) {
-                    self->deleteMeasurement(false);
-                }
-                else {
-                    self->createMeasurement();
-                }
-            }
-        );
+        if (enabled) {
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->addItem(
+                Setup(alpha::editor_tabs::createEditButton(ui::frame("ruler.png"_spr), 1, [self] (auto) {
+                    if (selection::empty()) {
+                        self->deleteMeasurement(false);
+                    }
+                    else {
+                        self->createMeasurement();
+                    }
+                }))
+                    .id("ruler-button"_spr)
+            );
+        }
+        else {
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->removeItemByID("ruler-button"_spr);
+        }
     }
 
     void Feature::onUpdate() {
