@@ -8,6 +8,7 @@
 - trigger id search
 - some dependencies
 - keybind info to contributing.md
+- moved some hackier stuff to a new "Shenanigans" feature
 
 **Changed**
 

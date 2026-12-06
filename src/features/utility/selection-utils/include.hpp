@@ -19,6 +19,8 @@ namespace SelectionUtils {
         struct Fields {
             bool prollySnapping = false;
             cocos2d::CCPoint correctLastTouchPos;
+            bool continueSwipeRet = false;
+            GameObject* snapObjectRet = nullptr;
         };
 
         GameObject* getSnapObject();
@@ -30,9 +32,6 @@ namespace SelectionUtils {
         }
         
         void draw();
-        bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event);
-        void ccTouchMoved(cocos2d::CCTouch* touch, cocos2d::CCEvent* event);
-        void ccTouchEnded(cocos2d::CCTouch* touch, cocos2d::CCEvent* event);
     };
 
     class $setting_category("selection-utils-logo.png"_spr, "A bunch of utils related to selecting objects (wow its almost like thats the name)");
@@ -60,12 +59,6 @@ namespace SelectionUtils {
     };
     inline Setting<int> selectionRectFill{
         "Selection Rect Fill", feature, 0, {0, 255}, "selection rect fill opacity, 0-255"
-    };
-    inline Setting<bool> alwaysSingleSelect{
-        "Always Single Select", feature, false, "HACKY ! clicking on a selected object with multiple objects selected, will deselect all but that object"
-    };
-    inline Setting<bool> clickEmptyToDeselect{
-        "Click Empty To Deselect", feature, false, "HACKY ! clicking on blank space in editor deselects current selection"
     };
     inline Setting<bool> chroma{
         "Chroma", feature, false

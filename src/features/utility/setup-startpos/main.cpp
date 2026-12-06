@@ -5,30 +5,30 @@ using namespace geode::prelude;
 
 static int portalToGamemode(GameObject* obj) {
     switch (obj->m_objectID) {
-        case 13: return 1;
-        case 47: return 2;
-        case 111: return 3;
-        case 660: return 4;
-        case 745: return 5;
-        case 1331: return 6;
-        case 1933: return 7;
+        case ObjectID::ShipPortal: return 1;
+        case ObjectID::BallPortal: return 2;
+        case ObjectID::UFOPortal: return 3;
+        case ObjectID::WavePortal: return 4;
+        case ObjectID::RobotPortal: return 5;
+        case ObjectID::SpiderPortal: return 6;
+        case ObjectID::SwingPortal: return 7;
         default: return 0;
     }
 }
 
 static Speed portalToSpeed(GameObject* obj) {
     switch (obj->m_objectID) {
-        case 200: return Speed::Slow;
-        case 202: return Speed::Fast;
-        case 203: return Speed::Faster;
-        case 1334: return Speed::Fastest;
+        case ObjectID::SlowSpeedPortal: return Speed::Slow;
+        case ObjectID::FastSpeedPortal: return Speed::Fast;
+        case ObjectID::FasterSpeedPortal: return Speed::Faster;
+        case ObjectID::FastestSpeedPortal: return Speed::Fastest;
         default: return Speed::Normal;
     }
 }
 
 namespace SetupStartpos {
     void LevelEditorLayer::setupStartpos(StartPosObject* startpos) {
-        const auto startposX = startpos->getRealPosition().x;
+        const auto startposX = startpos->m_positionX;
         
         GameObject* gamemodeObj = nullptr;
         GameObject* speedObj = nullptr;
@@ -53,58 +53,59 @@ namespace SetupStartpos {
             const auto id = obj->m_objectID;
 
             switch (id) {
-                case 13: [[fallthrough]];
-                case 47: [[fallthrough]];
-                case 111: [[fallthrough]];
-                case 660: [[fallthrough]];
-                case 745: [[fallthrough]];
-                case 1331: [[fallthrough]];
-                case 1933: {
+                case ObjectID::CubePortal: [[fallthrough]];
+                case ObjectID::ShipPortal: [[fallthrough]];
+                case ObjectID::BallPortal: [[fallthrough]];
+                case ObjectID::UFOPortal: [[fallthrough]];
+                case ObjectID::WavePortal: [[fallthrough]];
+                case ObjectID::RobotPortal: [[fallthrough]];
+                case ObjectID::SpiderPortal: [[fallthrough]];
+                case ObjectID::SwingPortal: {
                     if (!gamemodeObj || x >= gamemodeObj->getRealPosition().x) {
                         gamemodeObj = obj;
                     }
                 break; }
-                case 200: [[fallthrough]];
-                case 201: [[fallthrough]];
-                case 202: [[fallthrough]];
-                case 203: [[fallthrough]];
-                case 1334: {
+                case ObjectID::SlowSpeedPortal: [[fallthrough]];
+                case ObjectID::NormalSpeedPortal: [[fallthrough]];
+                case ObjectID::FastSpeedPortal: [[fallthrough]];
+                case ObjectID::FasterSpeedPortal: [[fallthrough]];
+                case ObjectID::FastestSpeedPortal: {
                     if (!speedObj || x >= speedObj->getRealPosition().x) {
                         speedObj = obj;
                     }
                 break; }
-                case 99: [[fallthrough]];
-                case 101: {
+                case ObjectID::RegularSizePortal: [[fallthrough]];
+                case ObjectID::MiniSizePortal: {
                     if (!miniObj || x >= miniObj->getRealPosition().x) {
                         miniObj = obj;
                     }
                 break; }
-                case 45: [[fallthrough]];
-                case 46: {
+                case ObjectID::InverseMirrorPortal: [[fallthrough]];
+                case ObjectID::RegularMirrorPortal: {
                     if (!mirrorObj || x >= mirrorObj->getRealPosition().x) {
                         mirrorObj = obj;
                     }
                 break; }
-                case 286: [[fallthrough]];
-                case 287: {
+                case ObjectID::DualPortal: [[fallthrough]];
+                case ObjectID::ExitDualPortal: {
                     if (!dualObj || x >= dualObj->getRealPosition().x) {
                         dualObj = obj;
                     }
                 break; }
-                case 747: {
+                case ObjectID::LinkedTeleportPortals: {
                     if (!static_cast<TeleportPortalObject*>(obj)->m_gravityMode) { // unset
                         break;
                     }
                 [[fallthrough]]; }
-                case 67: [[fallthrough]];
-                case 3004: [[fallthrough]];
-                case 3005: [[fallthrough]];
-                case 10: [[fallthrough]];
-                case 11: [[fallthrough]];
-                case 84: [[fallthrough]];
-                case 1022: [[fallthrough]];
-                case 2926: [[fallthrough]];
-                case 1751: {
+                case ObjectID::BlueGravityPad: [[fallthrough]];
+                case ObjectID::SpiderOrb: [[fallthrough]];
+                case ObjectID::SpiderPad: [[fallthrough]];
+                case ObjectID::NormalGravityPortal: [[fallthrough]];
+                case ObjectID::InverseGravityPortal: [[fallthrough]];
+                case ObjectID::BlueGravityOrb: [[fallthrough]];
+                case ObjectID::GreenGravityOrb: [[fallthrough]];
+                case ObjectID::ToggleGravityPortal: [[fallthrough]];
+                case ObjectID::GravityDashOrb: {
                     gravityObjs.push_back(obj);
                 break;}
                 default: break;
@@ -132,25 +133,25 @@ namespace SetupStartpos {
         }
         if (SetupStartpos::gravity) {
             std::ranges::sort(gravityObjs, [] (auto a, auto b) {
-                return a->getRealPosition().x < b->getRealPosition().x;
+                return a->m_positionX < b->m_positionX;
             });
 
             bool flip = m_levelSettings->m_isFlipped;
 
             for (auto obj : gravityObjs) {
                 switch (obj->m_objectID) {
-                    case 67: [[fallthrough]];
-                    case 3004: [[fallthrough]];
-                    case 3005: {
+                    case ObjectID::BlueGravityPad: [[fallthrough]];
+                    case ObjectID::SpiderOrb: [[fallthrough]];
+                    case ObjectID::SpiderPad: {
                         flip = !obj->isFacingDown();
                     break; }
-                    case 10: {
+                    case ObjectID::NormalGravityPortal: {
                         flip = false;
                     break;}
-                    case 11: {
+                    case ObjectID::InverseGravityPortal: {
                         flip = true;
                     break; }
-                    case 747: { // portal is a special little girl
+                    case ObjectID::LinkedTeleportPortals: { // portal is a special little girl
                         auto portal = static_cast<TeleportPortalObject*>(obj);
 
                         if (portal->m_gravityMode == 3) {
@@ -160,10 +161,10 @@ namespace SetupStartpos {
                             flip = portal->m_gravityMode == 2; // flipped is 2
                         }
                     break; }
-                    case 84: [[fallthrough]]; // gravity *flipping* object
-                    case 1022: [[fallthrough]];
-                    case 2926: [[fallthrough]];
-                    case 1751: {
+                    case ObjectID::BlueGravityOrb: [[fallthrough]]; // gravity *flipping* object
+                    case ObjectID::GreenGravityOrb: [[fallthrough]];
+                    case ObjectID::ToggleGravityPortal: [[fallthrough]];
+                    case ObjectID::GravityDashOrb: {
                         flip = !flip;
                     break;}
                 }

@@ -1,3 +1,6 @@
+#include <alphalaneous.alphas-ui-pack/API.hpp>
+#include <alphalaneous.editor-touch-api/EditorTouch.hpp>
+#include <alphalaneous.editor-touch-api/Events.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
@@ -10,7 +13,7 @@ namespace SelectionUtils {
 
     CCPoint EditorUI::getSnappedPos(GameObject* obj) {
         const auto id = object::id(obj);
-        const auto offset = this->offsetForKey(id);
+        const auto offset = offsetForKey(id);
         const auto pos = obj->getRealPosition() - offset;
         const auto gridSize = SelectionUtils::gridSize * (object::size(obj) / 30.0f);
 
@@ -73,94 +76,6 @@ namespace SelectionUtils {
         m_swipeActive = ret;
     }
 
-    bool EditorUI::ccTouchBegan(CCTouch* touch, CCEvent* event) {
-        if (!GD::EditorUI::ccTouchBegan(touch, event)) {
-            return false;
-        }
-
-        auto fields = m_fields.self();
-
-        // disable snap and do our own thing :3 (idk if snap obj would b valid rn and i dont feel like testing so i wont check for it)
-        if (SelectionUtils::enabled() && GameManager::sharedState()->getGameVariable(GameVar::EnableSnap) && !selection::empty()) {
-            GameManager::sharedState()->setGameVariable(GameVar::EnableSnap, false);
-            fields->prollySnapping = true;
-
-            // i dont exactly remember y i need this and cant just use a member variable but im trusting
-            // past me for all the logic - current me doesnt wanna figure that stuff out
-            fields->correctLastTouchPos = m_editorLayer->m_objectLayer->convertTouchToNodeSpace(touch);
-        }
-        else {
-            fields->prollySnapping = false;
-        }
-        
-        return true;
-    }
-
-    void EditorUI::ccTouchMoved(CCTouch* touch, CCEvent* event) {
-        GD::EditorUI::ccTouchMoved(touch, event);
-
-        m_fields->correctLastTouchPos = m_editorLayer->m_objectLayer->convertTouchToNodeSpace(touch);
-    }
-
-    void EditorUI::ccTouchEnded(CCTouch* touch, CCEvent* event) {
-        auto fields = m_fields.self();
-
-        const auto draggingCamera = m_isDraggingCamera;
-        const auto swipeActive = m_swipeActive;
-        const auto swipeSelected = m_swipeSelected;
-        const auto swipeStart = m_swipeStart;
-        const auto continueSwipe = m_continueSwipe;
-        const auto rotationtouchID = m_rotationTouchID;
-        const auto scaleTouchID = m_scaleTouchID;
-        const auto transformTouchID = m_transformTouchID;
-
-        auto obj = this->getSnapObject();
-
-        GD::EditorUI::ccTouchEnded(touch, event);
-
-        // very hacky solution to avoid having to reimpl the entire function (holy fuck robtop ur logic is so fucking bad)
-        if (fields->prollySnapping) {
-            GameManager::sharedState()->setGameVariable(GameVar::EnableSnap, true);
-
-            if (continueSwipe && obj) {
-                this->snapSelection(obj);
-
-                return;
-            }
-
-            fields->prollySnapping = false;
-        }
-        
-        if (!m_snapObjectExists || !m_continuousSnap || !m_snapObject) {
-            const auto trySingleSelect = m_selectedMode == 3 
-                && m_touchID == -1 
-                && rotationtouchID == -1 && scaleTouchID == -1 && transformTouchID == -1
-                && SelectionUtils::alwaysSingleSelect && selection::count() > 1;
-            const auto tryEmptyDeselect = m_selectedMode == 3 
-                && rotationtouchID == -1 && scaleTouchID == -1 && transformTouchID == -1
-                && SelectionUtils::clickEmptyToDeselect && !selection::empty();
-
-            if ((trySingleSelect || tryEmptyDeselect) && !swipeActive && !draggingCamera) {
-                const auto world = getTouchPoint(touch, event);
-
-                if ((!swipeSelected || (m_swipeStart.getDistance(world) < 20.0f)) && !sillyedit::utils::findUITextInputs(world)) {
-                    auto objs = m_editorLayer->objectsAtPosition(m_editorLayer->m_objectLayer->convertToNodeSpace(world));
-
-                    if (!objs->count() && tryEmptyDeselect) {
-                        selection::clear(true);
-
-                        editor::update(false, true);
-                    }
-                    else if (objs->count() && trySingleSelect) {
-                        selection::set(static_cast<GameObject*>(objs->firstObject()), true, true, true, true);
-                                
-                        editor::update();
-                    }
-                }
-            }
-        }
-    }
-
 
 
 
@@ -173,6 +88,55 @@ namespace SelectionUtils {
                 self->snapSelection(selection::getFirst());
             }
         });
+
+        self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::dispatcher::Touch* touch) {
+            if (touch->getButton() != MouseInputData::Button::Left) {
+                return;
+            }
+            
+            auto fields = self->m_fields.self();
+
+            // disable snap and do our own thing :3 (idk if snap obj would b valid rn and i dont feel like testing so i wont check for it)
+            if (SelectionUtils::enabled() && GameManager::sharedState()->getGameVariable(GameVar::EnableSnap) && !selection::empty()) {
+                GameManager::sharedState()->setGameVariable(GameVar::EnableSnap, false);
+                fields->prollySnapping = true;
+
+                // i dont exactly remember y i need this and cant just use a member variable but im trusting
+                // past me for all the logic - current me doesnt wanna figure that stuff out
+                fields->correctLastTouchPos = editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch);
+            }
+            else {
+                fields->prollySnapping = false;
+            }
+        }, Priority::Late);
+
+        self->addEventListener(alpha::editor_touch::TouchMoved(), [self] (alpha::dispatcher::Touch* touch) {
+            self->m_fields->correctLastTouchPos = editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch);
+        });
+
+        self->addEventListener(alpha::editor_touch::TouchEnded(), [self] (alpha::dispatcher::Touch* touch) {
+            auto fields = self->m_fields.self();
+
+            fields->continueSwipeRet = self->m_continueSwipe;
+            fields->snapObjectRet = self->getSnapObject();
+        }, Priority::Early);
+        self->addEventListener(alpha::editor_touch::TouchEnded(), [self] (alpha::dispatcher::Touch* touch) {
+            auto fields = self->m_fields.self();
+
+            if (touch->getButton() != MouseInputData::Button::Left || !self->m_fields->prollySnapping) {
+                return;
+            }
+
+            GameManager::sharedState()->setGameVariable(GameVar::EnableSnap, true);
+
+            if (fields->continueSwipeRet && fields->snapObjectRet) {
+                self->snapSelection(fields->snapObjectRet);
+
+                return;
+            }
+
+            fields->prollySnapping = false;
+        }, Priority::Late);
     }
 
     void Feature::onUpdate() {

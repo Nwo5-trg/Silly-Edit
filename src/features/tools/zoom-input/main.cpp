@@ -21,15 +21,6 @@ namespace ZoomInput {
         }
     };
 
-    void EditorUI::constrainGameLayerPosition(float x, float y) {
-        if (ZoomInput::noConstrainPosition && !m_editorLayer->m_initializing) {
-            GD::EditorUI::constrainGameLayerPosition(std::numeric_limits<float>::lowest(), std::numeric_limits<float>::max());
-        }
-        else {
-            GD::EditorUI::constrainGameLayerPosition(x, y);
-        }
-    };
-
 
 
 

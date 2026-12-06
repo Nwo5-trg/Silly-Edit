@@ -113,8 +113,8 @@ every layer can now:
 
 click the settings cog in the layer menu to change settings for the current layer, config saves per level !
 
-#### Object Tab Icons
-makes object tab icons prettier :3
+#### Icon Tweaks
+makes object tab icons prettier :3 (and some others icons too)
 
 #### Better Edit Menu
 > ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>open to feedback, design might not be final</c>
@@ -123,13 +123,6 @@ my take on the edit menu
 movement and rotation are unified into one set of buttons, amount can be inputted or pasted with shortcut buttons
 
 additionally, scale can be locked, and flip x/y is also under movement input
-
-#### Hide UI
-> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>overlapping functionality with tinker</c>
-
-> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>will be removed in the next gd update</c>
-
-fucking guess
 
 ### Utility
 #### Default Object Options
@@ -212,6 +205,11 @@ faded preview of object at your cursor before you place it
 *this fucking feature took me so long because of so many dumb bugs so idegaf anymore*
 
 ### Miscellaneous
+#### Shenanigans
+> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>disabled by default</c>
+
+some hackier features that some ppl may or may not like
+
 #### Silly Keybinds
 random keybinds for the editor that dont really have anything to do with other features
 

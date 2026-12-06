@@ -27,7 +27,6 @@
         FEATURE(SelectionUtils) \
         FEATURE(EasingPreview) \
         FEATURE(SetupStartpos) \
-        FEATURE(TextObjectUtils) \
         FEATURE(ScrollGroups) \
     TITLE(Overlay) \
         FEATURE(TriggerIndicators) \
@@ -35,6 +34,7 @@
         FEATURE(TriggerTypeBoxes) \
         FEATURE(PlaceObjectPreview) \
     TITLE(Miscellaneous) \
+        FEATURE(Shenanigans) \
         FEATURE(SillyKeybinds) \
         FEATURE(EditorTime) \
         FEATURE(Fixes) \

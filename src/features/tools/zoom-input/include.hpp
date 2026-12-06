@@ -28,7 +28,6 @@ namespace ZoomInput {
         void updateZoomContainer();
 
         void updateZoom(float zoom);
-        void constrainGameLayerPosition(float x, float y);
     };
 
     class $feature_modify(LevelEditorLayer) {
@@ -45,8 +44,5 @@ namespace ZoomInput {
     };
     inline Setting<float> offset{
         "Offset", feature, -7.5f
-    };
-    inline Setting<bool> noConstrainPosition{
-        "No Constrain Position", feature, false, "use at ur own risk idk if this is a good hacky workaround uwu, works regardless of zoom input being enabled"
     };
 }
