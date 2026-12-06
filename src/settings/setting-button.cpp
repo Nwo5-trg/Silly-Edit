@@ -10,10 +10,10 @@ namespace sillyedit::settings {
             return false;
         }
 
-        m_setting = setting;
+        m_setting = genericSetting;
 
         Setup(this)
-            .id("{}-setting"_spr, setting->key())
+            .id("{}-setting"_spr, genericSetting->key())
             .size(SIZE)
             .anchor(Anchor::Center);
 

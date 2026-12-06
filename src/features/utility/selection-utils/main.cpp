@@ -89,7 +89,7 @@ namespace SelectionUtils {
             }
         });
 
-        self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::dispatcher::Touch* touch) {
+        self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
             if (touch->getButton() != MouseInputData::Button::Left) {
                 return;
             }

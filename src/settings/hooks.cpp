@@ -62,15 +62,14 @@ class $modify(SettingsEditorPauseLayer, EditorPauseLayer) {
             fmt::format(
                 "settings-button-{}.png"_spr, 
                 string::toLower(sillyedit::settings::settingsButtonTexture)
-            ), this, menu_selector(SettingsEditorPauseLayer::onSESettings), 0.85f
+            ),
+            [] (auto) {
+                sillyedit::settings::SettingsPopup::create()->show();
+            }, 0.85f
         ))
             .id("se-settings-button"_spr)
             .parent(menu);
 
         return true;
-    }
-
-    void onSESettings(CCObject* sender) {
-        sillyedit::settings::SettingsPopup::create()->show();    
     }
 };

@@ -48,8 +48,8 @@ namespace CM {
             .order(15)
             .parent(self);
 
-        self->addEventListener(MouseInputEvent(), [self, menu] (const MouseInputData& data) {
-            const auto data = misc::dataInfo(data);
+        self->addEventListener(MouseInputEvent(), [self, menu] (const MouseInputData& input) {
+            const auto data = misc::dataInfo(input);
             
             if (!CM::enabled() || !menu) {
                 if (menu) {

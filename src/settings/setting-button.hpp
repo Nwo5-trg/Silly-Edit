@@ -45,7 +45,7 @@ namespace sillyedit::settings {
                 nwo5::nodes::TooltipInfo::create(m_helpButton, geode::utils::string::toUpper(str.substr(0, 1)) + str.substr(1));
             }
 
-            const auto shouldShowReload = cast->reloadRequired();
+            const auto shouldShowReload = cast->requiresReload();
             m_reloadIndicator->setVisible(shouldShowReload);
 
             m_helpMenu->updateLayout();
@@ -54,7 +54,7 @@ namespace sillyedit::settings {
                 return;
             }
 
-            switch (cast->reloadType()) {
+            switch (cast->reload()) {
                 case SettingReload::Editor: {
                     nwo5::ui::Setup(m_reloadIndicator)
                         .color(nwo5::utils::Col::Orange)

@@ -34,9 +34,5 @@
 # porting to 2.209
 - finish icon tweaks
 - add view tab buttons for trigger indicators
-- rename object tab icons to icon tweaks and change the ugly view tab icons and the ui eye with the be ui eye and mayb some other stuff
-- tinker ui scale listener
-- add good grid as an api so i can make the grid limits support the hacky no constraints setting
 - make context menu look better
-- add feature to disable robtops easing picker in easing preview settings
-- seperate the hacky stuff from zoom input/selection utils into their own features
+- implement remove rob preview button

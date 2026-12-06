@@ -28,6 +28,9 @@ namespace EasingPreview {
     inline Setting<float> graphThickness{
         "Graph Thickess", feature, 0.75f, {0.1f, 10.0f}
     };
+    inline Setting<bool> removeRobtopPreviewButton{
+        "Remove Robtop Preview Button", feature, true
+    };
     inline Setting<bool> chroma{
         "Chroma", feature, false
     };

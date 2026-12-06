@@ -55,7 +55,7 @@ namespace sillyedit::settings {
             }
         }
         
-        return nullptr
+        return nullptr;
     }
     std::vector<Category>& SettingsManager::categories() {
         return m_categories;

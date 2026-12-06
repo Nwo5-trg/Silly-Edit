@@ -1,8 +1,10 @@
 #include <features/overlay/place-object-preview/shared.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
+using namespace nwo5::ui::prelude;
 
 static void showNotification(ZStringView str, NotificationIcon icon) {
     if (FF::notifications) {
@@ -170,11 +172,16 @@ namespace FF {
     void Feature::onToggled(bool enabled) {
         auto self = editor::ui<FF::EditorUI>();
 
-        editor::conditionallyRegisterEditTabButtonFrame(
-            enabled && FF::quickFillButton,
-            "quickfill.png"_spr, "quick-fill-button"_spr, 2, [self] (auto) {
-                self->quickFill();
-            }
-        );
+        if (enabled) {
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->addItem(
+                Setup(alpha::editor_tabs::createEditButton(ui::frame("quickfill.png"_spr), 1, [self] (auto) {
+                    self->quickFill();
+                }))
+                    .id("quick-fill-button"_spr)
+            );
+        }
+        else {
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->removeItemByID("ruler-button"_spr);
+        }
     }
 }

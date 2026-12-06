@@ -61,7 +61,6 @@ namespace sillyedit::features {
         friend class FeatureManager;
     public:
         FeatureBase(FeatureEnum val);
-        ~FeatureBase();
 
         // lol
         operator std::string_view() const {
