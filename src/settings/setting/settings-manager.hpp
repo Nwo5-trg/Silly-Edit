@@ -8,17 +8,16 @@ namespace sillyedit {
     }
 
     namespace settings {
+        struct Category {
+            bool initialized = false;
+            int order = 0;
+            std::string name;
+            std::string logo;
+            std::string description;
+            std::vector<GenericSetting*> settings;
+        };
+        
         class SettingsManager final {
-        protected:
-            struct Category {
-                bool initialized = false;
-                int order = 0;
-                std::string name;
-                std::string logo;
-                std::string description;
-                std::vector<GenericSetting*> settings;
-            };
-
             std::vector<Category> m_categories;
 
         public:
@@ -31,7 +30,7 @@ namespace sillyedit {
             void registerSetting(geode::ZStringView category, GenericSetting* setting);
             void unregisterSetting(GenericSetting* setting);
             GenericSetting* getSetting(geode::ZStringView category, geode::ZStringView key);
-            const std::vector<Category>& categories() const;
+            std::vector<Category>& categories();
         };
     }
 }

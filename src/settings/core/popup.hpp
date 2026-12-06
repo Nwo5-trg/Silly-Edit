@@ -5,9 +5,7 @@
 using sillyedit::features::FeatureEnum;
 
 namespace sillyedit::settings {
-    $execute {
-        SettingsManager::get()->registerCategory(FeatureEnum::Popup, "Settings popup themes and other stuff", "popup-logo.png"_spr);
-    }
+    static auto GEODE_CONCAT(categoryDecl, __COUNTER__) = SettingsManager::get()->registerCategory(FeatureEnum::Popup, "Settings popup themes and other stuff", "popup-logo.png"_spr);
 
     inline Setting<bool> saveSettingPage{
         "Save Setting Page", FeatureEnum::Popup, true, "remembers what page u were on since last time the settings popup was opened"

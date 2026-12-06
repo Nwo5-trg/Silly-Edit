@@ -26,7 +26,7 @@ namespace GroupLabelShenanigans {
     void LabelOptions::stringForObject(char* buf, GameObject* obj) {
         const auto id = obj->m_objectID;
 
-        if (id > editor::constants::OBJECT_IDS || id <= 0) {
+        if (id > editor::constants::MAX_OBJECT_ID || id <= 0) {
             return;
         }
 
@@ -150,7 +150,7 @@ namespace GroupLabelShenanigans {
     std::optional<cocos2d::ccColor4B> LabelOptions::extraForObject(GameObject* obj) {
         const auto id = obj->m_objectID;
 
-        if (id > editor::constants::OBJECT_IDS || id <= 0) {
+        if (id > editor::constants::MAX_OBJECT_ID || id <= 0) {
             return std::nullopt;
         }
 
@@ -167,7 +167,7 @@ namespace GroupLabelShenanigans {
                 return static_cast<EffectGameObject*>(obj)->m_pulseTargetType == 1 ? config.color : config.offColor;
             }
             case Extra::Override: {
-                return obj->m_objectID == trigger::PICKUP_TRIGGER 
+                return obj->m_objectID == ObjectID::PickupTrigger
                     ? (static_cast<CountTriggerGameObject*>(obj)->m_isOverride ? config.color : config.offColor)
                     : config.offColor;
             }

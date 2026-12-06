@@ -17,6 +17,7 @@
 - make keybind stuff use my new sillyapi settingcache system
 
 # things i can do whenever
+- hide stuff in editor ui
 - popup to show all z layers (or editor layers) in selection and let you change them individually (refer to shadys dms)
 - translations mayb ??????? (no)
 - clean up better select all code (this also means renaming the arrow textures to their actual names and not js numbers)
@@ -28,10 +29,14 @@
 - mayb actually subnamespace shared idk
 - mayb a better system for "if key down" other than a listener + fields
 - font builder with custom objects (prolly not)
+- instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
 
 # porting to 2.209
 - in my hacks to make keybinds popup work, i should change cclabelbmfont to geode label cuz it will be changed in geode ui byy then
+- finish icon tweaks
 - add view tab buttons for trigger indicators
 - add some recommended dependencies (my editorwindowpopup mod, idk wat else but i wanna add a couple more)
 - rename object tab icons to icon tweaks and change the ugly view tab icons and the ui eye with the be ui eye and mayb some other stuff
 - tinker ui scale listener
+- add good grid as an api so i can make the grid limits support the hacky no constraints setting
+- disable alt drag setting (intiializesnapobject event)

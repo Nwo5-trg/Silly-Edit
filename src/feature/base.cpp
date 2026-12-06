@@ -54,14 +54,14 @@ namespace sillyedit::features {
 
         this->setup();
 
-        m_settingListener = nwo5::cache::ValueCacheChanged().listen([this] (Mod* mod, std::string key, void* ptr) {
-            if (mod != Mod::get() || editor::notLoaded()) {
+        m_settingListener = settings::SettingChangedEvent().listen([this, category = settings::generateKey(m_id)] (settings::GenericSetting* setting) {
+            if (editor::notLoaded()) {
                 return;
             }
 
-            auto setting = static_cast<settings::GenericSetting*>(ptr);
-
-            this->onSettingChanged(setting->name(), setting);
+            if (setting->name().ends_with(category)) {
+                this->onSettingChanged(setting->name(), setting);
+            }
         });
 
         m_enabled = std::make_unique<settings::Setting<bool>>(

@@ -191,8 +191,8 @@ namespace GroupLabelShenanigans {
         GD::EffectGameObject::customSetup();
 
         if (editor::layer() && canHaveLabel(this)) {
-            m_fields->obj = this;
             m_addToNodeContainer = true;
+            m_fields->obj = this;
         }
     }
 

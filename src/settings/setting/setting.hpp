@@ -14,7 +14,7 @@ namespace sillyedit::settings {
         std::string category,
         T defaultValue
     ) 
-        : nwo5::cache::ValueCache<T>(generateKey(name), defaultValue), m_name(name), m_description(description.value_or("")),
+        : nwo5::cache::ValueCache<T>(generateKey(name, category), defaultValue), m_name(name), m_description(description.value_or("")),
           m_reload(reload), m_condition(condition), m_type(type)
     {
         bool enableBools = true;
@@ -43,7 +43,10 @@ namespace sillyedit::settings {
                     enableBools = m_validOnPlatform = false;
                 #endif
             break; }
-        }
+            case SettingCondition::Disable: {
+                enableBools = m_validOnPlatform = false;
+            break; }
+            }
 
         if constexpr (std::same_as<T, bool>) {
             if (!enableBools) {

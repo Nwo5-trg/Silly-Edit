@@ -130,4 +130,9 @@ namespace sillyedit::settings {
     };
 
     std::string generateKey(std::string key);
+    std::string generateKey(std::string key, std::string category);
+
+    struct SettingChangedEvent final : public geode::Event<SettingChangedEvent, bool(GenericSetting* setting)> {
+        using Event::Event;
+    };
 }
