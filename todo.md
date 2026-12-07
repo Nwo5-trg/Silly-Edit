@@ -32,7 +32,9 @@
 - instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
 
 # porting to 2.209
-- finish icon tweaks
+- finish icon tweaks with the view tab button things and also the hide ui button retexture
 - add view tab buttons for trigger indicators
 - make context menu look better
 - implement remove rob preview button
+- add editor time label to overlay manager
+- make better scale not make everything crash and burn

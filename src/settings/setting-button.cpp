@@ -6,7 +6,7 @@ using namespace nwo5::ui::prelude;
 
 namespace sillyedit::settings {
     bool SettingButtonBase::init(GenericSetting* genericSetting) {
-        if (!CCNode::init()) {
+        if (!CCNode::init() || !genericSetting->validOnPlatform()) {
             return false;
         }
 
@@ -93,7 +93,8 @@ namespace sillyedit::settings {
         )
             .id("input"_spr)
             .pos(CCPoint{})
-            .parent(m_inputMenu);
+            .parent(m_inputMenu)
+            .fontScale(0.4f);
 
         m_label->setFitBox({LABEL_SIZE.width - LABEL_PADDING, LABEL_SIZE.height - LABEL_PADDING}, 0.5f);
 
@@ -143,11 +144,7 @@ namespace sillyedit::settings {
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
+        
         this->setup<T>();
 
         m_toggler = ui::togglerBase([this] (auto, bool toggled) {
@@ -180,10 +177,6 @@ namespace sillyedit::settings {
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -240,10 +233,6 @@ namespace sillyedit::settings {
 
         auto setting = this->setting<T>();
 
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
         this->setup<T>();
 
         std::string placeholder;
@@ -298,10 +287,6 @@ namespace sillyedit::settings {
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -374,10 +359,6 @@ namespace sillyedit::settings {
 
         auto setting = this->setting<T>();
 
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
         this->setup<T>();
 
         m_inputMenu->setPosition(CCPoint{});
@@ -403,7 +384,8 @@ namespace sillyedit::settings {
             .filter(CommonFilter::Any)
             .placeholder(setting->getDefault())
             .string(setting->get())
-            .parent(m_inputMenu);
+            .parent(m_inputMenu)
+            .fontScale(0.4f);
 
         Setup(m_label)
             .anchor(Anchor::Center)
@@ -430,10 +412,6 @@ namespace sillyedit::settings {
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -524,10 +502,6 @@ namespace sillyedit::settings {
 
         auto setting = this->setting<T>();
 
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
         this->setup<T>();
 
         m_colorFill->setColor(setting->get());
@@ -568,10 +542,6 @@ namespace sillyedit::settings {
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 

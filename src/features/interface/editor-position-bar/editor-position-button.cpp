@@ -35,6 +35,7 @@ namespace EditorPositionBar {
 
         if (!Button::initWithNode(
             ui::dummy()
+                .anchor(Anchor::Center)
                 .layout(ui::anchor())
                 .size(SIZE)
                 .children(

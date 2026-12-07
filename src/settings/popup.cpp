@@ -226,22 +226,22 @@ namespace sillyedit::settings {
 
         m_featuresScroll = Setup(alpha::ui::AdvancedScrollLayer::create(ui::size(m_sideBar)))
             .id("feature-scroll"_spr)
-            .layout(ui::column()
-                .alignment(AxisAlignment::End)
-                .gap(SIDE_BAR_LABEL_GAP)
-                .crossAlignment(AxisAlignment::Start)
-                .cross(false)
-                .autoScale(false)
-                .crossOverflow(false)
-                .reverse()
-                .grow()
-                .ignoreInvisible(false)
-                .crossLineAlignment(AxisAlignment::Start)
-                .padding({PADDING, 2.5f, 0.0f, 5.0f})
-            )
             .layoutAnchor(Anchor::Center)
             .parent(m_sideBar);
         m_featuresScroll->setOvershoot(15.0f);
+        m_featuresScroll->getContentLayer()->setLayout(ui::column()
+            .alignment(AxisAlignment::End)
+            .gap(SIDE_BAR_LABEL_GAP)
+            .crossAlignment(AxisAlignment::Start)
+            .cross(false)
+            .autoScale(false)
+            .crossOverflow(false)
+            .reverse()
+            .grow()
+            .ignoreInvisible(false)
+            .crossLineAlignment(AxisAlignment::Start)
+            .padding({PADDING, 2.5f, 0.0f, 5.0f})
+        );
 
         auto featuresScrollbar = alpha::ui::AdvancedScrollBar::create(
             m_featuresScroll, alpha::ui::ScrollOrientation::Vertical
@@ -269,18 +269,18 @@ namespace sillyedit::settings {
             {SIZE - CCSize{SIDE_BAR_WIDTH, TOP_BAR_HEIGHT} - POPUP_OFFSET * 2}
         ))
             .id("settings-scroll"_spr)
-            .layout(ui::row()
-                .alignment(AxisAlignment::Start)
-                .gap(SETTING_BUTTON_GAP)
-                .crossAlignment(AxisAlignment::End)
-                .autoScale(false)
-                .crossOverflow()
-                .ignoreInvisible(false)
-                .padding({0.0f, PADDING + 5.0f, 0.0f, 0.0f})
-            )
             .layoutAnchor(Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET, POPUP_OFFSET)
             .parent(m_mainLayer);
         m_settingsScroll->setOvershoot(20.0f);
+        m_settingsScroll->getContentLayer()->setLayout(ui::row()
+            .alignment(AxisAlignment::Start)
+            .gap(SETTING_BUTTON_GAP)
+            .crossAlignment(AxisAlignment::End)
+            .autoScale(false)
+            .crossOverflow()
+            .ignoreInvisible(false)
+            .padding({0.0f, PADDING + 5.0f, 0.0f, 0.0f})
+        );
 
         for (auto& category : SettingsManager::get()->categories()) {
             auto name = category.name;
@@ -356,7 +356,7 @@ namespace sillyedit::settings {
                         .scaleHeightToFit(FEATURE_LABEL_HEIGHT)
                         .anchor(Anchor::Left)
                         // one liner abuse :3
-                        .userFlag(entry.validOnPlatform() ? "unavailable-on-platform"_spr : "")
+                        .userFlag(entry.validOnPlatform() ? "" : "unavailable-on-platform"_spr)
                         .userObject("nwo5.silly-api/tooltip", TooltipInfo::create(category.description))
                 )
                 .parent(m_featuresScroll);
@@ -365,7 +365,7 @@ namespace sillyedit::settings {
         }
 
         // i need to update it or it just breaks :3
-        m_featuresScroll->updateLayout();
+        m_featuresScroll->getContentLayer()->updateLayout();
         m_featuresScroll->setScrollX(0.0f);
         m_featuresScroll->setScrollY(0.0f);
 
@@ -501,7 +501,9 @@ namespace sillyedit::settings {
         this->scheduleUpdate();
 
         this->addEventListener(SettingChangedEvent(), [this] (GenericSetting* setting) {
-            m_reloadSettingsActivated[setting->key()] = setting->reload();
+            if (setting->requiresReload()) {
+                m_reloadSettingsActivated[setting->key()] = setting->reload();
+            }
 
             if (setting->key().ends_with(settings::generateKey(FeatureEnum::Popup))) {
                 this->updateTheme();
@@ -558,7 +560,9 @@ namespace sillyedit::settings {
 
         this->updateSettingLabels();
 
-        m_settingsScroll->updateLayout();
+        m_settingsScroll->getContentLayer()->updateLayout();
+        // dont even fucking question it
+        m_settingsScroll->setScrollY(0.05f);
         m_settingsScroll->setScrollY(0.0f);
 
         m_incompatWarningButton->setVisible(false);
@@ -656,13 +660,13 @@ namespace sillyedit::settings {
         m_searchInput->setTextColor(color_cast<ccColor4B>(m_theme.textColor));
         m_searchIndexLabel->setText(fmt::format("{}/{}", m_searchIndex + 1, m_currentSearchMatches));
 
-        m_featuresScroll->updateLayout();
+        m_featuresScroll->getContentLayer()->updateLayout();
         m_featuresScroll->setScrollY(
             matchedFeatureButton 
                 ? ((ui::h(m_featuresScroll->getContentLayer()) - ui::y(matchedFeatureButton->getParent())) - ui::sh(matchedFeatureButton->getParent()) * 1.5f - 5.0f)
                 : 0.0f
         );
-        m_settingsScroll->updateLayout();
+        m_settingsScroll->getContentLayer()->updateLayout();
         m_settingsScroll->setScrollY(
             matchedSettingButton 
                 ? ((ui::h(m_settingsScroll->getContentLayer()) - ui::y(matchedSettingButton)) - ui::sh(matchedSettingButton) / 2 - 5.0f)
@@ -775,6 +779,10 @@ namespace sillyedit::settings {
         }
         
         str.append(" have been changed");
+
+        if (str.empty()) {
+            return;
+        }
         
         FLAlertLayer::create(
             "BTW",

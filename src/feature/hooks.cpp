@@ -8,7 +8,7 @@ using namespace geode::prelude;
 
 class $modify(EditorUI) {
     static void onModify(auto& self) {
-        (void)self.setHookPriorityAfterPost("EditorUI::init", TINKER_EDIT_ID);
+        (void)self.setHookPriorityPost("EditorUI::init", Priority::VeryLate - 1);
     }
 
     bool init(LevelEditorLayer* editorLayer) {

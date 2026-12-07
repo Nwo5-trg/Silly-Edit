@@ -16,17 +16,17 @@ namespace BetterEditMenu {
             .anchor(Anchor::Center);
 
         m_buttonsScroll = Setup(AdvancedScrollLayer::create(CCSizeZero))
-            .layout(ui::row()
-                .alignment(AxisAlignment::Start)
-                .autoScale(false)
-                .gap(2.5f)
-                .grow()
-                .cross(false)
-                .ignoreInvisible(false)
-                // so the scaling animation doesnt get clipped
-                .padding({5.0f, 5.0f, 5.0f, 5.0f})
-            )
-                .id("buttons-scroll"_spr);
+            .id("buttons-scroll"_spr);
+        m_buttonsScroll->getContentLayer()->setLayout(ui::row()
+            .alignment(AxisAlignment::Start)
+            .autoScale(false)
+            .gap(2.5f)
+            .grow()
+            .cross(false)
+            .ignoreInvisible(false)
+            // so the scaling animation doesnt get clipped
+            .padding({5.0f, 5.0f, 5.0f, 5.0f})
+        );
                 
         m_buttonsScroll->setKeyboardEnabled(false);
         m_buttonsScroll->setOvershoot(BUTTONS_SCROLL_OVERSHOOT);
@@ -83,7 +83,8 @@ namespace BetterEditMenu {
         m_moveAmountInput = ui::input(MOVE_AMOUNT_INPUT_SIZE, moveInputDefaultString)
             .id("move-amount-input"_spr)
             .filter("1234567890.")
-            .string(moveInputDefaultString);
+            .string(moveInputDefaultString)
+            .fontScale(0.45f);
 
         m_moveMenu = ui::menu(ui::row()
             .alignment(AxisAlignment::Start)
@@ -183,7 +184,8 @@ namespace BetterEditMenu {
         m_rotationAmountInput = ui::input(ROTATION_INPUT_SIZE, rotationInputDefaultString)
             .id("rotation-amount-input"_spr)
             .filter("1234567890.")
-            .string(rotationInputDefaultString);
+            .string(rotationInputDefaultString)
+            .fontScale(0.45f);
 
         m_rotationLock = ui::togglerFrame("warpLockOffBtn_001.png", "warpLockOnBtn_001.png")
             .id("rotation-lock-toggle"_spr)

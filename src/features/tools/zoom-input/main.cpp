@@ -13,12 +13,19 @@ namespace ZoomInput {
 
 
 
-    void EditorUI::updateZoom(float zoom) {
-        GD::EditorUI::updateZoom(zoom);
-
-        if (ZoomInput::enabled()) {
-            this->updateZoomInput(zoom);
+    void EditorUI::updateZoom(float zoom, CCPoint center) {
+        if (!ZoomInput::enabled()) {
+            return GD::EditorUI::updateZoom(zoom, center);
         }
+        
+        const auto ret = GameManager::get()->getGameVariable(GameVar::DisableZoomLabel);
+        GameManager::get()->setGameVariable(GameVar::DisableZoomLabel, true);
+
+        GD::EditorUI::updateZoom(zoom, center);
+
+        this->updateZoomInput(zoom);
+
+        GameManager::get()->setGameVariable(GameVar::DisableZoomLabel, ret);
     };
 
 
@@ -59,7 +66,9 @@ namespace ZoomInput {
 
         fields->zoomInput = ui::input(BASE_ZOOM_INPUT_SIZE, "1")
             .id("zoom-input"_spr)
-            .filter("1234567890.");
+            .filter("1234567890.")
+            .fontScale(0.25f);
+        fields->zoomInput->getBGSprite()->setScaleMultiplier(0.25f);
 
         fields->zoomContainer = ui::menu(ui::row()
             .alignment(AxisAlignment::Center)

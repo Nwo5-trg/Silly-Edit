@@ -86,7 +86,7 @@ namespace sillyedit::settings {
         SettingReload m_reload;
         SettingCondition m_condition;
         SettingType m_type;
-        bool m_validOnPlatform;
+        bool m_validOnPlatform = true;
 
         SettingBase(
             std::string name,

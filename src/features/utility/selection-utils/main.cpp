@@ -91,7 +91,7 @@ namespace SelectionUtils {
 
         self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
             if (touch->getButton() != MouseInputData::Button::Left) {
-                return;
+                return alpha::editor_touch::TouchAction::Swallow;
             }
             
             auto fields = self->m_fields.self();
@@ -108,6 +108,8 @@ namespace SelectionUtils {
             else {
                 fields->prollySnapping = false;
             }
+
+            return alpha::editor_touch::TouchAction::Swallow;
         }, Priority::Late);
 
         self->addEventListener(alpha::editor_touch::TouchMoved(), [self] (alpha::dispatcher::Touch* touch) {

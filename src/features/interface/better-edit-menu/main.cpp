@@ -6,17 +6,21 @@ using namespace nwo5::ui::prelude;
 using namespace alpha::prelude;
 
 namespace BetterEditMenu {
-    void EditButtonBar::loadFromItems(CCArray* objects, int rows, int columns, bool keepPage) {
-        GD::EditButtonBar::loadFromItems(objects, rows, columns, keepPage);
+    void Feature::onEditor() {
+        auto self = editor::ui<BetterEditMenu::EditorUI>();
 
-        if (!BetterEditMenu::enabled() || this->getID() != "edit-tab-bar") {
-            return;
-        }
+        self->addEventListener(alpha::editor_tabs::Tab::SwitchTabEvent(alpha::editor_tabs::getTab("edit")), [self] (bool show) {
+            auto editMenu = self->m_fields->editMenu;
 
-        if (auto editMenu = editor::ui<BetterEditMenu::EditorUI>()->m_fields->editMenu) {
+            if (!editMenu) {
+                return;
+            }
+            
+            editMenu->setVisible(show);
+
             auto out = CCArray::create();
 
-            for (auto button : CCArrayExt<CCNode*>(m_buttonArray)) {
+            for (auto button : CCArrayExt<CCNode*>(alpha::editor_tabs::getTab("edit")->getNode()->getItems())) {
                 if (BetterEditMenu::noDefaultMoveButtons) {
                     static StringSet map{
                         "move-up-small-button", 
@@ -76,26 +80,12 @@ namespace BetterEditMenu {
             }
 
             editMenu->createButtons(out);
-        }
-    }
-
-
-
-
-
-    void Feature::onEditor() {
-        auto self = editor::ui<BetterEditMenu::EditorUI>();
-
-        self->addEventListener(alpha::editor_tabs::Tab::SwitchTabEvent(alpha::editor_tabs::getTab("edit")), [self] (bool show) {
-            if (auto editMenu = self->m_fields->editMenu) {
-                editMenu->setVisible(show);
-            }
         });
     }
 
     void Feature::onUpdate() {
         if (BetterEditMenu::enabled()) {
-            editor::ui<BetterEditMenu::EditorUI>()->m_editButtonBar->setVisible(false);
+            alpha::editor_tabs::getTab("edit")->getNode()->setVisible(false);
         }
     }
 
@@ -107,7 +97,7 @@ namespace BetterEditMenu {
             fields->editMenu = Setup(EditMenu::create())
                 .id("edit-menu"_spr)
                 .visible(alpha::editor_tabs::getCurrentTabID() == "edit")
-                .order(self->m_editButtonBar)
+                .order(alpha::editor_tabs::getTab("edit")->getNode())
                 .parent(self)
                 .addTo(self->m_uiItems);
         }
@@ -116,7 +106,7 @@ namespace BetterEditMenu {
             fields->editMenu->removeMeAndCleanup();
             fields->editMenu = nullptr;
              
-            self->m_editButtonBar->setVisible(alpha::editor_tabs::getCurrentTabID() == "edit");
+            alpha::editor_tabs::getTab("edit")->getNode()->setVisible(alpha::editor_tabs::getCurrentTabID() == "edit");
         }
         
         editor::updateEditorTabButtons();

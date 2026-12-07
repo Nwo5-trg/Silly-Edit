@@ -70,11 +70,11 @@ namespace sillyedit::settings {
         Setting(std::string name, std::string category, bool defaultValue, std::optional<std::string> description = std::nullopt)
             : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::Bool, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, bool defaultValue, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::Bool, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, SettingCondition::None, SettingType::Bool, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, bool defaultValue, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::Bool, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), SettingReload::None, condition, SettingType::Bool, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, bool defaultValue, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::Bool, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, condition, SettingType::Bool, std::move(category), defaultValue) {}
     };
 
     template<typename T>
@@ -90,19 +90,19 @@ namespace sillyedit::settings {
         Setting(std::string name, std::string category, T defaultValue, std::optional<std::string> description = std::nullopt)
             : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, T defaultValue, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
+            : SettingBase<T>(std::move(name), std::move(description), reloadRequired, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, T defaultValue, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
+            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, condition, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, T defaultValue, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
+            : SettingBase<T>(std::move(name), std::move(description), reloadRequired, condition, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, T defaultValue, Range range, std::optional<std::string> description = std::nullopt)
             : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
         Setting(std::string name, std::string category, T defaultValue, Range range, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
+            : SettingBase<T>(std::move(name), std::move(description), reloadRequired, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
         Setting(std::string name, std::string category, T defaultValue, Range range, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
+            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, condition, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
         Setting(std::string name, std::string category, T defaultValue, Range range, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase<T>(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
+            : SettingBase<T>(std::move(name), std::move(description), reloadRequired, condition, (std::same_as<T, int> ? SettingType::Int : SettingType::Float), std::move(category), defaultValue), m_range(std::move(range)) {}
 
         T min() {
             return m_range.min.value_or(std::numeric_limits<T>::lowest());
@@ -127,19 +127,19 @@ namespace sillyedit::settings {
         Setting(std::string name, std::string category, std::string defaultValue, std::optional<std::string> description = std::nullopt)
             : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)) {}
         Setting(std::string name, std::string category, std::string defaultValue, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)) {}
         Setting(std::string name, std::string category, std::string defaultValue, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)) {}
+            : SettingBase(std::move(name), std::move(description), SettingReload::None, condition, SettingType::String, std::move(category), std::move(defaultValue)) {}
         Setting(std::string name, std::string category, std::string defaultValue, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, condition, SettingType::String, std::move(category), std::move(defaultValue)) {}
         Setting(std::string name, std::string category, std::string defaultValue, std::vector<std::string> strenumValues, std::optional<std::string> description = std::nullopt)
             : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
         Setting(std::string name, std::string category, std::string defaultValue, std::vector<std::string> strenumValues, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
         Setting(std::string name, std::string category, std::string defaultValue, std::vector<std::string> strenumValues, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
+            : SettingBase(std::move(name), std::move(description), SettingReload::None, condition, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
         Setting(std::string name, std::string category, std::string defaultValue, std::vector<std::string> strenumValues, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, condition, SettingType::String, std::move(category), std::move(defaultValue)), m_strenumValues(std::move(strenumValues)) {}
 
         const auto& strenumValues() const {
             return m_strenumValues;
@@ -155,11 +155,11 @@ namespace sillyedit::settings {
         Setting(std::string name, std::string category, cocos2d::ccColor3B defaultValue, std::optional<std::string> description = std::nullopt)
             : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGB, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, cocos2d::ccColor3B defaultValue, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGB, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, SettingCondition::None, SettingType::RGB, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, cocos2d::ccColor3B defaultValue, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGB, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), SettingReload::None, condition, SettingType::RGB, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, cocos2d::ccColor3B defaultValue, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGB, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, condition, SettingType::RGB, std::move(category), defaultValue) {}
     };
 
     template<>
@@ -168,11 +168,11 @@ namespace sillyedit::settings {
         Setting(std::string name, std::string category, cocos2d::ccColor4B defaultValue, std::optional<std::string> description = std::nullopt)
             : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGBA, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, cocos2d::ccColor4B defaultValue, SettingReload reloadRequired, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGBA, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, SettingCondition::None, SettingType::RGBA, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, cocos2d::ccColor4B defaultValue, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGBA, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), SettingReload::None, condition, SettingType::RGBA, std::move(category), defaultValue) {}
         Setting(std::string name, std::string category, cocos2d::ccColor4B defaultValue, SettingReload reloadRequired, SettingCondition condition, std::optional<std::string> description = std::nullopt)
-            : SettingBase(std::move(name), std::move(description), SettingReload::None, SettingCondition::None, SettingType::RGBA, std::move(category), defaultValue) {}
+            : SettingBase(std::move(name), std::move(description), reloadRequired, condition, SettingType::RGBA, std::move(category), defaultValue) {}
     };
 
     template<>

@@ -41,7 +41,7 @@ namespace EditorPositionBar {
             return true;
         }
         else if (action >= std::to_underlying(GJActionID::LoadPos0) && action <= std::to_underlying(GJActionID::LoadPos9)) {
-            const auto num = action - std::to_underlying(GJActionID::SavePos0);
+            const auto num = action - std::to_underlying(GJActionID::LoadPos0);
 
             if (m_editorLayer->m_savedPositions[num] == CCPoint{}) {
                 this->addChild(

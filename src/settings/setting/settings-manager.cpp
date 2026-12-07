@@ -32,7 +32,7 @@ namespace sillyedit::settings {
             it->settings.push_back(setting);
         }
         else {
-            m_categories.emplace_back().settings.push_back(setting);
+            m_categories.emplace_back(false, 0, category).settings.push_back(setting);
 
             std::ranges::sort(m_categories, [] (const auto& a, const auto& b) { return a.order < b.order; });
         }

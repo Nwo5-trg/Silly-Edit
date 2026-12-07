@@ -179,8 +179,10 @@ namespace BetterLayers {
         auto fields = self->m_fields.self();
 
         if (!enabled) {
-            self->m_uiItems->removeObject(fields->newLayerMenu);
-            fields->newLayerMenu->removeMeAndCleanup();
+            if (fields->newLayerMenu) {
+                self->m_uiItems->removeObject(fields->newLayerMenu);
+                fields->newLayerMenu->removeMeAndCleanup();
+            }
             fields->newLayerMenu = nullptr;
             fields->layerInput = nullptr;
             fields->nextFreeButton = nullptr;
@@ -248,6 +250,7 @@ namespace BetterLayers {
             .layoutNextGap(INPUT_GAP).layoutPrevGap(INPUT_GAP)
             .filter("aA1234567890")
             .maxCharCount(4)
+            .fontScale(0.45f)
             .children(
                 ui::menu()
                     .id("lock-layer-menu"_spr)

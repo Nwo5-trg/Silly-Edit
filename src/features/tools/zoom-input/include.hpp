@@ -27,7 +27,7 @@ namespace ZoomInput {
         void updateZoomInput(float zoom);
         void updateZoomContainer();
 
-        void updateZoom(float zoom);
+        void updateZoom(float zoom, cocos2d::CCPoint center);
     };
 
     class $feature_modify(LevelEditorLayer) {

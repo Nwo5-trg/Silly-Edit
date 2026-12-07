@@ -18,9 +18,9 @@ using sillyedit::features::FeatureManager;
     struct class : geode::Modify< class , :: class>
 
 #define SETTING_CATEGORY_IMPL_1(logo) \
-    static auto GEODE_CONCAT(categoryDecl, __COUNTER__) = sillyedit::settings::SettingsManager::get()->registerCategory(FeatureEnum::fromString(feature).value_or(FeatureEnum::General), "", logo );
+    static auto GEODE_CONCAT(categoryDecl, __COUNTER__) = sillyedit::settings::SettingsManager::get()->registerCategory(FeatureEnum::fromString(feature).value_or(FeatureEnum::General), logo , "");
 #define SETTING_CATEGORY_IMPL_2(logo, description) \
-    static auto GEODE_CONCAT(categoryDecl, __COUNTER__) = sillyedit::settings::SettingsManager::get()->registerCategory(FeatureEnum::fromString(feature).value_or(FeatureEnum::General), description , logo );
+    static auto GEODE_CONCAT(categoryDecl, __COUNTER__) = sillyedit::settings::SettingsManager::get()->registerCategory(FeatureEnum::fromString(feature).value_or(FeatureEnum::General), logo , description );
 #define $setting_category(...) \
     categoryDummy##__COUNTER__ ; /* cool syntax to have class infront of setting category lol its completely unneccesary*/\
     inline bool enabled() { \

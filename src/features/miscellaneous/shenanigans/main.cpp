@@ -27,7 +27,7 @@ namespace Shenanigans {
         auto fields = self->m_fields.self();
 
         self->addEventListener(alpha::editor_touch::events::HandleTap(), [self] (cocos2d::CCTouch*& touch, bool&, bool&, float& distance) {
-            if (self->m_isDraggingCamera || self->m_swipeSelected || distance >= 20.0f || (self->m_snapObject && self->m_editingObject)) {
+            if (self->m_swipeSelected || distance >= 20.0f || (self->m_snapObject && self->m_editingObject)) {
                 return;
             }
 
@@ -55,7 +55,7 @@ namespace Shenanigans {
                     editor::update();
                 }
             }
-        }, Priority::Early);
+        }, Priority::Late);
 
         self->addEventListener(alpha::editor_touch::events::InitializeSnapObject(), [self] (cocos2d::CCTouch*& touch) {
             if (Shenanigans::noAltDuplicate) {
