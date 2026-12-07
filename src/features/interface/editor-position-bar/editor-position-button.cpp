@@ -11,8 +11,8 @@ namespace EditorPositionBar {
         const auto originalPos = ui::pos(editor::layer()->m_objectLayer);
         auto ui = editor::ui<EditorPositionBar::EditorUI>();
         
-        editor::setZoom(1);
         ui->moveEditorToSavedPos(pos);
+        editor::setZoom(1);
         ui->setVisible(false);
 
         auto mirror = MirrorNode::create(editor::layer());
@@ -39,8 +39,11 @@ namespace EditorPositionBar {
                 .layout(ui::anchor())
                 .size(SIZE)
                 .children(
-                    Setup(this->createEditorSnapshot(pos, CCSize{EditorPositionBar::snapshotSize, EditorPositionBar::snapshotSize * (SIZE.height / SIZE.width)}))
-                        .stretchToFit(SIZE - 2.5f)
+                    Setup(ui::sprite(resources::sprite::SQUARE))
+                        .stretchToFit(SIZE - 1.0f)
+                        .layoutAnchor(Anchor::Center),
+                    Setup(this->createEditorSnapshot(pos, view))
+                        .stretchToFit(SIZE - 1.0f)
                         .layoutAnchor(Anchor::Center),
                     ui::label(fmt::to_string(index), Font::Default)
                         .scaleHeightToFit(LABEL_HEIGHT)

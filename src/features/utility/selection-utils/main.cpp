@@ -5,6 +5,7 @@
 #include "include.hpp"
 
 using namespace geode::prelude;
+using namespace nwo5::ui::prelude;
 
 namespace SelectionUtils {
     GameObject* EditorUI::getSnapObject() {
@@ -172,7 +173,7 @@ namespace SelectionUtils {
             }
 
             const auto pos = self->getSnappedPos(obj);
-            const auto scale = obj->getScaledContentSize() / 2.0f;
+            const auto scale = ui::ssize(obj) / 2.0f;
             const auto theta = kmDegreesToRadians(-obj->getRotation());
 
             const CCPoint v[] = {

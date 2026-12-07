@@ -10,7 +10,7 @@ using namespace nwo5::ui::prelude;
 
 namespace Shenanigans {
     void EditorUI::constrainGameLayerPosition(float x, float y) {
-        if (Shenanigans::noConstrainPosition && !m_editorLayer->m_initializing) {
+        if (Shenanigans::enabled() && Shenanigans::noConstrainPosition && !m_editorLayer->m_initializing) {
             GD::EditorUI::constrainGameLayerPosition(std::numeric_limits<float>::lowest(), std::numeric_limits<float>::max());
         }
         else {
@@ -27,7 +27,7 @@ namespace Shenanigans {
         auto fields = self->m_fields.self();
 
         self->addEventListener(alpha::editor_touch::events::HandleTap(), [self] (cocos2d::CCTouch*& touch, bool&, bool&, float& distance) {
-            if (self->m_swipeSelected || distance >= 20.0f || (self->m_snapObject && self->m_editingObject)) {
+            if (!Shenanigans::enabled() || self->m_swipeSelected || distance >= 20.0f || (self->m_snapObject && self->m_editingObject)) {
                 return;
             }
 
@@ -58,13 +58,13 @@ namespace Shenanigans {
         }, Priority::Late);
 
         self->addEventListener(alpha::editor_touch::events::InitializeSnapObject(), [self] (cocos2d::CCTouch*& touch) {
-            if (Shenanigans::noAltDuplicate) {
+            if (Shenanigans::enabled() && Shenanigans::noAltDuplicate) {
                 self->m_fields->altDownRet = CCKeyboardDispatcher::get()->m_bAltPressed;
                 CCKeyboardDispatcher::get()->m_bAltPressed = false;
             }
         }, Priority::Early);
         self->addEventListener(alpha::editor_touch::events::InitializeSnapObject(), [self] (cocos2d::CCTouch*& touch) {
-            if (Shenanigans::noAltDuplicate) {
+            if (Shenanigans::enabled() && Shenanigans::noAltDuplicate) {
                 CCKeyboardDispatcher::get()->m_bAltPressed = self->m_fields->altDownRet;
             }
         }, Priority::Late);

@@ -84,7 +84,11 @@ namespace BetterEditMenu {
     }
 
     void Feature::onUpdate() {
-        if (BetterEditMenu::enabled()) {
+        auto self = editor::ui<BetterEditMenu::EditorUI>();
+        auto fields = self->m_fields.self();
+
+        if (BetterEditMenu::enabled() && fields->editMenu) {
+            fields->editMenu->setVisible(alpha::editor_tabs::getCurrentTabID() == "edit");
             alpha::editor_tabs::getTab("edit")->getNode()->setVisible(false);
         }
     }
@@ -96,7 +100,6 @@ namespace BetterEditMenu {
         if (enabled) {
             fields->editMenu = Setup(EditMenu::create())
                 .id("edit-menu"_spr)
-                .visible(alpha::editor_tabs::getCurrentTabID() == "edit")
                 .order(alpha::editor_tabs::getTab("edit")->getNode())
                 .parent(self)
                 .addTo(self->m_uiItems);

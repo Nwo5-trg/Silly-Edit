@@ -9,15 +9,19 @@
 - some dependencies
 - keybind info to contributing.md
 - moved some hackier stuff to a new "Shenanigans" feature
+- a couple things to better fit into 2.2091
 
 **Changed**
 
 - renamed object tab icons to icon tweaks and added some new features
 - reworked some ui
+- a couple things to better fit into 2.2091
 
 **Fixed**
 
 - api oops (also made it optional)
+- some questionable safety in better scale
+- some issue with editor position bar
 
 **Removed**
 

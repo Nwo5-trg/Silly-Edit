@@ -21,7 +21,7 @@ namespace BetterEditMenu {
         alpha::ui::AdvancedScrollLayer* m_buttonsScroll = nullptr;
 
         static constexpr float PADDING = 5.0f;
-        static constexpr float EDGE_PADDING = 5.0f;
+        static constexpr float EDGE_PADDING = 10.0f;
         static constexpr float MAIN_MENU_HEIGHT = 51.0f;
         
         static constexpr float MOVE_SHORTCUT_SIZE = 20.0f;

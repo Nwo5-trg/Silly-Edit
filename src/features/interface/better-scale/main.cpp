@@ -47,6 +47,10 @@ namespace BetterScale {
     void GJScaleControl::updateShortcuts() {
         auto fields = m_fields.self();
 
+        if (!fields->shortcutsMenu || !fields->shortcutsXMenu || !fields->shortcutsYMenu) {
+            return;
+        }
+
         fields->shortcuts.clear();
 
         fields->shortcutsMenu->removeAllChildren();
@@ -79,6 +83,10 @@ namespace BetterScale {
     void GJScaleControl::updateInputValues() {
         auto fields = m_fields.self();
 
+        if (!fields->scaleInput || !fields->scaleXInput || !fields->scaleYInput) {
+            return;
+        }
+
         CCSize max{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
 
         for (auto obj : selection::getExt()) {
@@ -86,27 +94,34 @@ namespace BetterScale {
             max.height = std::max(max.height, obj->m_scaleY);
         }
 
-        if (auto input = fields->scaleInput) {
-            input->setString(misc::formatFloat(std::max(max.width, max.height)));
-        }
-        if (auto input = fields->scaleXInput) {
-            input->setString(misc::formatFloat(max.width));
-        }
-        if (auto input = fields->scaleYInput) {
-            input->setString(misc::formatFloat(max.height));
-        }
+        fields->scaleInput->setString(misc::formatFloat(std::max(max.width, max.height)));
+        fields->scaleXInput->setString(misc::formatFloat(max.width));
+        fields->scaleYInput->setString(misc::formatFloat(max.height));
     }
 
     void GJScaleControl::updateCustomNodes() {
         auto fields = m_fields.self();
 
-        const auto scaleVisible = m_scaleLabel->isVisible();
+        if (!fields->extrasMenu || fields->scaleNodes.empty() || fields->scaleXYNodes.empty()) {
+            return;
+        }
+
+        const auto scaleXYVisible = m_scaleLabel->isVisible();
 
         for (auto node : fields->scaleNodes) {
-            node->setVisible(scaleVisible);
+            node->setVisible(scaleXYVisible);
         }
         for (auto node : fields->scaleXYNodes) {
-            node->setVisible(!scaleVisible);
+            node->setVisible(!scaleXYVisible);
+        }
+
+        if (!fields->tinkerLoaded) {
+            m_applyScaleButton->setVisible(false);
+            m_applyScaleXButton->setVisible(false);
+            m_applyScaleYButton->setVisible(false);
+            m_scaleInput->setVisible(false);
+            m_scaleXInput->setVisible(false);
+            m_scaleYInput->setVisible(false);
         }
         
         auto containerY = this->getChildByID("scale-y-container");
@@ -119,16 +134,16 @@ namespace BetterScale {
         }
 
         if (BetterScale::shortcutsString.get().empty()) {
-            menu->setPositionY(scaleVisible ? DEFAULT_LOCK_HEIGHT : DEFAULT_LOCK_XY_HEIGHT);
+            menu->setPositionY(scaleXYVisible ? LOCK_HEIGHT : LOCK_XY_HEIGHT);
 
-            containerY->setPositionY(DEFAULT_CONTAINER_Y_HEIGHT);
+            containerY->setPositionY(CONTAINER_Y_HEIGHT);
         }
         else {
             menu->setPositionY(
-                scaleVisible ? (DEFAULT_LOCK_HEIGHT + SHORTCUT_SPACE) : (DEFAULT_LOCK_XY_HEIGHT + SHORTCUT_SPACE * 2)
+                scaleXYVisible ? (LOCK_HEIGHT + SHORTCUT_SPACE) : (LOCK_XY_HEIGHT + SHORTCUT_SPACE * 2)
             );
 
-            containerY->setPositionY(DEFAULT_CONTAINER_Y_HEIGHT + SHORTCUT_SPACE);
+            containerY->setPositionY(CONTAINER_Y_HEIGHT + SHORTCUT_SPACE);
         }
     }
 
@@ -152,14 +167,10 @@ namespace BetterScale {
         auto containerY = this->getChildByID("scale-y-container");
      
         if (!fields->tinkerLoaded) {
-            m_scaleLabel->setOpacity(0);
-
-            fields->newScaleLabel = ui::label("Scale: ", Font::Default)
-                .id("new_scale-label"_spr)
-                .scale(LABEL_SCALE)
-                .pos(-INPUT_SIZE.width / 2, ui::y(m_scaleLabel))
-                .parent(container);
-            fields->scaleNodes.push_back(fields->newScaleLabel);
+            Setup(m_scaleLabel)
+                .posX(ui::w(container) / 2 - INPUT_SIZE.width / 2)
+                .anchor(Anchor::Center)
+                .text("Scale: ");
 
             fields->scaleInput = ui::input(INPUT_SIZE.width, INPUT_SIZE.height, "1", [this] (const std::string& str) {
                 if (!str.empty() && !str.ends_with('.') && str != "0") {
@@ -171,18 +182,15 @@ namespace BetterScale {
                 }
             })
                 .id("scale-input"_spr)
-                .pos(fields->newScaleLabel->getScaledContentWidth() / 2, ui::y(m_scaleLabel))
-                .parent(container);
+                .pos(ui::w(container) / 2 + ui::sw(m_scaleLabel) / 2, ui::y(m_scaleInput))
+                .parent(container)
+                .fontScale(0.4f);
             fields->scaleNodes.push_back(fields->scaleInput);
 
-            m_scaleXLabel->setOpacity(0);
-
-            fields->newScaleXLabel = ui::label("ScaleX: ", Font::Default)
-                .id("new-scale-x-label"_spr)
-                .scale(LABEL_SCALE)
-                .pos(-INPUT_SIZE.width / 2, ui::y(m_scaleXLabel))
-                .parent(containerX);
-            fields->scaleXYNodes.push_back(fields->newScaleXLabel);
+            Setup(m_scaleXLabel)
+                .posX(ui::w(containerX) / 2 - INPUT_SIZE.width / 2)
+                .anchor(Anchor::Center)
+                .text("ScaleX: ");
 
             fields->scaleXInput = ui::input(INPUT_SIZE.width, INPUT_SIZE.height, "1", [this] (const std::string& str) {
                 if (!str.empty() && !str.ends_with('.') && str != "0") {
@@ -194,18 +202,15 @@ namespace BetterScale {
                 }
             })
                 .id("scale-x-input"_spr)
-                .pos(fields->newScaleXLabel->getScaledContentWidth() / 2, ui::y(m_scaleXLabel))
-                .parent(containerX);
+                .pos(ui::w(containerX) / 2 + ui::sw(m_scaleXLabel) / 2, ui::y(m_scaleXInput))
+                .parent(containerX)
+                .fontScale(0.4f);
             fields->scaleXYNodes.push_back(fields->scaleXInput);
 
-            m_scaleYLabel->setOpacity(0);
-
-            fields->newScaleYLabel = ui::label("ScaleY: ", Font::Default)
-                .id("new-scale-y-label"_spr)
-                .scale(LABEL_SCALE)
-                .pos(-INPUT_SIZE.width / 2, ui::y(m_scaleYLabel))
-                .parent(containerY);
-            fields->scaleXYNodes.push_back(fields->newScaleYLabel);
+            Setup(m_scaleYLabel)
+                .posX(ui::w(containerY) / 2 - INPUT_SIZE.width / 2)
+                .anchor(Anchor::Center)
+                .text("ScaleY: ");
 
             fields->scaleYInput = ui::input(INPUT_SIZE.width, INPUT_SIZE.height, "1", [this] (const std::string& str) {
                 if (!str.empty() && !str.ends_with('.') && str != "0") {
@@ -217,8 +222,9 @@ namespace BetterScale {
                 }
             })
                 .id("scale-y-input"_spr)
-                .pos(fields->newScaleYLabel->getScaledContentWidth() / 2, ui::y(m_scaleYLabel))
-                .parent(containerY);
+                .pos(ui::w(containerY) / 2 + ui::sw(m_scaleYLabel) / 2, ui::y(m_scaleYInput))
+                .parent(containerY)
+                .fontScale(0.4f);
             fields->scaleXYNodes.push_back(fields->scaleYInput);
 
             m_scaleLockButton->getParent()->setVisible(false);
@@ -266,9 +272,9 @@ namespace BetterScale {
             .grow()
         )
             .id("shortcuts-menu"_spr)
-            .tag(static_cast<int>(ObjectScaleType::XY))
+            .tag(std::to_underlying(ObjectScaleType::XY))
             .height(SHORTCUT_SIZE)
-            .pos(0.0f, ui::y(m_scaleLabel) + SHORTCUT_SPACE)
+            .pos(ui::w(container) / 2, ui::y(m_scaleLabel) + SHORTCUT_SPACE)
             .parent(container);
 
         fields->scaleNodes.push_back(fields->shortcutsMenu);
@@ -280,9 +286,9 @@ namespace BetterScale {
             .grow()
         )
             .id("shortcuts-x-menu"_spr)
-            .tag(static_cast<int>(ObjectScaleType::X))
+            .tag(std::to_underlying(ObjectScaleType::X))
             .height(SHORTCUT_SIZE)
-            .pos(0.0f, ui::y(m_scaleXLabel) + SHORTCUT_SPACE)
+            .pos(ui::w(containerX) / 2, ui::y(m_scaleXLabel) + SHORTCUT_SPACE)
             .parent(containerX);
         fields->scaleXYNodes.push_back(fields->shortcutsXMenu);
 
@@ -293,9 +299,9 @@ namespace BetterScale {
             .grow()
         )
             .id("shortcuts-y-menu"_spr)
-            .tag(static_cast<int>(ObjectScaleType::Y))
+            .tag(std::to_underlying(ObjectScaleType::Y))
             .height(SHORTCUT_SIZE)
-            .pos(0.0f, ui::y(m_scaleYLabel) + SHORTCUT_SPACE)
+            .pos(ui::w(containerY) / 2, ui::y(m_scaleYLabel) + SHORTCUT_SPACE)
             .parent(containerY);
         fields->scaleXYNodes.push_back(fields->shortcutsYMenu);
 

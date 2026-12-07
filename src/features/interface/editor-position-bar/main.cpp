@@ -29,7 +29,7 @@ namespace EditorPositionBar {
         if (action >= std::to_underlying(GJActionID::SavePos0) && action <= std::to_underlying(GJActionID::SavePos9)) {
             const auto num = action - std::to_underlying(GJActionID::SavePos0);
 
-            const auto objLayerPos = editor::layer()->m_objectLayer->getPosition();
+            const auto objLayerPos = ui::pos(editor::layer()->m_objectLayer);
             const auto pos = (ui::winSize() / 2 + CCPoint{0.0f, m_toolbarHeight / 2} - objLayerPos) / editor::zoom();
 
             m_editorLayer->m_savedPositions[num] = pos;
@@ -71,11 +71,11 @@ namespace EditorPositionBar {
         auto self = editor::ui<EditorPositionBar::EditorUI>();
         auto fields = self->m_fields.self();
 
-        if (!fields->positionBarMenu) {
+        if (!fields->positionBarMenu || editor::isPlaytesting()) {
             return;
         }
 
-        const std::vector savedPositions(editor::layer()->m_savedPositions.begin(), editor::layer()->m_savedPositions.end());
+        const auto& savedPositions = editor::layer()->m_savedPositions;
 
         if (!fields->lastSavedPositions.has_value() || fields->lastSavedPositions.value() != savedPositions) {
             if (!fields->lastSavedPositions.has_value()) {
@@ -90,17 +90,18 @@ namespace EditorPositionBar {
                 const auto pos = savedPositions[i];
                 auto button = fields->positionBarMenu->getChildByTag(i);
 
-                if (pos == CCPoint{}) {
+                if (pos == CCPoint{} || pos != fields->lastSavedPositions.value()[i]) {
                     if (button) {
                         button->removeMeAndCleanup();
                     }
-                }
-                else if (pos != fields->lastSavedPositions.value()[i]) {
-                    Setup(EditorPositionButton::create(i, pos))
-                        .id("editor-position-{}-button"_spr, i)
-                        .tag(i)
-                        .order(i)
-                        .parent(fields->positionBarMenu);
+
+                    if (pos != CCPoint{}) {
+                        Setup(EditorPositionButton::create(i, pos))
+                            .id("editor-position-{}-button"_spr, i)
+                            .tag(i)
+                            .order(i)
+                            .parent(fields->positionBarMenu);
+                    }
                 }
             }
 
@@ -112,9 +113,7 @@ namespace EditorPositionBar {
         const auto scale = self->m_positionSlider->getScale();
         Setup(fields->positionBarMenu)
             .scale(scale * EditorPositionBar::scale)
-            .pos(
-                ui::x(self->m_positionSlider), ui::y(self->m_positionSlider) - ui::sh(self->m_positionSlider) / 2 + (EditorPositionBar::offset * scale)
-            ); 
+            .pos(ui::bottom(self->m_positionSlider, EditorPositionBar::offset * scale)); 
     }
 
     void Feature::onToggled(bool enabled) {
@@ -125,8 +124,9 @@ namespace EditorPositionBar {
             if (fields->positionBarMenu) {
                 self->m_uiItems->removeObject(fields->positionBarMenu);
                 fields->positionBarMenu->removeMeAndCleanup();
-                fields->positionBarMenu = nullptr;
             }
+
+            fields->positionBarMenu = nullptr;
 
             return;
         }

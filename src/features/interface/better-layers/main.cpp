@@ -39,7 +39,7 @@ namespace BetterLayers {
             && layer != editor::constants::ALL_LAYERS
         );
         if (fields->updateLockButton) {
-            fields->lockLayerButton->toggle(editor::layerLocked(layer));
+            fields->lockLayerButton->setToggled(editor::layerLocked(layer));
         }
         
         fields->allLayersButton->setVisible(layer != editor::constants::ALL_LAYERS);

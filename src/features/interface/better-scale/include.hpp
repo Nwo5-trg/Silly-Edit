@@ -19,11 +19,8 @@ namespace BetterScale {
             std::vector<cocos2d::CCNode*> scaleNodes;
             std::vector<cocos2d::CCNode*> scaleXYNodes;
 
-            geode::Label* newScaleLabel = nullptr;
             geode::TextInput* scaleInput = nullptr;
-            geode::Label* newScaleXLabel = nullptr;
             geode::TextInput* scaleXInput = nullptr;
-            geode::Label* newScaleYLabel = nullptr;
             geode::TextInput* scaleYInput = nullptr;
 
             std::vector<float> shortcuts;
@@ -36,7 +33,7 @@ namespace BetterScale {
             bool tinkerLoaded = false;
         };
 
-        static constexpr cocos2d::CCSize INPUT_SIZE = {45.0f, 20.0f};
+        static constexpr cocos2d::CCSize INPUT_SIZE = {35.0f, 15.0f};
         static constexpr float LABEL_SCALE = 0.75f;
 
         static constexpr float SHORTCUT_SIZE = 20.0f;
@@ -46,9 +43,9 @@ namespace BetterScale {
         static constexpr float EXTRAS_BUTTON_SIZE = 30.0f;
         static constexpr float EXTRAS_GAP = 5.0f;
 
-        static constexpr float DEFAULT_LOCK_HEIGHT = 80.0f;
-        static constexpr float DEFAULT_CONTAINER_Y_HEIGHT = 80.0f;
-        static constexpr float DEFAULT_LOCK_XY_HEIGHT = 140.0f;
+        static constexpr float LOCK_HEIGHT = 80.0f;
+        static constexpr float CONTAINER_Y_HEIGHT = 60.0f;
+        static constexpr float LOCK_XY_HEIGHT = 140.0f;
 
         static void onModify(auto& self) {
             (void)self.setHookPriorityAfterPost("GJScaleControl::init", TINKER_EDIT_ID);
@@ -92,6 +89,6 @@ namespace BetterScale {
         "Lock Control Size", feature, false, "treats control size as a static scale that doesnt change with zoom"
     };
     inline Setting<float> controlOffset{
-        "Control Offset", feature, 40.0f, "y offset from default control position"
+        "Control Offset", feature, 20.0f, "y offset from default control position"
     };
 }

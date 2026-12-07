@@ -20,7 +20,7 @@
         "geode.node-ids": ">=1.24.1",
         "nwo5.silly-api": ">=3.3.1",
         "alphalaneous.editortab_api": ">=v3.0.0-beta.9",
-        "alphalaneous.alphas-ui-pack": ">=v1.5.0-beta.2",
+        "alphalaneous.alphas-ui-pack": ">=v1.5.0-beta.3",
         "alphalaneous.level-storage-api": ">=v1.1.0-beta.1",
         "alphalaneous.editor-touch-api": ">=1.0.0-beta.7",
         "alphalaneous.good_grid": ">=2.0.0",
