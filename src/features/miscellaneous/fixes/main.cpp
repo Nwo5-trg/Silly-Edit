@@ -42,7 +42,7 @@ namespace Fixes {
         fields->loading = false;
     }
 
-    void GJBaseGameLayer::processAreaEffects(gd::vector<EnterEffectInstance>* effects, GJAreaActionType type, float dt, bool visibleFrame) {
+    void GJBaseGameLayer::processAreaEffects(std::vector<EnterEffectInstance>* effects, GJAreaActionType type, float dt, bool visibleFrame) {
         if (Fixes::enabled() && Fixes::fixAreaCorruption && m_fields->loading) {
             return;
         }

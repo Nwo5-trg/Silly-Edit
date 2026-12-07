@@ -6,8 +6,6 @@ this isnt a sweeping editor overhaul mod, most features are pretty small, but sh
 ## Disclaimer(s)
 **i make literally no promises as to when this mod gets updated or what gets added/removed, i develop this mod completely for fun and with my own needs in mind first**
 
-> *mobile support will be coming either in 2.209 or next android launcher update due to* ***reasons*** *(unfixable crash cuz of android launcher)*
-
 ***betteredit is unsupported***, **it might still kinda work, but still keep in mind i am not trying to support betteredit at all and anything regarding that will be ignored, sillyedit already adds a few betteredit features and tinker (which is supported) adds pretty much the rest of them so*
 
 ## Features
@@ -19,7 +17,7 @@ sillyedit has an api for enabling/disabling features
 to use just include
 
 ```cpp
-#include <nwo5.sillyedit/include/include.hpp>
+#include <nwo5.sillyedit/include.hpp>
 ```
 
 all function are in
@@ -56,7 +54,7 @@ all sillyedit settings are geode savedvalues, if u rly wanna access them they ar
 so getting this setting
 
 ```cpp
-inline SillySetting<bool> snapIndicator{"Snap Indicator", feature, true};
+inline Setting<bool> snapIndicator{"Snap Indicator", feature, true};
 ```
 
 would be

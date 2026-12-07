@@ -5,7 +5,7 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace EasingPreview {
-    bool SelectEasingPopup::init(GD::SetupTriggerPopup* pPopup, PreviewType pType, int pProp) {
+    bool SelectEasingPopup::init(GD::SetupTriggerPopup* popup, PreviewType type, int prop) {
         if (!Popup::init(SIZE)) {
             return false;
         }
@@ -32,14 +32,15 @@ namespace EasingPreview {
 
             CCNode* button = nullptr;
             if (toggleButton) {
-                if (pType == PreviewType::None) {
+                if (type == PreviewType::None) {
                     return true;
                 }
 
-                button = ui::circleTogglerFrame(
-                    "GJ_sTrendingIcon_001.png", CircleBaseColor::Green, "square_01_001.png", CircleBaseColor::Blue,
-                    this, menu_selector(SelectEasingPopup::onGraphModeToggle), 1.0f, 0.75f
-                )
+                button = ui::circleTogglerFrame("GJ_sTrendingIcon_001.png", "square_01_001.png", [this] (auto, bool toggled) {
+                    for (auto button : m_buttons) {
+                        button->setGraphMode(toggled);
+                    }
+                }, CircleBaseColor::Green, CircleBaseColor::Blue, 1.0f, 0.75f)
                     .id("graph-mode-toggle"_spr)
                     .scaleToFit(GRAPH_MODE_TOGGLE_SIZE);
 
@@ -48,19 +49,19 @@ namespace EasingPreview {
                 }
             }
             else {
-                const auto rate = pProp == 30 ? pPopup->m_easingRate : pPopup->getValue(pProp == 242 ? 243 : 249);
+                const auto rate = prop == 30 ? popup->m_easingRate : popup->getValue(prop == 242 ? 243 : 249);
                 
-                button = Setup(EasingButton::create(enum_cast<EasingType>(i), pType, rate, [this, type = i, prop = pProp, popup = pPopup] (EasingType pType) {
-                    popup->valueChanged(prop, type);
+                button = Setup(EasingButton::create(enum_cast<EasingType>(i), type, rate, [this, prop, popup] (EasingType easingType) {
+                    popup->valueChanged(prop, std::to_underlying(easingType));
 
                     if (prop == 30) {
-                        popup->m_easingType = enum_cast<EasingType>(type);
+                        popup->m_easingType = enum_cast<EasingType>(easingType);
                         
                         popup->updateEaseLabel();
                         popup->toggleEaseRateVisibility();
                     }
                     else {
-                        popup->updateCustomEaseLabel(prop, type);
+                        popup->updateCustomEaseLabel(prop, std::to_underlying(easingType));
 
                         if (auto obj = popup->m_customEasingTags->objectForKey(prop)) {
                             popup->toggleCustomEaseRateVisibility(prop, obj->getTag());
@@ -86,7 +87,7 @@ namespace EasingPreview {
                 .size(EasingButton::SIZE.width, EasingButton::SIZE.height + MENU_GAP + LABEL_HEIGHT)
                 .children(
                     button,
-                    Setup(ui::label(str, Font::Default))
+                    ui::label(str, Font::Default)
                         .id("label"_spr)
                         .scaleHeightToFit(LABEL_HEIGHT)
                         .limitScaleWidthToFit(EasingButton::SIZE.width)
@@ -97,16 +98,10 @@ namespace EasingPreview {
         return true;
     }
 
-    void SelectEasingPopup::onGraphModeToggle(CCObject* pSender) {
-        for (auto button : m_buttons) {
-            button->setGraphMode(misc::isToggled(pSender));
-        }
-    }
-
-    SelectEasingPopup* SelectEasingPopup::create(GD::SetupTriggerPopup* pPopup, PreviewType pType, int pProp) {
+    SelectEasingPopup* SelectEasingPopup::create(GD::SetupTriggerPopup* popup, PreviewType type, int prop) {
         auto ret = new SelectEasingPopup;
 
-        if (!ret->init(pPopup, pType, pProp)) {
+        if (!ret->init(popup, type, prop)) {
             delete ret;
 
             return nullptr;
@@ -117,7 +112,7 @@ namespace EasingPreview {
         return ret;
     }
 
-    void SelectEasingPopup::onClose(cocos2d::CCObject* pSender) {
-        Popup::onClose(pSender);
+    void SelectEasingPopup::onClose(cocos2d::CCObject* sender) {
+        Popup::onClose(sender);
     }
 };

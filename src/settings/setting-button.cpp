@@ -5,15 +5,15 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace sillyedit::settings {
-    bool SettingButtonBase::init(GenericSetting* pSetting) {
-        if (!CCNode::init()) {
+    bool SettingButtonBase::init(GenericSetting* genericSetting) {
+        if (!CCNode::init() || !genericSetting->validOnPlatform()) {
             return false;
         }
 
-        m_setting = pSetting;
+        m_setting = genericSetting;
 
         Setup(this)
-            .id("{}-setting"_spr, pSetting->key())
+            .id("{}-setting"_spr, genericSetting->key())
             .size(SIZE)
             .anchor(Anchor::Center);
 
@@ -30,24 +30,26 @@ namespace sillyedit::settings {
             .pos(INPUT_SIZE / 2)
             .parent(this);
 
-        m_helpButton = ui::buttonFrame(
-            ui::frame::HELP, this, menu_selector(SettingButtonBase::onHelp)
-        )
+        m_helpButton = ui::buttonFrame(resources::frame::HELP, [this] (auto) {
+            FLAlertLayer::create(
+                "Help",
+                m_setting->description(),
+                "OK"
+            )->show();
+        })
             .id("help-button"_spr)
             .scaleToFit(HELP_BUTTON_SIZE)
             .hide();
 
-        m_resetButton = ui::circleButtonFrame(
-            ui::frame::RELOAD, CircleBaseColor::Green, this, menu_selector(SettingButtonBase::onReset)
-        )
+        m_resetButton = ui::circleButtonFrame(resources::frame::RELOAD, [this] (auto) {
+            this->resetSetting();
+        })
             .id("reset-button"_spr)
             .scaleToFit(HELP_BUTTON_SIZE)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Reset setting"))
             .hide();
 
-        m_reloadIndicator = ui::buttonFrame(
-            ui::frame::UPDATE, this, nullptr
-        )
+        m_reloadIndicator = ui::buttonFrame(resources::frame::UPDATE)
             .id("reload-button"_spr)
             .scaleToFit(HELP_BUTTON_SIZE)
             .hide();
@@ -73,16 +75,6 @@ namespace sillyedit::settings {
 
         return true;
     }
-    void SettingButtonBase::onHelp(CCObject*) {
-        FLAlertLayer::create(
-            "Help",
-            m_setting->description(),
-            "OK"
-        )->show();
-    }
-    void SettingButtonBase::onReset(CCObject*) {
-        this->resetSetting();
-    }
 
     GenericSetting* SettingButtonBase::getSetting() const {
         return m_setting;
@@ -91,8 +83,8 @@ namespace sillyedit::settings {
         return m_label;
     }
 
-    bool NumberSettingButtonBase::init(GenericSetting* pSetting) {
-        if (!SettingButtonBase::init(pSetting)) {
+    bool NumberSettingButtonBase::init(GenericSetting* genericSetting) {
+        if (!SettingButtonBase::init(genericSetting)) {
             return false;
         }
 
@@ -100,44 +92,42 @@ namespace sillyedit::settings {
             INPUT_SIZE.width - INPUT_PADDING, INPUT_SIZE.height * (2.0f / 3.0f) - INPUT_PADDING, std::nullopt
         )
             .id("input"_spr)
-            .pos(CCPointZero)
-            .parent(m_inputMenu);
+            .pos(CCPoint{})
+            .parent(m_inputMenu)
+            .fontScale(0.4f);
 
         m_label->setFitBox({LABEL_SIZE.width - LABEL_PADDING, LABEL_SIZE.height - LABEL_PADDING}, 0.5f);
 
         return true;
     }
 
-    bool ColorSettingButtonBase::init(GenericSetting* pSetting) {
-        if (!SettingButtonBase::init(pSetting)) {
+    bool ColorSettingButtonBase::init(GenericSetting* genericSetting) {
+        if (!SettingButtonBase::init(genericSetting)) {
             return false;
         }
 
-        m_colorFill = ui::spr("color-button-fill.png"_spr);
+        m_colorFill = ui::sprite("color-button-fill.png"_spr);
 
-        ui::button(
-            m_colorFill, this, menu_selector(ColorSettingButtonBase::onColorPick)
-        )
+        ui::button(m_colorFill, [this] (auto) {
+            this->setupColorPicker();
+        })
             .id("color_button"_spr)
             .scaleToFit(INPUT_SIZE.width * (4.0f/5.0f) - INPUT_PADDING)
-            .pos(CCPointZero)
+            .pos(CCPoint{})
             .parent(m_inputMenu);
 
-        m_colorFill->addChildAtPosition(ui::spr("color-button-frame.png"_spr), Anchor::Center);
+        m_colorFill->addChildAtPosition(ui::sprite("color-button-frame.png"_spr), Anchor::Center);
 
         m_label->setFitBox({LABEL_SIZE.width - LABEL_PADDING, LABEL_SIZE.height - LABEL_PADDING}, 0.5f);
 
         return true;
     }
-    void ColorSettingButtonBase::onColorPick(CCObject* pSender) {
-        this->setupColorPicker();
-    }
 
-    #define SE_SETUP_SETTING_BUTTON_CREATE(pName) \
-    pName * pName ::create(GenericSetting* pSetting) { \
-        auto ret = new pName ; \
+    #define SE_SETUP_SETTING_BUTTON_CREATE(name) \
+    name * name ::create(GenericSetting* genericSetting) { \
+        auto ret = new name ; \
     \
-        if (!ret->init(pSetting)) { \
+        if (!ret->init(genericSetting)) { \
             delete ret; \
     \
             return nullptr; \
@@ -148,25 +138,21 @@ namespace sillyedit::settings {
         return ret; \
     }
 
-    bool BoolSettingButton::init(GenericSetting* pSetting) {
-        if (!SettingButtonBase::init(pSetting)) {
+    bool BoolSettingButton::init(GenericSetting* genericSetting) {
+        if (!SettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
+        
         this->setup<T>();
 
-        m_toggler = ui::togglerBase(
-            this, menu_selector(BoolSettingButton::onToggle)
-        )
+        m_toggler = ui::togglerBase([this] (auto, bool toggled) {
+            this->set<T>(toggled);
+        })
             .id("toggle"_spr)
             .scaleToFit(INPUT_SIZE.width * (4.0f/5.0f) - INPUT_PADDING)
-            .pos(CCPointZero)
+            .pos(CCPoint{})
             .parent(m_inputMenu)
             .toggle(setting->get());
         
@@ -183,26 +169,14 @@ namespace sillyedit::settings {
 
         m_toggler->activate();
     }
-    void BoolSettingButton::onToggle(cocos2d::CCObject* pSender) {
-        auto setting = this->setting<T>();
-
-        this->set<T>(misc::isToggled(pSender));
-        if (setting->reloadRequired()) {
-            SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-        }
-    }
     SE_SETUP_SETTING_BUTTON_CREATE(BoolSettingButton)
 
-    bool IntSettingButton::init(GenericSetting* pSetting) {
-        if (!NumberSettingButtonBase::init(pSetting)) {
+    bool IntSettingButton::init(GenericSetting* genericSetting) {
+        if (!NumberSettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -211,7 +185,7 @@ namespace sillyedit::settings {
         if (setting->hasMin()) {
             placeholder.append(fmt::format("{}<=", setting->min()));
         }
-        placeholder.append(fmt::format("({})", misc::numToString(setting->getDefault())));
+        placeholder.append(fmt::format("({})", fmt::to_string(setting->getDefault())));
         if (setting->hasMax()) {
             placeholder.append(fmt::format("<={}", setting->max()));
         }
@@ -219,28 +193,24 @@ namespace sillyedit::settings {
         Setup(m_input)
             .placeholder(placeholder)
             .filter(CommonFilter::Int)
-            .string(misc::numToString(setting->get()))
-            .callback([this] (const std::string& pStr) {
+            .string(fmt::to_string(setting->get()))
+            .callback([this] (const std::string& str) {
                 auto setting = this->setting<T>();
 
-                if (pStr.empty()) {
+                if (str.empty()) {
                     this->set<T>(setting->getDefault());
                 }
                 else {
-                    this->set<T>(std::clamp(geode::utils::numFromString<T>(pStr).unwrapOrDefault(), setting->min(), setting->max()));
+                    this->set<T>(std::clamp(geode::utils::numFromString<T>(str).unwrapOrDefault(), setting->min(), setting->max()));
                     
-                    if (pStr != "0") {
-                        this->m_input->setString(misc::numToString(setting->get()));
+                    if (str != "0") {
+                        m_input->setString(fmt::to_string(setting->get()));
                     }
-                }
-
-                if (setting->reloadRequired()) {
-                    SettingWithReloadChanged().send(setting->key(), setting->reloadType());
                 }
             });
 
         if (const auto labelSize = cocos::getLabelSize(placeholder, Font::Default).width, inputSize = ui::w(m_input); labelSize > inputSize) {
-            m_input->getInputNode()->setLabelPlaceholderScale(inputSize / labelSize);
+            m_input->setPlaceholderScale(inputSize / labelSize);
         }
 
         return true;
@@ -252,20 +222,16 @@ namespace sillyedit::settings {
             return;
         }
 
-        m_input->setString(misc::numToString(setting->getDefault()), true);
+        m_input->setString(fmt::to_string(setting->getDefault()), true);
     }
     SE_SETUP_SETTING_BUTTON_CREATE(IntSettingButton)
 
-    bool FloatSettingButton::init(GenericSetting* pSetting) {
-        if (!NumberSettingButtonBase::init(pSetting)) {
+    bool FloatSettingButton::init(GenericSetting* genericSetting) {
+        if (!NumberSettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -274,7 +240,7 @@ namespace sillyedit::settings {
         if (setting->hasMin()) {
             placeholder.append(fmt::format("{}<=", setting->min()));
         }
-        placeholder.append(fmt::format("({})", misc::numToString(setting->getDefault())));
+        placeholder.append(fmt::format("({})", misc::formatFloat(setting->getDefault())));
         if (setting->hasMax()) {
             placeholder.append(fmt::format("<={}", setting->max()));
         }
@@ -282,28 +248,24 @@ namespace sillyedit::settings {
         Setup(m_input)
             .placeholder(placeholder)
             .filter(CommonFilter::Float)
-            .string(misc::numToString(setting->get()))
-            .callback([this] (const std::string& pStr) {
+            .string(misc::formatFloat(setting->get()))
+            .callback([this] (const std::string& str) {
                 auto setting = this->setting<T>();
 
-                if (pStr.empty()) {
+                if (str.empty()) {
                     this->set<T>(setting->getDefault());
                 }
                 else {
-                    this->set<T>(std::clamp(geode::utils::numFromString<T>(pStr).unwrapOrDefault(), setting->min(), setting->max()));
+                    this->set<T>(std::clamp(geode::utils::numFromString<T>(str).unwrapOrDefault(), setting->min(), setting->max()));
 
-                    if (!pStr.ends_with('.') && !pStr.ends_with('-') && pStr != "0") {
-                        this->m_input->setString(misc::numToString(setting->get()));
+                    if (!str.ends_with('.') && !str.ends_with('-') && str != "0") {
+                        m_input->setString(misc::formatFloat(setting->get()));
                     }
-                }
-
-                if (setting->reloadRequired()) {
-                    SettingWithReloadChanged().send(setting->key(), setting->reloadType());
                 }
             });
         
         if (const auto labelSize = cocos::getLabelSize(placeholder, Font::Default).width, inputSize = ui::w(m_input); labelSize > inputSize) {
-            m_input->getInputNode()->setLabelPlaceholderScale(inputSize / labelSize);
+            m_input->setPlaceholderScale(inputSize / labelSize);
         }
 
         return true;
@@ -315,24 +277,20 @@ namespace sillyedit::settings {
             return;
         }
 
-        m_input->setString(misc::numToString(setting->getDefault()), true);
+        m_input->setString(misc::formatFloat(setting->getDefault()), true);
     }
     SE_SETUP_SETTING_BUTTON_CREATE(FloatSettingButton)
 
-    bool OpacitySettingButton::init(GenericSetting* pSetting) {
-        if (!SettingButtonBase::init(pSetting)) {
+    bool OpacitySettingButton::init(GenericSetting* genericSetting) {
+        if (!SettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
 
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
         this->setup<T>();
 
-        m_inputMenu->setPosition(CCPointZero);
+        m_inputMenu->setPosition(CCPoint{});
 
         m_slider = Setup(SliderNode::create(nullptr, true))
             .id("input"_spr)
@@ -341,13 +299,9 @@ namespace sillyedit::settings {
             .callback([this] (auto, auto) {
                 auto setting = this->setting<T>();
 
-                this->set<T>(std::clamp<int>(this->m_slider->getPercent() * 255, 0, 255));
+                this->set<T>(std::clamp<int>(m_slider->getPercent() * 255, 0, 255));
 
                 this->updateVisuals();
-
-                if (setting->reloadRequired()) {
-                    SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-                }
             })
             .callbackSelect([this] (auto, auto) {
                 if (auto popup = static_cast<SettingsPopup*>(CCDirector::get()->getRunningScene()->getChildByID("settings-popup"_spr))) {
@@ -394,51 +348,44 @@ namespace sillyedit::settings {
         m_slider->getGroove()->setOpacity(setting->get() ? setting->get() : 255);
         m_slider->getGroove()->setColor(setting->get() ? *Col::White : Col::DarkGray);
 
-        m_opacityLabel->setText(misc::numToString(setting->get()));
+        m_opacityLabel->setText(fmt::to_string(setting->get()));
     }
     SE_SETUP_SETTING_BUTTON_CREATE(OpacitySettingButton)
 
-    bool StringSettingButton::init(GenericSetting* pSetting) {
-        if (!SettingButtonBase::init(pSetting)) {
+    bool StringSettingButton::init(GenericSetting* genericSetting) {
+        if (!SettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
 
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
         this->setup<T>();
 
-        m_inputMenu->setPosition(CCPointZero);
+        m_inputMenu->setPosition(CCPoint{});
 
         m_input = ui::input(
             SIZE.width - PADDING, SIZE.height / 2 - PADDING / 2, std::nullopt
         )
             .id("input"_spr)
             .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f))
-            .callback([this] (const std::string& pStr) {
+            .callback([this] (const std::string& str) {
                 auto setting = this->setting<T>();
 
-                if (pStr.empty()) {
+                if (str.empty()) {
                     this->set<T>(setting->getDefault());
                 }
-                else if (pStr == "\\0") {
+                else if (str == "\\0") {
                     this->set<T>("");
                 }
                 else {
-                    this->set<T>(pStr);
-                }
-
-                if (setting->reloadRequired()) {
-                    SettingWithReloadChanged().send(setting->key(), setting->reloadType());
+                    this->set<T>(str);
                 }
             })
             .filter(CommonFilter::Any)
             .placeholder(setting->getDefault())
             .string(setting->get())
-            .parent(m_inputMenu);
+            .parent(m_inputMenu)
+            .fontScale(0.4f);
 
         Setup(m_label)
             .anchor(Anchor::Center)
@@ -459,38 +406,41 @@ namespace sillyedit::settings {
     }
     SE_SETUP_SETTING_BUTTON_CREATE(StringSettingButton)
 
-    bool StrenumSettingButton::init(GenericSetting* pSetting) {
-        if (!SettingButtonBase::init(pSetting)) {
+    bool StrenumSettingButton::init(GenericSetting* genericSetting) {
+        if (!SettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
 
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
-
         this->setup<T>();
 
-        m_inputMenu->setPosition(CCPointZero);
+        m_inputMenu->setPosition(CCPoint{});
 
         m_currentLabel = ui::label()
             .id("current-label"_spr)
             .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f))
             .parent(m_inputMenu);
 
-        m_nextArrow = ui::buttonFrame(
-            "GJ_arrow_02_001.png", this, menu_selector(StrenumSettingButton::onNext)
-        )
+        m_nextArrow = ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
+            this->setOption(
+                (m_currentOption + 1) % this->setting<T>()->strenumValues().size(), true
+            );
+        })
             .id("next-button"_spr)
             .pos(SIZE.width - ARROW_SIZE / 2 - PADDING / 2, SIZE.height * (3.0f/4.0f))
             .scaleToFit(ARROW_SIZE)
             .parent(m_inputMenu)
             .flipX();
         
-        m_prevArrow = ui::buttonFrame(
-            "GJ_arrow_02_001.png", this, menu_selector(StrenumSettingButton::onPrevious)
-        )
+        m_prevArrow = ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
+            // what the fuck even is this code what was i doing
+            this->setOption(
+                m_currentOption 
+                    ? (m_currentOption - 1) % this->setting<T>()->strenumValues().size()
+                    : this->setting<T>()->strenumValues().size() - 1, true
+            );
+        })
             .id("previous-button"_spr)
             .pos(0.0f + ARROW_SIZE / 2 + PADDING / 2, SIZE.height * (3.0f/4.0f))
             .scaleToFit(ARROW_SIZE)
@@ -502,8 +452,8 @@ namespace sillyedit::settings {
             .limitScaleWidthToFit(SIZE.width - PADDING)
             .pos(SIZE.width / 2, SIZE.height * (1.0f/4.0f));
 
-        for (int i = 0; i < setting->enumOptions().size(); i++) {
-            if (setting->enumOptions()[i] == setting->get()) {
+        for (int i = 0; i < setting->strenumValues().size(); i++) {
+            if (setting->strenumValues()[i] == setting->get()) {
                 this->setOption(i, false);
 
                 break;
@@ -511,7 +461,7 @@ namespace sillyedit::settings {
         }
 
         this->setOption(
-            std::ranges::find(setting->enumOptions(), setting->get()) - setting->enumOptions().begin(), false
+            std::ranges::find(setting->strenumValues(), setting->get()) - setting->strenumValues().begin(), false
         );
 
         return true;
@@ -524,47 +474,33 @@ namespace sillyedit::settings {
         }
 
         this->setOption(
-            std::ranges::find(setting->enumOptions(), setting->getDefault()) - setting->enumOptions().begin(), true
+            std::ranges::find(setting->strenumValues(), setting->getDefault()) - setting->strenumValues().begin(), true
         );
     }
-    void StrenumSettingButton::setOption(int pOption, bool pSet) {
+    void StrenumSettingButton::setOption(int option, bool set) {
         auto setting = this->setting<T>();
 
-        const auto& str = setting->enumOptions()[pOption];
+        const auto& str = setting->strenumValues()[option];
 
         Setup(m_currentLabel)
             .string(str)
             .scaleHeightToFit(SIZE.height * (2.0f/5.0f) - PADDING / 2)
             .limitScaleWidthToFit(SIZE.width * (3.0f/4.0f) - PADDING);
 
-        if (pSet) {
+        if (set) {
             this->set<T>(str);
-
-            if (setting->reloadRequired()) {
-                SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-            }
         }
 
-        m_currentOption = pOption;
-    }
-    void StrenumSettingButton::onNext(CCObject*) {
-        this->setOption((m_currentOption + 1) % this->setting<T>()->enumOptions().size(), true);
-    }
-    void StrenumSettingButton::onPrevious(CCObject*) {
-        this->setOption(m_currentOption ? (m_currentOption - 1) % this->setting<T>()->enumOptions().size() : this->setting<T>()->enumOptions().size() - 1, true);
+        m_currentOption = option;
     }
     SE_SETUP_SETTING_BUTTON_CREATE(StrenumSettingButton)
 
-    bool RGBSettingButton::init(GenericSetting* pSetting) {
-        if (!ColorSettingButtonBase::init(pSetting)) {
+    bool RGBSettingButton::init(GenericSetting* genericSetting) {
+        if (!ColorSettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -582,42 +518,30 @@ namespace sillyedit::settings {
         this->set<T>(setting->getDefault());
 
         m_colorFill->setColor(setting->get());
-
-        if (setting->reloadRequired()) {
-            SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-        }
     }
     void RGBSettingButton::setupColorPicker() {
         auto popup = ColorPickPopup::create(this->setting<T>()->get());
 
-        popup->setCallback([this] (const ccColor4B& pCol) {
-            const auto col = to3B(pCol);
+        popup->setCallback([this] (const ccColor4B& col4b) {
+            const auto col = to3B(col4b);
 
             m_colorFill->setColor(col);
         
             auto setting = this->setting<T>();
 
             this->set<T>(col);
-
-            if (setting->reloadRequired()) {
-                SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-            }
         });
 
         popup->show();
     }
     SE_SETUP_SETTING_BUTTON_CREATE(RGBSettingButton)
 
-    bool RGBASettingButton::init(GenericSetting* pSetting) {
-        if (!ColorSettingButtonBase::init(pSetting)) {
+    bool RGBASettingButton::init(GenericSetting* genericSetting) {
+        if (!ColorSettingButtonBase::init(genericSetting)) {
             return false;
         }
 
         auto setting = this->setting<T>();
-
-        if (!setting->validOnPlatform()) {
-            return false;
-        }
 
         this->setup<T>();
 
@@ -637,52 +561,38 @@ namespace sillyedit::settings {
 
         m_colorFill->setColor(color_cast<ccColor3B>(setting->get()));
         m_colorFill->setOpacity(setting->get().a);
-
-        if (setting->reloadRequired()) {
-            SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-        }
     }
     void RGBASettingButton::setupColorPicker() {
         auto popup = ColorPickPopup::create(this->setting<T>()->get());
 
-        popup->setCallback([this] (const ccColor4B& pCol) {
-            m_colorFill->setColor(to3B(pCol));
-            m_colorFill->setOpacity(pCol.a);
+        popup->setCallback([this] (const ccColor4B& col) {
+            m_colorFill->setColor(to3B(col));
+            m_colorFill->setOpacity(col.a);
 
             auto setting = this->setting<T>();
 
-            this->set<T>(pCol);
-
-            if (setting->reloadRequired()) {
-                SettingWithReloadChanged().send(setting->key(), setting->reloadType());
-            }
+            this->set<T>(col);
         });
         popup->show();
     }
     SE_SETUP_SETTING_BUTTON_CREATE(RGBASettingButton)
 
-    SettingButtonBase* createSettingButton(GenericSetting* pSetting) {
-        switch (pSetting->type()) {
-            case SettingType::Bool: return BoolSettingButton::create(pSetting);
-            case SettingType::Int: {
-                if (auto setting = static_cast<SillySetting<int>*>(pSetting); setting->min() == 0 && setting->max() == 255) {
-                    return OpacitySettingButton::create(pSetting);
-                }
-                else {
-                    return IntSettingButton::create(pSetting);
-                }
-            }
-            case SettingType::Float: return FloatSettingButton::create(pSetting);
+    SettingButtonBase* createSettingButton(GenericSetting* genericSetting) {
+        switch (genericSetting->type()) {
+            case SettingType::Bool: return BoolSettingButton::create(genericSetting);
+            case SettingType::Int: return IntSettingButton::create(genericSetting);
+            case SettingType::Opacity: return OpacitySettingButton::create(genericSetting);
+            case SettingType::Float: return FloatSettingButton::create(genericSetting);
             case SettingType::String: {
-                if (static_cast<SillySetting<std::string>*>(pSetting)->isEnum()) {
-                    return StrenumSettingButton::create(pSetting);
+                if (static_cast<Setting<std::string>*>(genericSetting)->isStrenum()) {
+                    return StrenumSettingButton::create(genericSetting);
                 }
                 else {
-                    return StringSettingButton::create(pSetting);
+                    return StringSettingButton::create(genericSetting);
                 }
             }
-            case SettingType::RGB: return RGBSettingButton::create(pSetting);
-            case SettingType::RGBA: return RGBASettingButton::create(pSetting);
+            case SettingType::RGB: return RGBSettingButton::create(genericSetting);
+            case SettingType::RGBA: return RGBASettingButton::create(genericSetting);
             default: return nullptr;
         }
     }

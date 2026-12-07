@@ -1,6 +1,7 @@
 #pragma once
 
-#include <alphalaneous.alphas-ui-pack/include/API.hpp>
+#include <alphalaneous.alphas-ui-pack/API.hpp>
+#include "Geode/ui/Toggler.hpp"
 
 namespace BetterEditMenu {
     class EditMenu : public cocos2d::CCNode {
@@ -12,11 +13,11 @@ namespace BetterEditMenu {
         cocos2d::CCMenu* m_rotationMenu = nullptr;
         cocos2d::CCMenu* m_rotationShortcutsMenu = nullptr;
         geode::TextInput* m_rotationAmountInput = nullptr;
-        CCMenuItemToggler* m_rotationLock = nullptr;
+        geode::Toggler* m_rotationLock = nullptr;
 
         cocos2d::CCMenu* m_buttonsMenu = nullptr;
-        CCMenuItemSpriteExtra* m_leftArrow = nullptr;
-        CCMenuItemSpriteExtra* m_rightArrow = nullptr;
+        geode::Button* m_leftArrow = nullptr;
+        geode::Button* m_rightArrow = nullptr;
         alpha::ui::AdvancedScrollLayer* m_buttonsScroll = nullptr;
 
         static constexpr float PADDING = 5.0f;
@@ -44,45 +45,19 @@ namespace BetterEditMenu {
         static constexpr float BUTTONS_SCROLL_ARROW_SIZE = 20.0f;
         static constexpr float BUTTONS_SCROLL_ARROW_GAP = 7.5f;
 
-        enum MoveButton {
-            Up,
-            Down,
-            Left,
-            Right
-        };
-        enum RotationButton {
-            CW,
-            CCW
-        };
-        enum FlipButton {
-            X,
-            Y
-        };
-        enum ButtonScrollArrow {
-            Previous,
-            Next
-        };
-
         bool init();
 
         void updateArrowButtons();
-        
-        void onMoveArrow(cocos2d::CCObject* pSender);
-        void onMoveShortcut(cocos2d::CCObject* pSender);
-        void onRotationArrow(cocos2d::CCObject* pSender);
-        void onRotationShortcut(cocos2d::CCObject* pSender);
-        void onFlip(cocos2d::CCObject* pSender);
-        void onButtonArrow(cocos2d::CCObject* pSender);
 
     public:
         void createMoveShortcuts();
         void createRotationShortcuts();
 
-        void createButtons(cocos2d::CCArray* pButtonArray);
+        void createButtons(cocos2d::CCArray* buttonArray);
         
         void position();
 
-        void setVisible(bool pVisible);
+        void setVisible(bool visible);
 
         static EditMenu* create();
     };

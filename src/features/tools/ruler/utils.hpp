@@ -7,8 +7,8 @@ namespace Ruler {
     };
 
     struct Measurement {
-        cocos2d::CCPoint start = cocos2d::CCPointZero;
-        cocos2d::CCPoint end = cocos2d::CCPointZero;
+        cocos2d::CCPoint start = cocos2d::CCPoint{};
+        cocos2d::CCPoint end = cocos2d::CCPoint{};
 
         MeasurementColor color;
 

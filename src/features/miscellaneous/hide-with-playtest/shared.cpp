@@ -7,32 +7,32 @@ enum class HideWithPlaytestType {
 };
 
 static constexpr auto createTypeArray() {
-    std::array<HideWithPlaytestType, editor::constants::OBJECT_IDS + 1> arr;
+    std::array<HideWithPlaytestType, editor::constants::MAX_OBJECT_ID + 1> arr;
     arr.fill(HideWithPlaytestType::Default);
 
-    arr[1755] = HideWithPlaytestType::DBlock;
-    arr[1813] = HideWithPlaytestType::DBlock;
-    arr[1829] = HideWithPlaytestType::DBlock;
-    arr[1859] = HideWithPlaytestType::DBlock;
-    arr[2866] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::AllowWaveDragModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::StopJumpBufferModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::StopDashModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::AllowHeadCollisionModifier] = HideWithPlaytestType::DBlock;
+    arr[ObjectID::GravityFlipModifier] = HideWithPlaytestType::DBlock;
 
     return arr;
 }
 
 namespace sillyedit::shared {
-    unsigned char hideWithPlaytestOpacityForObject(unsigned char pOpacity, GameObject* pObj) {
+    unsigned char hideWithPlaytestOpacityForObject(unsigned char opacity, GameObject* obj) {
         static auto arr = createTypeArray();
 
-        if (HideWithPlaytest::hideTriggers.get() && sillyedit::utils::isTriggerFast(pObj)) {
-            return sillyedit::utils::modifyOpacity(pOpacity, HideWithPlaytest::triggerOpacity.get());
+        if (HideWithPlaytest::hideTriggers.get() && sillyedit::utils::isTriggerFast(obj)) {
+            return sillyedit::utils::modifyOpacity(opacity, HideWithPlaytest::triggerOpacity.get());
         }
         
-        switch (arr[pObj->m_objectID]) {
+        switch (arr[obj->m_objectID]) {
             case HideWithPlaytestType::Default: {
-                return pOpacity;
+                return opacity;
             }
             case HideWithPlaytestType::DBlock: {
-                return sillyedit::utils::modifyOpacity(pOpacity, HideWithPlaytest::specialBlockOpacity.get());
+                return sillyedit::utils::modifyOpacity(opacity, HideWithPlaytest::specialBlockOpacity.get());
             }
         }
     }

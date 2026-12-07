@@ -4,28 +4,28 @@
 using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
-static Button* setupEasingPopupButton(CCLabelBMFont* pLabel, SetupTriggerPopup* pPopup, EasingPreview::PreviewType pType, int pProp) {
+static Button* setupEasingPopupButton(CCLabelBMFont* label, SetupTriggerPopup* popup, EasingPreview::PreviewType type, int prop) {
     return Setup(Button::create())
-        .size(cocos::getLabelSize("Exponential In Out", Font::Default) * pLabel->getScale())
-        .pos(pLabel)
-        .callback([pLabel, pPopup, pType, pProp] (Button*) {
-            if (pLabel->isVisible()) {
-                EasingPreview::SelectEasingPopup::create(pPopup, pType, pProp)->show();
+        .size(cocos::getLabelSize("Exponential In Out", Font::Default) * label->getScale())
+        .pos(label)
+        .callback([label, popup, type, prop] (Button*) {
+            if (label->isVisible()) {
+                EasingPreview::SelectEasingPopup::create(popup, type, prop)->show();
             }
         })
-        .callbackSelect([pLabel, scale = pLabel->getScale()] (Button*) {
-            pLabel->stopAllActions();
-            pLabel->runAction(CCEaseBounceOut::create(
+        .callbackSelect([label, scale = label->getScale()] (Button*) {
+            label->stopAllActions();
+            label->runAction(CCEaseBounceOut::create(
                 CCScaleTo::create(0.4f, scale * 1.26f)
             ));
         })
-        .callbackUnselect([pLabel, scale = pLabel->getScale()] (Button*) {
-            pLabel->stopAllActions();
-            pLabel->runAction(CCEaseBounceOut::create(
+        .callbackUnselect([label, scale = label->getScale()] (Button*) {
+            label->stopAllActions();
+            label->runAction(CCEaseBounceOut::create(
                 CCScaleTo::create(0.4f, scale)
             ));
         })
-        .parent(pPopup->m_mainLayer);
+        .parent(popup->m_mainLayer);
 }
 
 namespace EasingPreview {
@@ -51,13 +51,13 @@ namespace EasingPreview {
         }
 
         switch (obj->m_objectID) {
-            case trigger::MOVE_TRIGGER: {
+            case ObjectID::MoveTrigger: {
                 setupEasingPopupButton(m_easingLabel, this, PreviewType::Move, 30);
             break; }
-            case trigger::ROTATE_TRIGGER: {
+            case ObjectID::RotateTrigger: {
                 setupEasingPopupButton(m_easingLabel, this, PreviewType::Rotate, 30);
             break; }
-            case trigger::SCALE_TRIGGER: {
+            case ObjectID::ScaleTrigger: {
                 setupEasingPopupButton(m_easingLabel, this, PreviewType::Scale, 30);
             break; }
             default: {
@@ -66,7 +66,7 @@ namespace EasingPreview {
         }
     }
 
-    void SetupTriggerPopup::createCustomEasingControls(gd::string text, cocos2d::CCPoint position, float scale, int typeProperty, int rateProperty, int page, int group) {
+    void SetupTriggerPopup::createCustomEasingControls(std::string text, cocos2d::CCPoint position, float scale, int typeProperty, int rateProperty, int page, int group) {
         GD::SetupTriggerPopup::createCustomEasingControls(text, position, scale, typeProperty, rateProperty, page, group);
 
         auto obj = m_gameObject;
@@ -82,16 +82,16 @@ namespace EasingPreview {
         geode::Button* button = nullptr;
 
         switch (obj->m_objectID) {
-            case trigger::AREA_MOVE_TRIGGER: [[fallthrough]];
-            case trigger::EDIT_AREA_MOVE_TRIGGER: {
+            case ObjectID::AreaMoveTrigger: [[fallthrough]];
+            case ObjectID::EditAreaMoveTrigger: {
                 button = setupEasingPopupButton(static_cast<CCLabelBMFont*>(m_customEasingLabels->objectForKey(typeProperty)), this, PreviewType::Move, typeProperty);
             break; }
-            case trigger::AREA_ROTATE_TRIGGER: [[fallthrough]];
-            case trigger::EDIT_AREA_ROTATE_TRIGGER: {
+            case ObjectID::AreaRotateTrigger: [[fallthrough]];
+            case ObjectID::EditAreaRotateTrigger: {
                 button = setupEasingPopupButton(static_cast<CCLabelBMFont*>(m_customEasingLabels->objectForKey(typeProperty)), this, PreviewType::Rotate, typeProperty);
             break; }
-            case trigger::AREA_SCALE_TRIGGER: [[fallthrough]];
-            case trigger::EDIT_AREA_SCALE_TRIGGER: {
+            case ObjectID::AreaScaleTrigger: [[fallthrough]];
+            case ObjectID::EditAreaScaleTrigger: {
                 button = setupEasingPopupButton(static_cast<CCLabelBMFont*>(m_customEasingLabels->objectForKey(typeProperty)), this, PreviewType::Scale, typeProperty);
             break; }
             default: {

@@ -1,10 +1,10 @@
 #pragma once
 
-#include <alphalaneous.alphas-ui-pack/include/API.hpp>
+#include <alphalaneous.alphas-ui-pack/API.hpp>
 #include <feature/include.hpp>
 #include "setting-button.hpp"
 
-namespace nwo5::ui {
+namespace nwo5::nodes {
     class Tooltip;
 }
 
@@ -33,16 +33,16 @@ namespace sillyedit::settings {
         alpha::ui::AdvancedScrollLayer* m_settingsScroll = nullptr;
 
         geode::Label* m_versionLabel = nullptr;
-        CCMenuItemSpriteExtra* m_keybindsButton = nullptr;
+        geode::Button* m_keybindsButton = nullptr;
 
-        CCMenuItemSpriteExtra* m_incompatWarningButton = nullptr;
+        geode::Button* m_incompatWarningButton = nullptr;
 
-        nwo5::ui::Tooltip* m_tooltip = nullptr;
+        nwo5::nodes::Tooltip* m_tooltip = nullptr;
 
         struct CategoryInfo {
             features::FeatureBase* feature = nullptr;
-            nwo5::settings::Category* category = nullptr;
-            CCMenuItemSpriteExtra* featureButton = nullptr;
+            Category* category;
+            geode::Button* featureButton = nullptr;
             std::vector<geode::Ref<SettingButtonBase>> buttons;
 
             bool validOnPlatform() {
@@ -65,11 +65,6 @@ namespace sillyedit::settings {
 
         geode::utils::StringSet m_unmatchedFeatures;
         std::unordered_set<SettingButtonBase*> m_unmatchedSettings;
-
-        enum SearchCycleArrow {
-            Up,
-            Down
-        };
 
         static constexpr cocos2d::CCSize SIZE = {415.0f, 225.0f};
         static constexpr float PADDING = 5.0f;
@@ -104,23 +99,13 @@ namespace sillyedit::settings {
         void updateCurrentFeature();
         void updateCurrentSearch();
 
-        void onFeatureButton(cocos2d::CCObject* pSender);
-        void onIncompatWarning(cocos2d::CCObject*);
-        void onOpenSearch(cocos2d::CCObject*);
-        void onCycleSearch(cocos2d::CCObject* pSender);
-        void onCredits(cocos2d::CCObject*);
-        void onOpenSaveDir(cocos2d::CCObject*);
-        void onOpenConfigDir(cocos2d::CCObject*);
-        void onResetAll(cocos2d::CCObject*);
-        void onKeybinds(cocos2d::CCObject*);
-
         void updateTheme();
         void updateSettingLabels();
 
     public:
-        void toggleSettingsDrag(bool pEnable);
+        void toggleSettingsDrag(bool enable);
 
-        void onClose(cocos2d::CCObject* pSender);
+        void onClose(cocos2d::CCObject* sender);
 
         static SettingsPopup* create();
 

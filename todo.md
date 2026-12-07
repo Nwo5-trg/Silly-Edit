@@ -1,4 +1,5 @@
 # things i need to do before full release
+- make modifertype setting buttons their own thing that let u pick multiple modifiers
 - finish trigger ui feature
 - make a startpos disabled extra in group label shenanigans
 - make paste button clickable with copy obj strings if u have an obj string in ur clipboard
@@ -12,25 +13,28 @@
 - make group label shenanigans atleast support p1/p2/c for advanced follow
 - add the custom filters system in whatever way i eventually decide
 - create gradient with selection button (or if nothings selected create a square of objects)
+- multiline text thingy with like justify and stuff
+- make keybind stuff use my new sillyapi settingcache system
 
 # things i can do whenever
+- hide stuff in editor ui
 - popup to show all z layers (or editor layers) in selection and let you change them individually (refer to shadys dms)
-- port over everything to geode button lol (keep separate functions js call them in the lambda callback)
 - translations mayb ??????? (no)
 - clean up better select all code (this also means renaming the arrow textures to their actual names and not js numbers)
 - reorganize mod.json keybinds to reflect feature order
 - refactor whatever the fuck is going on in ruler
 - make easing buttons inheret from geode button set their id inside easing popup not in init
 - mayb some uniform system for select filters throughout the mod cuz a few features use that alrdy
-- mayb cache keybind enabled settings
 - optimize better edit menu createbuttons by only calling it once in init (just block it until lel valid then call onenter)
 - mayb actually subnamespace shared idk
-- move zoom in out keybinds to silly keybinds
 - mayb a better system for "if key down" other than a listener + fields
-- update more stuff to properly use layout anchors
+- font builder with custom objects (prolly not)
+- instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
 
 # porting to 2.209
-- in my hacks to make keybinds popup work, i should change cclabelbmfont to geode label cuz it will be changed in geode ui byy then
-- port flood fill and ruler to new editor tab thingy ill make
+- finish icon tweaks with the view tab button things and also the hide ui button retexture
 - add view tab buttons for trigger indicators
-- for editor position bar, make sure to change my code to match whatever shit robtop does with custom keybinds
+- make context menu look better
+- implement remove rob preview button
+- add editor time label to overlay manager
+- make better scale not make everything crash and burn

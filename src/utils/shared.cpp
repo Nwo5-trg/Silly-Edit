@@ -12,8 +12,8 @@ namespace sillyedit::utils {
             bool blockScrolling = false;
         };
 
-        static void onModify(auto& pSelf) {
-            (void)pSelf.setHookPriorityBeforePre("EditorUI::scrollWheel", TINKER_EDIT_ID);
+        static void onModify(auto& self) {
+            (void)self.setHookPriorityBeforePre("EditorUI::scrollWheel", TINKER_EDIT_ID);
         }
 
         bool init(LevelEditorLayer* editorLayer) {
@@ -24,13 +24,13 @@ namespace sillyedit::utils {
             // evil hack to get around tinkers scrolling reimpl (its either this or i stop propgating the event entirely ok :sob:)
             this->addEventListener(ScrollWheelEvent(), [this] (double, double) {
                 if (shouldBlockScrolling()) {
-                    m_fields->playbackModeRet = this->m_editorLayer->m_playbackMode;
-                    this->m_editorLayer->m_playbackMode = PlaybackMode::Playing;
+                    m_fields->playbackModeRet = m_editorLayer->m_playbackMode;
+                    m_editorLayer->m_playbackMode = PlaybackMode::Playing;
                 }
             }, Priority::Normal - 1);
             this->addEventListener(ScrollWheelEvent(), [this] (double, double) {
                 if (shouldBlockScrolling()) {
-                    this->m_editorLayer->m_playbackMode = m_fields->playbackModeRet;
+                    m_editorLayer->m_playbackMode = m_fields->playbackModeRet;
                 }
             }, Priority::Normal + 1);
 
@@ -48,12 +48,12 @@ namespace sillyedit::utils {
             return ret;
         }
 
-        void scrollWheel(float y, float x) {
+        bool scrollWheel(float y, float x) {
             if (shouldBlockScrolling()) {
-                return;
+                return false;
             }
 
-            EditorUI::scrollWheel(y, x);
+            return EditorUI::scrollWheel(y, x);
         }
     };
 
@@ -67,18 +67,18 @@ namespace sillyedit::utils {
             CCLayer* hiddenLayer = nullptr;
         };
 
-        CCLayer* createLayer(std::string_view pID, int pZ) {
+        CCLayer* createLayer(std::string_view id, int z) {
             return Setup(CCLayer::create())
-                .id(pID)
-                .pos(CCPointZero)
-                .order(pZ)
+                .id(id)
+                .pos(CCPoint{})
+                .order(z)
                 .parent(m_objectLayer);
         }
-        SillyDrawNode* createDrawNode(std::string_view pID, CCNode* pParent) {
+        SillyDrawNode* createDrawNode(std::string_view id, CCNode* parent) {
             return Setup(SillyDrawNode::create())
-                .id(pID)
-                .pos(CCPointZero)
-                .parent(pParent);
+                .id(id)
+                .pos(CCPoint{})
+                .parent(parent);
         }
 
         bool init(GJGameLevel* level, bool noUI) {
@@ -115,9 +115,9 @@ namespace sillyedit::utils {
         }
     };
 
-    SillyDrawNode* getGridDraw(DrawNode pNode) {
+    SillyDrawNode* getGridDraw(DrawNode node) {
         if (auto layer = editor::layer<SharedLevelEditorLayer>()) {
-            return layer->m_fields->gridDraw[pNode];
+            return layer->m_fields->gridDraw[node];
         }
 
         return nullptr;
@@ -129,9 +129,9 @@ namespace sillyedit::utils {
         
         return nullptr;
     }
-    SillyDrawNode* getOverlayDraw(DrawNode pNode) {
+    SillyDrawNode* getOverlayDraw(DrawNode node) {
         if (auto layer = editor::layer<SharedLevelEditorLayer>()) {
-            return layer->m_fields->overlayDraw[pNode];
+            return layer->m_fields->overlayDraw[node];
         }
 
         return nullptr;

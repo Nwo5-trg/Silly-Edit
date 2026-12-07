@@ -1,27 +1,8 @@
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <alphalaneous.level-storage-api/LevelStorageAPI.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
-
-static std::filesystem::path getLayerSettingsPath() {
-    static const auto dir = Mod::get()->getSaveDir() / "layer-settings.json";
-
-    static const auto cleanupSaveDir = [&] {
-        auto json = file::readJson(getLayerSettingsPath()).unwrapOrDefault();
-        matjson::Value out;
-
-        for (const auto& obj : json) {
-            if (const auto key = obj.getKey(); key.has_value() && obj.size()) {
-                out[key.value()] = obj;
-            }
-        }
-
-        return file::writeToJson(dir, out);
-    };
-
-    return dir;
-}
 
 namespace BetterLayers {
     LayerSettings::LayerSettings() {
@@ -36,26 +17,16 @@ namespace BetterLayers {
     }
 
     void LayerSettings::importSettings() {
-        m_id = EditorIDs::getID(editor::layer()->m_level);
-        
-        const auto json = file::readJson(getLayerSettingsPath()).unwrapOrDefault();
+        const auto json = alpha::level_storage::getSavedValue<matjson::Value>(editor::layer(), "layer-settings");
 
-        const auto& levelRes = json.get(misc::numToString(m_id));
-
-        if (levelRes.isErr()) {
-            return;
-        }
-
-        const auto& levelObj = levelRes.unwrap();
-
-        if (auto res = levelObj.get("focused"); res.isOk() && res.unwrap().isExactlyUInt()) {
+        if (auto res = json.get("focused"); res.isOk() && res.unwrap().isExactlyUInt()) {
             m_focusedLayer = res.unwrap().asUInt().unwrap();
         }
-        if (auto res = levelObj.get("opacity"); res.isOk() && res.unwrap().isExactlyUInt()) {
+        if (auto res = json.get("opacity"); res.isOk() && res.unwrap().isExactlyUInt()) {
             m_defaultOpacity = res.unwrap().asUInt().unwrap();
         }
 
-        for (const auto& layerObj : levelObj) {
+        for (const auto& layerObj : json) {
             if (!layerObj.isObject() || !layerObj.getKey().has_value()) {
                 continue;
             }
@@ -72,16 +43,13 @@ namespace BetterLayers {
     }
 
     void LayerSettings::exportSettings() {
-        auto json = file::readJson(getLayerSettingsPath()).unwrapOrDefault();
-
-        auto& levelObj = json[misc::numToString(m_id)];
-        levelObj.clear();
+        matjson::Value json;
 
         if (m_focusedLayer.has_value()) {
-            levelObj["focused"] = m_focusedLayer.value();
+            json["focused"] = m_focusedLayer.value();
         }
         if (m_defaultOpacity.has_value()) {
-            levelObj["opacity"] = m_defaultOpacity.value();
+            json["opacity"] = m_defaultOpacity.value();
         } 
 
         for (int i = 0; i < m_layerMap.size(); i++) {
@@ -91,7 +59,7 @@ namespace BetterLayers {
                 continue;
             }
 
-            auto& layerObj = levelObj[misc::numToString(i)];
+            auto& layerObj = json[fmt::to_string(i)];
 
             if (state.hidden) {
                 layerObj["hidden"] = state.hidden;
@@ -101,15 +69,15 @@ namespace BetterLayers {
             }
         }
 
-        (void)file::writeToJson(getLayerSettingsPath(), json);
+        alpha::level_storage::setSavedValue(editor::layer(), "layer-settings", json);
     }
     
-    bool LayerSettings::layerHasState(short pLayer) const {
-        return m_layerMap[pLayer].hidden || m_layerMap[pLayer].opacity.has_value();
+    bool LayerSettings::layerHasState(short layer) const {
+        return m_layerMap[layer].hidden || m_layerMap[layer].opacity.has_value();
     }
 
-    void LayerSettings::setFocusedLayer(short pLayer) {
-        m_focusedLayer = pLayer;
+    void LayerSettings::setFocusedLayer(short layer) {
+        m_focusedLayer = layer;
     }
     void LayerSettings::unsetFocusedLayer() {
         m_focusedLayer = std::nullopt;
@@ -118,8 +86,8 @@ namespace BetterLayers {
         return m_focusedLayer;
     }
 
-    void LayerSettings::setDefaultOpacity(unsigned char pOpacity) {
-        m_defaultOpacity = pOpacity;
+    void LayerSettings::setDefaultOpacity(unsigned char opacity) {
+        m_defaultOpacity = opacity;
     }
     void LayerSettings::unsetDefaultOpacity() {
         m_defaultOpacity = std::nullopt;
@@ -128,37 +96,37 @@ namespace BetterLayers {
         return m_defaultOpacity;
     }
 
-    void LayerSettings::setLayerHidden(int pLayer, bool pHidden) {
-        m_layerMap[pLayer].hidden = pHidden;
+    void LayerSettings::setLayerHidden(int layer, bool hidden) {
+        m_layerMap[layer].hidden = hidden;
     }
-    bool LayerSettings::isLayerHidden(int pLayer) const {
-        return m_layerMap[pLayer].hidden;
+    bool LayerSettings::isLayerHidden(int layer) const {
+        return m_layerMap[layer].hidden;
     }
-    void LayerSettings::setLayerOpacity(int pLayer, unsigned char pOpacity) {
-        m_layerMap[pLayer].opacity = pOpacity;
+    void LayerSettings::setLayerOpacity(int layer, unsigned char opacity) {
+        m_layerMap[layer].opacity = opacity;
     }
-    void LayerSettings::unsetLayerOpacity(int pLayer) {
-        m_layerMap[pLayer].opacity = std::nullopt;
+    void LayerSettings::unsetLayerOpacity(int layer) {
+        m_layerMap[layer].opacity = std::nullopt;
     }
-    std::optional<unsigned char> LayerSettings::getLayerOpacity(int pLayer) const {
-        return m_layerMap[pLayer].opacity;
+    std::optional<unsigned char> LayerSettings::getLayerOpacity(int layer) const {
+        return m_layerMap[layer].opacity;
     }
 
-    unsigned char LayerSettings::opacityForObject(unsigned char pUnmodifiedOpacity, GameObject* pObj) {
-        if (!pUnmodifiedOpacity) {
-            return pUnmodifiedOpacity;
+    unsigned char LayerSettings::opacityForObject(unsigned char unmodifiedOpacity, GameObject* obj) {
+        if (!unmodifiedOpacity) {
+            return unmodifiedOpacity;
         }
 
-        const auto layer = pObj->m_editorLayer;
-        const auto layer2 = pObj->m_editorLayer2;
+        const auto layer = obj->m_editorLayer;
+        const auto layer2 = obj->m_editorLayer2;
 
         if (this->isLayerHidden(layer) || this->isLayerHidden(layer2)) {
             return 0;
         }
         
-        float opacity = static_cast<float>(pUnmodifiedOpacity);
+        float opacity = static_cast<float>(unmodifiedOpacity);
         
-        const auto canSelectLayer = sillyedit::utils::canSelectLayerFast(pObj, editor::layer()->m_currentLayer);
+        const auto canSelectLayer = sillyedit::utils::canSelectLayerFast(obj, editor::layer()->m_currentLayer);
 
         // undo robtops thing
         if (!canSelectLayer) {

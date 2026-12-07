@@ -4,7 +4,7 @@
 using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
-namespace ContextMenu {
+namespace CM {
     bool ContextMenuNode::init() {
         if (!CCNode::create()) {
             return false;
@@ -14,9 +14,10 @@ namespace ContextMenu {
             .id("context-menu"_spr)
             .hide();
 
-        m_background = ui::nineSlice(ui::sprite::SQUARE)
+        m_background = ui::nineSlice(resources::sprite::SQUARE)
             .id("background"_spr)
             .opacity(100)
+            .scaleMultiplier(0.5f)
             .parent(this);
 
         m_optionsMenu = ui::menu(ui::column()
@@ -26,7 +27,7 @@ namespace ContextMenu {
             .autoScale(false)
             .reverse()
             .grow()
-            .padding({PADDING / 2, PADDING / 2, PADDING / 2, PADDING / 2})
+            .padding(Padding::uniform(PADDING))
         )
             .id("menu"_spr)
             .parent(this);
@@ -35,23 +36,23 @@ namespace ContextMenu {
 
         return true;
     }
-    void ContextMenuNode::update(float pForceUpdate) {
-        const auto down = sillyedit::utils::modifierDown(ContextMenu::specialModifier);
+    void ContextMenuNode::update(float forceUpdate) {
+        const auto down = CM::specialModifier.down();
 
         // we abusing implicit conversions with this one
-        if (this->m_specialDown == down || pForceUpdate == true) {
+        if (m_specialDown == down || forceUpdate == true) {
             return;
         }
         
-        this->m_specialDown = down;
+        m_specialDown = down;
 
         if (!this->isVisible()) {
             return;
         }
 
-        for (auto [label, option] : this->m_labels) {
+        for (auto [label, option] : m_labels) {
             Setup(label)
-                .text(this->m_specialDown ? option->name.special.value() : option->name.label)
+                .text(m_specialDown ? option->name.special.value() : option->name.label)
                 .scaleHeightToFit(OPTION_HEIGHT)
                 .limitScaleWidthToFit(LABEL_WIDTH);
 
@@ -59,13 +60,13 @@ namespace ContextMenu {
         }
     }
 
-    void ContextMenuNode::setup(std::vector<const Option*> pOptions) {
+    void ContextMenuNode::setup(std::vector<const Option*> options) {
         m_labels.clear();
 
         m_optionsMenu->removeAllChildren();
         m_optionsMenu->setContentSize({ICON_SIZE + OPTION_GAP + LABEL_WIDTH + PADDING, 0.0f});
 
-        for (auto option : pOptions) {
+        for (auto option : options) {
             if (option->type == Option::Type::Spacer) {
                 if (!m_optionsMenu->getChildrenCount() || m_optionsMenu->getChildrenExt().back()->getTag() == SPACER_TAG) {
                     continue;
@@ -96,7 +97,7 @@ namespace ContextMenu {
                 .id("wrapper"_spr)
                 .size(ui::w(m_optionsMenu) - PADDING, OPTION_HEIGHT)
                 .children(
-                    ui::spr("extra-dot.png"_spr)
+                    ui::sprite("extra-dot.png"_spr)
                         .id("icon"_spr)
                         .scaleToFit(ICON_SIZE)
                         .color(option->color)
@@ -115,7 +116,7 @@ namespace ContextMenu {
             ui::button(wrapper, nullptr)
                 .id("{}-option"_spr, string::replace(string::toLower(option->name.label), " ", "-"))
                 .callback([this, option] (auto) {
-                    option->callback(this->m_specialDown);
+                    option->callback(m_specialDown);
 
                     this->hide();
                 })
@@ -132,14 +133,14 @@ namespace ContextMenu {
         this->setContentSize(ui::size(m_optionsMenu));
     }
 
-    void ContextMenuNode::show(cocos2d::CCPoint pPos, cocos2d::CCArray* pObjects) {
-        this->setup(OptionsRegistry::get()->forObjects(pObjects));
+    void ContextMenuNode::show(cocos2d::CCPoint pos, cocos2d::CCArray* objects) {
+        this->setup(OptionsRegistry::get()->forObjects(objects));
 
         const CCPoint anchor{
-            pPos.x + ui::sw(this) + PADDING > ui::winWidth() ? 1.0f : 0.0f, 1.0f
+            pos.x + ui::sw(this) + PADDING > ui::winWidth() ? 1.0f : 0.0f, 1.0f
         };
 
-        float y = pPos.y;
+        float y = pos.y;
 
         if (const float minY = editor::ui()->m_toolbarHeight + PADDING; y - ui::sh(this) < minY) {
             y = minY + ui::sh(this);
@@ -150,9 +151,9 @@ namespace ContextMenu {
         }
 
         Setup(this)
-            .anchor(pPos.x + ui::sw(this) + PADDING > ui::winWidth() ? 1.0f : 0.0f, 1.0f)
-            .pos(pPos.x, y)
-            .scale(ContextMenu::scaleMultiplier)
+            .anchor(pos.x + ui::sw(this) + PADDING > ui::winWidth() ? 1.0f : 0.0f, 1.0f)
+            .pos(pos.x, y)
+            .scale(CM::scaleMultiplier)
             .visible(true);
 
         Setup(m_optionsMenu).center();

@@ -1,12 +1,14 @@
-#include <Geode/modify/EditorUI.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
+#include <Geode/modify/EditorUI.hpp>
+#include <alphalaneous.tinker/UIScaling.hpp>
+#include <utils/include.hpp>
 #include "feature-manager.hpp"
 
 using namespace geode::prelude;
 
 class $modify(EditorUI) {
-    static void onModify(auto& pSelf) {
-        (void)pSelf.setHookPriorityBeforePost("EditorUI::init", "nwo5.ui-scaling");
+    static void onModify(auto& self) {
+        (void)self.setHookPriorityPost("EditorUI::init", Priority::VeryLate - 1);
     }
 
     bool init(LevelEditorLayer* editorLayer) {
@@ -15,6 +17,10 @@ class $modify(EditorUI) {
         }
 
         sillyedit::features::FeatureManager::get()->onEditorInit();
+
+        this->addEventListener(tinker::api::ui_scaling::UIScaleUpdated(), [] (float scale, bool) {
+            sillyedit::features::FeatureManager::get()->onEditorUIUpdated(scale);
+        });
         
         return true;
     }

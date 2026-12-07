@@ -1,3 +1,35 @@
+## v0.2.0-beta.1 (fuck semver fr)
+2.2091 support
+
+**Added**
+
+- mobile support again
+- trigger indicators buttons to view tab
+- trigger id search
+- some dependencies
+- keybind info to contributing.md
+- moved some hackier stuff to a new "Shenanigans" feature
+
+**Changed**
+
+- renamed object tab icons to icon tweaks and added some new features
+- reworked some ui
+
+**Fixed**
+
+- api oops (also made it optional)
+
+**Removed**
+
+- hide ui feature
+- some dependencies
+
+**Internal**
+
+- rewrote settings
+- use geode::Button/geode::Toggler in all ui
+- a bunch of stuff for 2.2091
+
 ## v0.1.0-beta.13
 **Added**
 

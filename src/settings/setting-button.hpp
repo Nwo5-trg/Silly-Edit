@@ -1,7 +1,8 @@
 #pragma once
 
-#include <nwo5.silly-api/include/utils/include.hpp>
-#include <nwo5.silly-api/include/ui/include.hpp>
+#include <nwo5.silly-api/utils/include.hpp>
+#include <nwo5.silly-api/nodes/include.hpp>
+#include <nwo5.silly-api/ui/include.hpp>
 #include "include.hpp"
 
 namespace sillyedit::settings {
@@ -14,9 +15,9 @@ namespace sillyedit::settings {
         geode::Label* m_label = nullptr;
         cocos2d::CCMenu* m_inputMenu = nullptr;
         cocos2d::CCMenu* m_helpMenu = nullptr;
-        CCMenuItemSpriteExtra* m_helpButton = nullptr;
-        CCMenuItemSpriteExtra* m_resetButton = nullptr;
-        CCMenuItemSpriteExtra* m_reloadIndicator = nullptr;
+        geode::Button* m_helpButton = nullptr;
+        geode::Button* m_resetButton = nullptr;
+        geode::Button* m_reloadIndicator = nullptr;
 
         static constexpr cocos2d::CCSize INPUT_SIZE = {SIZE.width * (3.0f / 10.0f), SIZE.height};
         static constexpr float INPUT_PADDING = 5.0f;
@@ -27,10 +28,7 @@ namespace sillyedit::settings {
         static constexpr float HELP_BUTTON_SIZE = 7.5f;
         static constexpr float HELP_GAP = 5.0f;
 
-        bool init(GenericSetting* pSettingpSetting);
-        
-        void onHelp(cocos2d::CCObject*);
-        void onReset(cocos2d::CCObject*);
+        bool init(GenericSetting* settingpSetting);
 
         template<typename T>
         void setup() {
@@ -44,12 +42,10 @@ namespace sillyedit::settings {
 
             if (shouldShowHelp) {
                 const auto str = m_setting->description();
-                m_helpButton->setUserObject("nwo5.silly-api/tooltip", nwo5::ui::TooltipInfo::create(
-                    geode::utils::string::toUpper(str.substr(0, 1)) + str.substr(1)
-                ));
+                nwo5::nodes::TooltipInfo::create(m_helpButton, geode::utils::string::toUpper(str.substr(0, 1)) + str.substr(1));
             }
 
-            const auto shouldShowReload = cast->reloadRequired();
+            const auto shouldShowReload = cast->requiresReload();
             m_reloadIndicator->setVisible(shouldShowReload);
 
             m_helpMenu->updateLayout();
@@ -58,14 +54,14 @@ namespace sillyedit::settings {
                 return;
             }
 
-            switch (cast->reloadType()) {
+            switch (cast->reload()) {
                 case SettingReload::Editor: {
                     nwo5::ui::Setup(m_reloadIndicator)
                         .color(nwo5::utils::Col::Orange)
                         .callback([] (auto) {
                             geode::Notification::create("editor reload is required to apply setting !", geode::NotificationIcon::Info)->show();
                         })
-                        .userObject("nwo5.silly-api/tooltip", nwo5::ui::TooltipInfo::create("Editor reload required"));
+                        .userObject("nwo5.silly-api/tooltip", nwo5::nodes::TooltipInfo::create("Editor reload required"));
                 break; }
                 case SettingReload::Pause: {
                     nwo5::ui::Setup(m_reloadIndicator)
@@ -73,7 +69,7 @@ namespace sillyedit::settings {
                         .callback([] (auto) {
                             geode::Notification::create("pause menu reload is required to apply setting !", geode::NotificationIcon::Info)->show();
                         })
-                        .userObject("nwo5.silly-api/tooltip", nwo5::ui::TooltipInfo::create("Pause reload required"));
+                        .userObject("nwo5.silly-api/tooltip", nwo5::nodes::TooltipInfo::create("Pause reload required"));
                 break; }
                 case SettingReload::Popup: {
                     nwo5::ui::Setup(m_reloadIndicator)
@@ -81,7 +77,7 @@ namespace sillyedit::settings {
                         .callback([] (auto) {
                             geode::Notification::create("settings popup reload is required to apply setting !", geode::NotificationIcon::Info)->show();
                         })
-                        .userObject("nwo5.silly-api/tooltip", nwo5::ui::TooltipInfo::create("Popup reload required"));
+                        .userObject("nwo5.silly-api/tooltip", nwo5::nodes::TooltipInfo::create("Popup reload required"));
                 break; }
                 case SettingReload::Game: {
                     nwo5::ui::Setup(m_reloadIndicator)
@@ -89,24 +85,25 @@ namespace sillyedit::settings {
                         .callback([] (auto) {
                             geode::Notification::create("game reload is required to apply setting !", geode::NotificationIcon::Info)->show();
                         })
-                        .userObject("nwo5.silly-api/tooltip", nwo5::ui::TooltipInfo::create("Game reload required"));
+                        .userObject("nwo5.silly-api/tooltip", nwo5::nodes::TooltipInfo::create("Game reload required"));
                 break; }
                 default: return;
             }
         }
 
         template<typename T>
-        void set(const T& pVal) {
-            auto cast = static_cast<SillySetting<T>*>(m_setting);
+        void set(const T& val) {
+            auto cast = static_cast<Setting<T>*>(m_setting);
 
-            cast->set(pVal);
-            m_resetButton->setVisible(pVal != cast->getDefault());
+            cast->set(val);
+            m_resetButton->setVisible(val != cast->getDefault());
             m_helpMenu->updateLayout();
+            SettingChangedEvent().send(m_setting);
         }
 
         template<typename T>
-        SillySetting<T>* setting() const {
-            return static_cast<SillySetting<T>*>(m_setting);
+        Setting<T>* setting() const {
+            return static_cast<Setting<T>*>(m_setting);
         }
     
     public:
@@ -119,52 +116,49 @@ namespace sillyedit::settings {
     protected:
         geode::TextInput* m_input;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         virtual void resetSetting() = 0;
     };
     class ColorSettingButtonBase : public SettingButtonBase {
     protected:
         cocos2d::CCSprite* m_colorFill;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         virtual void resetSetting() = 0;
 
-        void onColorPick(cocos2d::CCObject* pSender);
         virtual void setupColorPicker() = 0;
     };
 
     class BoolSettingButton final : public SettingButtonBase {
     private:
-        CCMenuItemToggler* m_toggler = nullptr;
+        geode::Toggler* m_toggler = nullptr;
 
         using T = bool;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
-
-        void onToggle(cocos2d::CCObject* pSender);
     public:
-        static BoolSettingButton* create(GenericSetting* pSetting);
+        static BoolSettingButton* create(GenericSetting* genericSetting);
     };
     class IntSettingButton final : public NumberSettingButtonBase {
     private:
         using T = int;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
 
     public:
-        static IntSettingButton* create(GenericSetting* pSetting);
+        static IntSettingButton* create(GenericSetting* genericSetting);
     };
     class FloatSettingButton final : public NumberSettingButtonBase {
     private:
         using T = float;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
         
     public:
-        static FloatSettingButton* create(GenericSetting* pSetting);
+        static FloatSettingButton* create(GenericSetting* genericSetting);
     };
     class OpacitySettingButton final : public SettingButtonBase {
     private:
@@ -176,13 +170,13 @@ namespace sillyedit::settings {
         
         using T = int;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
 
         void updateVisuals();
         
     public:
-        static OpacitySettingButton* create(GenericSetting* pSetting);
+        static OpacitySettingButton* create(GenericSetting* genericSetting);
     };
     class StringSettingButton final : public SettingButtonBase {
     private:
@@ -192,16 +186,16 @@ namespace sillyedit::settings {
         
         using T = std::string;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
         
     public:
-        static StringSettingButton* create(GenericSetting* pSetting);
+        static StringSettingButton* create(GenericSetting* genericSetting);
     };
     class StrenumSettingButton final : public SettingButtonBase {
     private:
-        CCMenuItemSpriteExtra* m_nextArrow;
-        CCMenuItemSpriteExtra* m_prevArrow;
+        geode::Button* m_nextArrow;
+        geode::Button* m_prevArrow;
         geode::Label* m_currentLabel;
 
         int m_currentOption;
@@ -212,39 +206,36 @@ namespace sillyedit::settings {
 
         using T = std::string;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
 
-        void setOption(int pOption, bool pSet);
-        
-        void onNext(cocos2d::CCObject*);
-        void onPrevious(cocos2d::CCObject*);
+        void setOption(int option, bool set);
         
     public:
-        static StrenumSettingButton* create(GenericSetting* pSetting);
+        static StrenumSettingButton* create(GenericSetting* genericSetting);
     };
     class RGBSettingButton final : public ColorSettingButtonBase {
     private:
         using T = cocos2d::ccColor3B;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
 
         virtual void setupColorPicker() override;
     public:
-        static RGBSettingButton* create(GenericSetting* pSetting);
+        static RGBSettingButton* create(GenericSetting* genericSetting);
     };
     class RGBASettingButton final : public ColorSettingButtonBase {
     private:
         using T = cocos2d::ccColor4B;
 
-        bool init(GenericSetting* pSetting);
+        bool init(GenericSetting* genericSetting);
         void resetSetting() override;
 
         virtual void setupColorPicker() override;
     public:
-        static RGBASettingButton* create(GenericSetting* pSetting);
+        static RGBASettingButton* create(GenericSetting* genericSetting);
     };
 
-    SettingButtonBase* createSettingButton(GenericSetting* pSetting);
+    SettingButtonBase* createSettingButton(GenericSetting* genericSetting);
 }

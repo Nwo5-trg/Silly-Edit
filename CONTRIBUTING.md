@@ -1,13 +1,13 @@
 # Contributing
 this isnt exactlyyyy a contributing md its more like "how to do anything in the project guide"
 
-## AI
+## ai
 dont use ai for anything whatsoever oki thx \<3
 
-## Conventions
+## conventions
 - *variables/constants* `camelCase`
 - *constexpr constants* `UPPER_SNAKE_CASE`
-- *parameters* `pPascalCase`
+- *parameters* `camelCase`
 - *types* `PascalCase`
 - *class member* `m_camelCase`
 - *macros* `UPPER_SNAKE_CASE`
@@ -21,13 +21,13 @@ dont use ai for anything whatsoever oki thx \<3
 
 look at the code for the rest idk
 
-## Making a feature
+## making a feature
 there are pretty much only 3 parts to a feature, their registry, their `include.hpp` and their main.cpp
 
 (feature templates are in `examples/feature`)
 
-## Registering
-just go into `features/registry.hpp` and add ur feature to the `SILLYEDIT_FEATURE_LIST` macro in `PascalCase`, features are organized in settings popup as they appear in the macro
+## registering
+just go into `features/registry.hpp` and add ur feature to the `SILLYEDIT_FEATURE_LIST` macro in `PascalCase`, features are organized in settings popup as they appear in the macro (2 consecutive uppercase letters dont play nice so b warned)
 
 after that just make your feature directory, the path should be something like `features/title/silly-feature` (title being tools, utility, etc..)
 
@@ -56,10 +56,10 @@ namespace SillyFeature {
         static constexpr float SOME_OTHER_CONSTANT = 5.0f; // if u need constexpr variables for ui stuff *in a class* define here
 
         void someCustomMethod();
-        void onSomeCallback(CCObject* /*optional*/pSender); // always use function callbacks when it comes to buttons if u can help it
+        void onSomeCallback(CCObject* /*optional*/sender); // always use function callbacks when it comes to buttons if u can help it
     
-        static void onModify(auto& pSelf) {
-            (void)pSelf.setHookPriorityPost("GJRawr::someHookedMethod", geode::Priority::Late);
+        static void onModify(auto& self) {
+            (void)self.setHookPriorityPost("GJRawr::someHookedMethod", geode::Priority::Late);
         } // if necessary
 
         void someHookedMethod();
@@ -79,10 +79,10 @@ namespace SillyFeature {
 
     class $setting_category("silly-feature-logo.png"_spr, "Description without capitalization or grammar, only capitalize first letter, make it silly \!\!");
 
-    inline SillySetting<bool> coolSetting{
+    inline Setting<bool> coolSetting{
         "Cool Setting\nName", feature, true // yes newlines are hardcoded into the names sue me
     };
-    inline SillySetting<int> sillySetting{
+    inline Setting<int> sillySetting{
         "Silly Setting", feature, 5, "Same as cateogry description"
     };
 }
@@ -107,7 +107,7 @@ namespace SillyFeature {
         auto rawr = SillyFeature::coolSetting && true; // setting access should still be qualified
     }; // one space gap
 
-    GJRawr::onSomeCallback(CCObject* pSender) {
+    GJRawr::onSomeCallback(CCObject* sender) {
         this->someCustomMethod(); // use this to call the hooked version of any function
     }; // three space gap
 
@@ -179,3 +179,41 @@ include `utils.hpp` in `feature.hpp`
 u can impl stuff in `utils.hpp` wherever other than `main.cpp` preferably, like u can impl in `utils.cpp` or just split impl across multiple files (hell if ur feature is primarily ui most of it will be defined outside of `main.cpp` anyway as thats mainly for hooks)
 
 impl for utils also doesnt have strict formatting rules
+
+## keybinds
+my system for this is rly stupid
+
+basically
+
+```json
+{
+    "Feature Name With Spaces": {
+        "type": "title",
+        "name": "Feature Name"
+    },
+    "Feature-Name-Without-Spaces-Enabled": {
+        "type": "bool",
+        "name": "Enabled",
+        "default": true
+    },
+    "Feature Name With Spaces-kebab-case-setting-name": {
+       "type": "keybind",
+        "name": "Setting Name",
+        "category": "editor",
+        "default": "S",
+        "enable-if": "Feature-Name-Without-Spaces-Enabled"
+    },
+}
+```
+
+inside of main.cpp in onEditor
+
+```cpp
+void Feature::onEditor() {
+    auto self = editor::ui();
+
+    feature.registerKeybind<"kebab-case-setting-name">([self] (bool down, bool repeat) {
+        // do silly stuff
+    });
+}
+```

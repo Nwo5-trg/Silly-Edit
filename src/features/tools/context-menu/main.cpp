@@ -4,7 +4,7 @@
 using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
-namespace ContextMenu {
+namespace CM {
     void EditorUI::keyDown(enumKeyCodes key, double timestamp) {
         if (key == cocos2d::KEY_Escape) {
             if (auto menu = m_fields->menu; menu && menu->isVisible()) {
@@ -42,16 +42,16 @@ namespace ContextMenu {
 
 
     void Feature::onEditor() {
-        auto self = editor::ui<ContextMenu::EditorUI>();
+        auto self = editor::ui<CM::EditorUI>();
         
         auto menu = self->m_fields->menu = Setup(ContextMenuNode::create())
             .order(15)
             .parent(self);
 
-        self->addEventListener(MouseInputEvent(), [self, menu] (const MouseInputData& pData) {
-            const auto data = misc::dataInfo(pData);
+        self->addEventListener(MouseInputEvent(), [self, menu] (const MouseInputData& input) {
+            const auto data = misc::dataInfo(input);
             
-            if (!ContextMenu::enabled() || !menu) {
+            if (!CM::enabled() || !menu) {
                 if (menu) {
                     menu->hide();
                 }
@@ -78,7 +78,7 @@ namespace ContextMenu {
             if (obj && obj->m_isSelected) {
                 menu->show(mousePos, selection::get());
             }
-            else if (obj && ContextMenu::selectOnClick) {
+            else if (obj && CM::selectOnClick) {
                 selection::set(obj);  
                 editor::update();
 
@@ -91,7 +91,7 @@ namespace ContextMenu {
 
         self->addEventListener(ScrollWheelEvent(), [self, menu] (double, double) {
             if (menu && menu->isVisible()) {
-                if (ContextMenu::scrollAway) {
+                if (CM::scrollAway) {
                     menu->hide();
                 }
                 else {

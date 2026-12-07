@@ -13,7 +13,7 @@ namespace BetterSelectAll {
         SouthEast
     };
 
-    cocos2d::CCArray* getObjectsWithDirection(SelectDirection pDirection, bool pSelectedObjectsCenter);
+    cocos2d::CCArray* getObjectsWithDirection(SelectDirection direction, bool selectedObjectsCenter);
 
     class BetterSelectAllPopup final : public geode::Popup {
     private:
@@ -31,10 +31,6 @@ namespace BetterSelectAll {
         static constexpr float HEIGHT = 225.0f;
 
         bool init();
-
-        void onSelectButton(cocos2d::CCObject* pSender);
-        void onToggleBypassAll(cocos2d::CCObject* pSender);
-        void onToggleSelectedObjectMode(cocos2d::CCObject* pSender);
 
     public:
         static BetterSelectAllPopup* create();

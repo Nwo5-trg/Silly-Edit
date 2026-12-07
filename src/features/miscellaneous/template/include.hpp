@@ -6,7 +6,11 @@
 #include <utils/include.hpp>
 
 namespace Template {
-    class $feature(Template) {} feature;
+    class $feature(Template) {
+        void setup() override {
+            m_data.condition = SettingCondition::Disable;
+        }
+    } feature;
 
     class $feature_modify(LevelOptionsLayer) {
         void setupOptions();

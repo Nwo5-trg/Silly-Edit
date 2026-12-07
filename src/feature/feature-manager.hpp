@@ -14,12 +14,13 @@ namespace sillyedit::features {
             return &inst;
         }
 
-        FeatureBase* getFeature(geode::ZStringView pID);
+        FeatureBase* getFeature(geode::ZStringView id);
         const geode::utils::StringMap<FeatureBase*>& getFeatures() const;
 
-        void registerFeature(FeatureBase* pFeature);
+        void registerFeature(FeatureBase* feature);
  
         void onEditorInit();
+        void onEditorUIUpdated(float scale);
         void onEditorUpdate();
 
         void load();

@@ -39,7 +39,7 @@ namespace ObjectTabIcons {
 
                 const auto texture = fmt::format("{}{}.png"_spr, name, mode == "Alt" ? "-alt" : "");
                 
-                auto spr = *ui::spr(texture);
+                auto spr = *ui::sprite(texture);
 
                 if (!spr || !cocos::isSpriteName(spr, texture.c_str())) {
                     continue;
