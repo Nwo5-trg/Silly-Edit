@@ -55,7 +55,7 @@
     "resources": {
         "sprites": [
             "resources/*.png",
-            "resources/object-tab-icons/*.png",
+            "resources/icon-tweaks/*.png",
             "resources/logos/*.png",
             "resources/buttons/*.png"
         ],

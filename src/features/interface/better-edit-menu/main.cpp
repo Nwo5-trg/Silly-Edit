@@ -6,6 +6,13 @@ using namespace nwo5::ui::prelude;
 using namespace alpha::prelude;
 
 namespace BetterEditMenu {
+    void EditorUI::recreateButtonTabs() {
+        if (BetterEditMenu::enabled() && m_fields->editMenu) {
+            GameManager::get()->setGameVariable(GameVar::LegacyMoveMenu, true);
+        }
+
+        GD::EditorUI::recreateButtonTabs();
+    }
     void Feature::onEditor() {
         auto self = editor::ui<BetterEditMenu::EditorUI>();
 
@@ -88,7 +95,6 @@ namespace BetterEditMenu {
         auto fields = self->m_fields.self();
 
         if (BetterEditMenu::enabled() && fields->editMenu) {
-            fields->editMenu->setVisible(alpha::editor_tabs::getCurrentTabID() == "edit");
             alpha::editor_tabs::getTab("edit")->getNode()->setVisible(false);
         }
     }
@@ -101,15 +107,19 @@ namespace BetterEditMenu {
             fields->editMenu = Setup(EditMenu::create())
                 .id("edit-menu"_spr)
                 .order(alpha::editor_tabs::getTab("edit")->getNode())
+                .visible(alpha::editor_tabs::getCurrentTabID() == "edit")
                 .parent(self)
                 .addTo(self->m_uiItems);
+            
+            self->recreateButtonTabs();
+            alpha::editor_tabs::Tab::SwitchTabEvent(alpha::editor_tabs::getTab("edit")).send(fields->editMenu->isVisible());
         }
         else if (fields->editMenu) {
             self->m_uiItems->removeObject(fields->editMenu);
             fields->editMenu->removeMeAndCleanup();
             fields->editMenu = nullptr;
              
-            alpha::editor_tabs::getTab("edit")->getNode()->setVisible(alpha::editor_tabs::getCurrentTabID() == "edit");
+            self->recreateButtonTabs();
         }
         
         editor::updateEditorTabButtons();

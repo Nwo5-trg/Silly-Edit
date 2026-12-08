@@ -14,6 +14,7 @@
 - add the custom filters system in whatever way i eventually decide
 - create gradient with selection button (or if nothings selected create a square of objects)
 - multiline text thingy with like justify and stuff
+- mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
 
 # things i can do whenever
@@ -38,3 +39,4 @@
 - implement remove rob preview button
 - add editor time label to overlay manager
 - make better scale not make everything crash and burn
+- fix keybind popup not rly working

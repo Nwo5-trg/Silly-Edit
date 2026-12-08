@@ -1,7 +1,6 @@
 #pragma once
 
 #include <Geode/modify/EditorUI.hpp>
-#include <Geode/modify/EditButtonBar.hpp>
 #include <feature/include.hpp>
 #include <utils/include.hpp>
 #include "utils.hpp"
@@ -19,9 +18,11 @@ namespace BetterEditMenu {
         struct Fields {
             EditMenu* editMenu = nullptr;
         };
+
+        void recreateButtonTabs();
     };
 
-    class $setting_category("better-edit-menu-logo.png"_spr, "My impl of an overhauled edit tab menu :3");
+    class $setting_category("better-edit-menu-logo.png"_spr, "My impl of an overhauled edit tab menu :3 (if enabled will force legacymovemenu on, sorry not sorry)");
 
     inline Setting<float> menuGap{
         "Menu Gap", feature, 5.0f

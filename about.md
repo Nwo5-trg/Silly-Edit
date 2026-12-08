@@ -118,6 +118,9 @@ makes object tab icons prettier :3 (and some others icons too)
 
 #### Better Edit Menu
 > ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>open to feedback, design might not be final</c>
+
+> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>if enabled will force legacymovemenu on, sorry not sorry</c>
+
 my take on the edit menu
 
 movement and rotation are unified into one set of buttons, amount can be inputted or pasted with shortcut buttons
