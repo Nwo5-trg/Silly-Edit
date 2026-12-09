@@ -13,6 +13,9 @@ namespace sillyedit::settings {
     inline Setting<std::string> settingsButtonTexture{
         "Settings Button Texture", FeatureEnum::General, "Rainbow", {"Rainbow", "Bi", "Enby", "Femboy", "Gay", "Genderqueer", "Intersex", "Pan", "Trans", "Ery", "Soggy"}, SettingReload::Pause
     };
+    inline Setting<bool> boringSettingsButtonBG{
+        "Boring Settings Button BG", FeatureEnum::General, false, SettingReload::Pause, "a while ago someone amde a good point that forcing pride mod icons might not be a wise idea in some countries so if u dont want rainbow here"
+    };
     inline Setting<bool> disableModWarningPopup{
         "Disable Mod Warning Popup", FeatureEnum::General, false, "stops showing a warning every time you start the game about the mod being in beta or wtv"
     };

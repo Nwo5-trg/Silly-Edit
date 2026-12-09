@@ -44,31 +44,41 @@ class $modify(SettingsEditorPauseLayer, EditorPauseLayer) {
             return true;
         }
 
-        auto menu = this->getChildByID("guidelines-menu");
+        auto menu = this->getChildByID("settings-menu");
 
         if (!menu) {
             return true;
         }
 
-        auto spr = CCSprite::create(
-            fmt::format(
-                "settings-button-{}.png"_spr, 
-                string::toLower(sillyedit::settings::settingsButtonTexture)
-            ).c_str()
-        );
-        spr->setScale(0.85f),
-
-        Setup(ui::buttonSprite(
-            fmt::format(
-                "settings-button-{}.png"_spr, 
-                string::toLower(sillyedit::settings::settingsButtonTexture)
+        auto bg = *ui::buttonBG(
+            ui::sprite(
+                fmt::format(
+                    "settings-button-{}.png"_spr, 
+                    string::toLower(sillyedit::settings::settingsButtonTexture)
+                )
             ),
-            [] (auto) {
-                sillyedit::settings::SettingsPopup::create()->show();
-            }, 0.85f
-        ))
+            "Sillyedit",
+            Font::BigFont,
+            sillyedit::settings::boringSettingsButtonBG ? "boring-settings-button-background.png"_spr : "settings-button-background.png"_spr
+        )
+            // yoinked from tinker
+            .absoluteSize(82.0f, 26.0f)
+            .padding(Padding::symmetric(8.0f, 2.0f))
+            .gap(4.0f)
+            .nodeScale(0.425f)
+            .nodeAlignment(ButtonBackgroundSprite::NodeAlignment::Right);
+        
+        ui::button(bg, [] (auto) {
+            sillyedit::settings::SettingsPopup::create()->show();
+        })
             .id("se-settings-button"_spr)
+            // lol
+            .order(1001)
             .parent(menu);
+
+        // bg->getLabel()->runAction(CCRepeatForever::create(CCSequence::create(CallFuncExt::create([self = bg->getLabel()] {
+        //     self->setColor(misc::getChroma<ccColor3B>(sillyedit::settings::sayoDeviceSensitivity, 0.0f, 0.15f));
+        // }), nullptr)));
 
         return true;
     }

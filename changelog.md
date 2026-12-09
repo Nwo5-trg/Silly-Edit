@@ -35,6 +35,7 @@
 - rewrote settings
 - use geode::Button/geode::Toggler in all ui
 - a bunch of stuff for 2.2091
+- add krita files into resources
 
 ## v0.1.0-beta.13
 **Added**

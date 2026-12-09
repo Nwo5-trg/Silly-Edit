@@ -421,7 +421,6 @@ namespace sillyedit::settings {
         m_currentLabel = ui::label(Font::Gold)
             .id("current-label"_spr)
             .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f))
-            .color({120, 255, 120})
             .parent(m_inputMenu);
 
         m_nextArrow = ui::buttonFrame(resources::frame::GREEN_ARROW , [this] (auto) {
