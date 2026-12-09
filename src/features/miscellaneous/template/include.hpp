@@ -20,5 +20,6 @@ namespace Template {
         GJGameLevel* createNewLevel();
     };
 
-    class $setting_category("template-logo.png"_spr, "Button in level options to save the current level as a \"template\", all newly created levels will then copy the saved template");
+    // class $setting_category("template-logo.png"_spr, "Button in level options to save the current level as a \"template\", all newly created levels will then copy the saved template");
+    class $setting_category("template-logo.png"_spr, "Temporarily disaled while waiting for gmd api to update");
 }

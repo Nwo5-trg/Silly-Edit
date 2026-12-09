@@ -76,6 +76,7 @@ namespace CM {
                     .size(ui::w(m_optionsMenu) - PADDING, SPACER_HEIGHT)
                     .color(Col::LightGray)
                     .scaleMultiplier(0.1f)
+                    .tag(option->m_group->get())
                     .opacity(CM::opacity.get())
                     .layoutBreakLine()
                     .parent(m_optionsMenu);
@@ -89,7 +90,6 @@ namespace CM {
             )  
                 .id("wrapper"_spr)
                 .size(WIDTH - PADDING, OPTION_HEIGHT)
-                .tag(option->m_group->get())
                 .layoutBreakLine()
                 .children(
                     ui::sprite("extra-dot.png"_spr)
@@ -108,13 +108,13 @@ namespace CM {
                 m_labels.emplace_back(label, option);
             }
 
-            ui::button(wrapper, nullptr)
-                .id("{}-option"_spr, string::replace(string::toLower(option->name.label), " ", "-"))
-                .callback([this, option] (auto) {
+            ui::button(wrapper, [this, option] (auto) {
                     option->callback(m_specialDown);
 
                     this->hide();
-                })
+            })
+                .id("{}-option"_spr, string::replace(string::toLower(option->name.label), " ", "-"))
+                .tag(option->m_group->get())
                 .parent(m_optionsMenu);
         }
 

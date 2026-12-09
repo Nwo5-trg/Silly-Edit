@@ -1,4 +1,5 @@
 #include <utils/include.hpp>
+#include "core/general.hpp"
 #include "popup.hpp"
 
 using namespace geode::prelude;
@@ -417,12 +418,13 @@ namespace sillyedit::settings {
 
         m_inputMenu->setPosition(CCPoint{});
 
-        m_currentLabel = ui::label()
+        m_currentLabel = ui::label(Font::Gold)
             .id("current-label"_spr)
             .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f))
+            .color({120, 255, 120})
             .parent(m_inputMenu);
 
-        m_nextArrow = ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
+        m_nextArrow = ui::buttonFrame(resources::frame::GREEN_ARROW , [this] (auto) {
             this->setOption(
                 (m_currentOption + 1) % this->setting<T>()->strenumValues().size(), true
             );
@@ -433,7 +435,7 @@ namespace sillyedit::settings {
             .parent(m_inputMenu)
             .flipX();
         
-        m_prevArrow = ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
+        m_prevArrow = ui::buttonFrame(resources::frame::GREEN_ARROW, [this] (auto) {
             // what the fuck even is this code what was i doing
             this->setOption(
                 m_currentOption 
@@ -477,6 +479,7 @@ namespace sillyedit::settings {
             std::ranges::find(setting->strenumValues(), setting->getDefault()) - setting->strenumValues().begin(), true
         );
     }
+
     void StrenumSettingButton::setOption(int option, bool set) {
         auto setting = this->setting<T>();
 
@@ -484,7 +487,7 @@ namespace sillyedit::settings {
 
         Setup(m_currentLabel)
             .string(str)
-            .scaleHeightToFit(SIZE.height * (2.0f/5.0f) - PADDING / 2)
+            .scaleHeightToFit(SIZE.height * (1.0f/2.0f) - PADDING / 2)
             .limitScaleWidthToFit(SIZE.width * (3.0f/4.0f) - PADDING);
 
         if (set) {

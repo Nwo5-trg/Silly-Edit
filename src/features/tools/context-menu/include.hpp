@@ -36,11 +36,11 @@ namespace CM {
     inline Setting<bool> scrollAway{
         "Scroll Away", feature, false, "instead of blocking scrolling when context menu is showing, close context menu when scroll is attempted"
     };
-    inline Setting<ModifierType> specialModifier{
-        "Special Modifier", feature, ModifierType::Shift, "e.g. changes copy to copy special, scale to scale xy"
-    };
     inline Setting<OpacityType> opacity{
         "Opacity", feature, 150
+    };
+    inline Setting<ModifierType> specialModifier{
+        "Special Modifier", feature, ModifierType::Shift, "e.g. changes copy to copy special, scale to scale xy"
     };
         
     #define OPTION(varName, name, defaultEnabled, color, group) \

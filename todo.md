@@ -37,3 +37,4 @@
 - add view tab buttons for trigger indicators
 - implement remove rob preview button
 - fix keybind popup not rly working
+- pause menu button
