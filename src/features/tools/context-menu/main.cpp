@@ -1,3 +1,5 @@
+#include <alphalaneous.alphas-ui-pack/API.hpp>
+#include <alphalaneous.editor-touch-api/EditorTouch.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
@@ -48,9 +50,7 @@ namespace CM {
             .order(15)
             .parent(self);
 
-        self->addEventListener(MouseInputEvent(), [self, menu] (const MouseInputData& input) {
-            const auto data = misc::dataInfo(input);
-            
+        self->addEventListener(alpha::editor_touch::TouchBegin(), [self, menu] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
             if (!CM::enabled() || !menu) {
                 if (menu) {
                     menu->hide();
@@ -59,7 +59,7 @@ namespace CM {
                 return;
             }
             
-            if (!data.down() || !data.rightButton()) {
+            if (touch->getButton() != MouseInputData::Button::Right) {
                 return;
             }
 

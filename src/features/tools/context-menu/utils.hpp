@@ -13,15 +13,16 @@ namespace CM {
 
         bool m_specialDown;
 
+        static constexpr float WIDTH = 75.0f;
         static constexpr float SCREEN_PADDING = 10.0f;
-        static constexpr float PADDING = 5.0f;
+        static constexpr float PADDING = 10.0f;
         static constexpr float GAP = 2.5f;
 
         static constexpr float OPTION_HEIGHT = 7.5f;
         static constexpr float OPTION_GAP = 2.5f;
         static constexpr float ICON_SIZE = 7.5f;
         static constexpr float LABEL_WIDTH = 35.0f;
-        static constexpr float SPACER_HEIGHT = 1.0f;
+        static constexpr float SPACER_HEIGHT = 1.5f;
 
         static constexpr int SPACER_TAG = 1;
 

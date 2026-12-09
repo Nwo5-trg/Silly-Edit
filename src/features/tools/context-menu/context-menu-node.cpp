@@ -14,10 +14,10 @@ namespace CM {
             .id("context-menu"_spr)
             .hide();
 
-        m_background = ui::nineSlice(resources::sprite::SQUARE)
+        m_background = ui::nineSlice("geode.loader/GE_square01.png")
             .id("background"_spr)
-            .opacity(100)
-            .scaleMultiplier(0.5f)
+            .opacity(150)
+            .scaleMultiplier(1.0f)
             .parent(this);
 
         m_optionsMenu = ui::menu(ui::column()
@@ -27,7 +27,7 @@ namespace CM {
             .autoScale(false)
             .reverse()
             .grow()
-            .padding(Padding::uniform(PADDING))
+            .padding(Padding::uniform(PADDING / 2))
         )
             .id("menu"_spr)
             .parent(this);
@@ -77,6 +77,7 @@ namespace CM {
                     .color(Col::LightGray)
                     .opacity(150)
                     .tag(SPACER_TAG)
+                    .layoutBreakLine()
                     .parent(m_optionsMenu);
 
                 spacer->setScaleMultiplier(0.1f);
@@ -95,7 +96,8 @@ namespace CM {
                 .grow(false)
             )  
                 .id("wrapper"_spr)
-                .size(ui::w(m_optionsMenu) - PADDING, OPTION_HEIGHT)
+                .size(WIDTH - PADDING, OPTION_HEIGHT)
+                .layoutBreakLine()
                 .children(
                     ui::sprite("extra-dot.png"_spr)
                         .id("icon"_spr)
@@ -123,14 +125,13 @@ namespace CM {
                 .parent(m_optionsMenu);
         }
 
-        // lol (this is so slow omg)
-        if (auto node = m_optionsMenu->getChildrenExt().back(); node && node->getTag() == SPACER_TAG) {
+        if (auto node = m_optionsMenu->getChildByIndex(-1); node && node->getTag() == SPACER_TAG) {
             node->removeMeAndCleanup();
             m_optionsMenu->updateLayout();
         }
 
-        m_background->setContentSize(ui::size(m_optionsMenu));
-        this->setContentSize(ui::size(m_optionsMenu));
+        m_background->setContentSize({WIDTH, ui::h(m_optionsMenu)});
+        this->setContentSize({WIDTH, ui::h(m_optionsMenu)});
     }
 
     void ContextMenuNode::show(cocos2d::CCPoint pos, cocos2d::CCArray* objects) {

@@ -43,7 +43,7 @@ namespace sillyedit::settings {
 
         m_versionLabel = ui::label(Font::Chat)
             .id("version-label"_spr)
-            .layoutAnchor(Anchor::Left).layoutAnchorOffsetX(PADDING)
+            .layoutAnchor(Anchor::Left).layoutAnchorOffsetX(PADDING / 2)
             .string(fmt::format("sillyedit {} <3", Mod::get()->getVersion().toVString()))
             .scaleHeightToFit(VERSION_LABEL_HEIGHT)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Is it \"sillyedit\" or \"SillyEdit\" (idk !)"));
@@ -167,7 +167,7 @@ namespace sillyedit::settings {
                     .reverse()
                 )
                     .id("top_bar_menu"_spr)
-                    .layoutAnchor(Anchor::Right).layoutAnchorOffsetX(-PADDING)
+                    .layoutAnchor(Anchor::Right).layoutAnchorOffsetX(-PADDING / 2)
                     .height(TOP_BAR_BUTTON_SIZE)
                     .children(
                         m_keybindsButton,
@@ -240,7 +240,7 @@ namespace sillyedit::settings {
             .grow()
             .ignoreInvisible(false)
             .crossLineAlignment(AxisAlignment::Start)
-            .padding({PADDING, 2.5f, 0.0f, 5.0f})
+            .padding({PADDING / 2, 2.5f, 0.0f, 5.0f})
         );
 
         auto featuresScrollbar = alpha::ui::AdvancedScrollBar::create(
@@ -279,7 +279,7 @@ namespace sillyedit::settings {
             .autoScale(false)
             .crossOverflow()
             .ignoreInvisible(false)
-            .padding({0.0f, PADDING + 5.0f, 0.0f, 0.0f})
+            .padding({0.0f, PADDING / 2 + 5.0f, 0.0f, 0.0f})
         );
 
         for (auto& category : SettingsManager::get()->categories()) {
@@ -430,7 +430,7 @@ namespace sillyedit::settings {
         m_floatingMenuBackground = Setup(CCLayerColor::create())
             .id("floating-menu-background"_spr)
             .opacity(150)
-            .size(ui::w(m_topBar) - ui::w(m_sideBar), FLOATING_MENU_BUTTON_SIZE + PADDING)
+            .size(ui::w(m_topBar) - ui::w(m_sideBar), FLOATING_MENU_BUTTON_SIZE + PADDING / 2)
             .layout(ui::anchor())
             .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET, POPUP_OFFSET)
             .children(
@@ -443,14 +443,14 @@ namespace sillyedit::settings {
                 )
                     .id("floating-menu"_spr)
                     .order(10)
-                    .layoutAnchor(geode::Anchor::Right).layoutAnchorOffsetX(-PADDING)
+                    .layoutAnchor(geode::Anchor::Right).layoutAnchorOffsetX(-PADDING / 2)
                     .children(
                         ui::button(ButtonSprite::create("Close"), [this] (auto) {
                             this->onClose(m_closeBtn);
                         })
                             .id("close-button"_spr)
                             .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
-                            .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING, POPUP_OFFSET + PADDING)
+                            .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING / 2, POPUP_OFFSET + PADDING / 2)
                             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("I should add commiting settings icl")),
                         ui::circleButtonFrame(resources::frame::SEARCH, [this] (auto) {
                             if (m_searchInput->isVisible()) {

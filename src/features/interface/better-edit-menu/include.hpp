@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Geode/modify/EditorPauseLayer.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <feature/include.hpp>
 #include <utils/include.hpp>
@@ -13,6 +14,10 @@ namespace BetterEditMenu {
         void onUIUpdated(float) override;
         void onSettingChanged(std::string name, GenericSetting*) override;
     } feature;
+
+    class $feature_modify(EditorPauseLayer) {
+        void onResume(cocos2d::CCObject* sender);
+    };
 
     class $feature_modify(EditorUI) {
         struct Fields {

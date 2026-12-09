@@ -257,6 +257,7 @@ the ***template button** is located in `level settings > level options` (the pop
 #### Alpha
 - made tinker
 - replace obj impl
+- some textures for icon tweaks
 - setting popup inspo
 - reverse engineering most of editor ui
 - help with their api

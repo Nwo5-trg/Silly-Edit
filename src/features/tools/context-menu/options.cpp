@@ -35,6 +35,9 @@ namespace CM {
         Option{"Delete Mode", Col::DarkGray, Condition::StaticOnly, [] (bool) {
             editor::ui()->toggleMode(editor::ui()->m_deleteModeBtn);
         }},
+        Option{"View Mode", Col::DarkGray, Condition::StaticOnly, [] (bool) {
+            editor::ui()->toggleMode(editor::ui()->m_viewModeBtn);
+        }},
         Option{Type::Spacer},
         Option{"Flip X", Col::Yellow, [] (bool) {
             editor::ui()->transformObjectCall(EditCommand::FlipX);
@@ -164,7 +167,7 @@ namespace CM {
         return m_setting ? m_setting->get() : false;
     }
 
-    ::Setting<bool>* Option::setupSetting() {
+    sillyedit::settings::Setting<bool>* Option::setupSetting() {
         return static_cast<::Setting<bool>*>(sillyedit::settings::SettingsManager::get()->getSetting(feature.id(), name.label));
     }
 }

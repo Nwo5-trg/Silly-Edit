@@ -22,6 +22,7 @@
 - api oops (also made it optional)
 - some questionable safety in better scale
 - some issue with editor position bar
+- trigger indicators lol
 
 **Removed**
 

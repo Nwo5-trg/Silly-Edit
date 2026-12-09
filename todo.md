@@ -19,6 +19,7 @@
 
 # things i can do whenever
 - hide stuff in editor ui
+- add icons to context menu
 - popup to show all z layers (or editor layers) in selection and let you change them individually (refer to shadys dms)
 - translations mayb ??????? (no)
 - clean up better select all code (this also means renaming the arrow textures to their actual names and not js numbers)
@@ -33,10 +34,6 @@
 - instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
 
 # porting to 2.209
-- finish icon tweaks with the view tab button things and also the hide ui button retexture
 - add view tab buttons for trigger indicators
-- make context menu look better
 - implement remove rob preview button
-- add editor time label to overlay manager
-- make better scale not make everything crash and burn
 - fix keybind popup not rly working

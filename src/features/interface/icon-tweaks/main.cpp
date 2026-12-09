@@ -87,7 +87,7 @@ namespace IconTweaks {
                 if (auto spr = *Query(tab->findItemByID("local-markers-toggle")).byType<ButtonSprite>().byType<CCSprite>(0)) {
                     ui::sprite("local-markers.png"_spr)
                         .id("local-markers"_spr)
-                        .scale(1.15f)
+                        .scale(1.35f)
                         .pos(spr)
                         .parent(spr->getParent());
 
@@ -96,7 +96,7 @@ namespace IconTweaks {
                 if (auto spr = *Query(tab->findItemByID("global-markers-toggle")).byType<ButtonSprite>().byType<CCSprite>(0)) {
                     ui::sprite("global-markers.png"_spr)
                         .id("global-markers"_spr)
-                        .scale(1.15f)
+                        .scale(1.35f)
                         .pos(spr)
                         .parent(spr->getParent());
 
@@ -104,7 +104,7 @@ namespace IconTweaks {
                 }
                 if (auto spr = *Query(tab->findItemByID("marker-labels-toggle")).byType<ButtonSprite>().byType<CCSprite>(0)) {
                     ui::sprite("death-markers.png"_spr)
-                        .scale(1.15f)
+                        .scale(1.35f)
                         .pos(spr)
                         .parent(spr->getParent());
 

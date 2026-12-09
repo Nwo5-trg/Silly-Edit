@@ -20,9 +20,8 @@ namespace EditorTime {
         fields->timeLabel = ui::label(Font::Chat)
             .id("time-label"_spr)
             .anchor(Anchor::TopLeft)
-            .addTo(self->m_uiItems)
-            .order(15)
-            .parent(self);
+            .order(150)
+            .parent(editor::layer());
     }
 
     void Feature::onUpdate() {

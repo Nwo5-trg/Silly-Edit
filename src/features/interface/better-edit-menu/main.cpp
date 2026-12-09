@@ -6,6 +6,18 @@ using namespace nwo5::ui::prelude;
 using namespace alpha::prelude;
 
 namespace BetterEditMenu {
+    void EditorPauseLayer::onResume(cocos2d::CCObject* sender) {
+        if (BetterEditMenu::enabled() && editor::ui<BetterEditMenu::EditorUI>()->m_fields->editMenu) {
+            GameManager::get()->setGameVariable(GameVar::LegacyMoveMenu, true);
+        }
+
+        GD::EditorPauseLayer::onResume(sender);
+    }
+
+
+
+
+
     void EditorUI::recreateButtonTabs() {
         if (BetterEditMenu::enabled() && m_fields->editMenu) {
             GameManager::get()->setGameVariable(GameVar::LegacyMoveMenu, true);

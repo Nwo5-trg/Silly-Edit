@@ -50,8 +50,10 @@ namespace BetterLayers {
             Setup(fields->newLayerMenu)
                 .scale(oldLayerMenu)
                 .anchor(Anchor::Right)
-                .pos(ui::x(oldLayerMenu) + ui::sw(oldLayerMenu) / 2, ui::y(oldLayerMenu))
+                .pos(ui::right(oldLayerMenu))
                 .order(oldLayerMenu);
+
+            oldLayerMenu->setVisible(false);
         }
 
         if (fields->nextFreeButton) {
@@ -194,7 +196,15 @@ namespace BetterLayers {
 
             auto oldLayerMenu = self->m_currentLayerLabel->getParent();
 
+            // lowk no clue y this just works with showUI but ill take it
             oldLayerMenu->setVisible(true);
+
+            if (auto layerLockButton = *Query(self).byID("lock-layer-menu").byID("lock-layer-button")) {
+                layerLockButton->setVisible(true);
+            }
+            if (auto sprite = *Query(self).byID<CCSprite>("layed-locked-sprite")) {
+                sprite->m_bDontDraw = false;
+            }
 
             self->updateGroupIDBtn2();
 
@@ -287,6 +297,13 @@ namespace BetterLayers {
         auto oldLayerMenu = self->m_currentLayerLabel->getParent();
 
         oldLayerMenu->setVisible(false);
+
+        if (auto layerLockButton = *Query(self).byID("lock-layer-menu").byID("lock-layer-button")) {
+            layerLockButton->setVisible(true);
+        }
+        if (auto sprite = *Query(self).byID<CCSprite>("layed-locked-sprite")) {
+            sprite->m_bDontDraw = false;
+        }
 
         fields->newLayerMenu = ui::menu(ui::row()
             .alignment(AxisAlignment::Start)

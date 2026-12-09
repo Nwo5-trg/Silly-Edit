@@ -152,9 +152,9 @@ namespace TriggerIndicators {
         const auto maxDistanceSQ = TriggerIndicators::maxDistance * TriggerIndicators::maxDistance;
 
         const auto selectOverrideVal = TriggerIndicators::selectOverride.get();
-        const auto onlySelectedVal = TriggerIndicators::onlyTriggers.get();
+        const auto onlySelectedVal = TriggerIndicators::onlySelected.get();
         const auto onlyTriggersVal = TriggerIndicators::onlyTriggers.get();
-        const auto onlySpawnVal = TriggerIndicators::onlyTriggers.get();
+        const auto onlySpawnVal = TriggerIndicators::onlySpawn.get();
 
         const auto size = objs->count();
 
@@ -273,7 +273,7 @@ namespace TriggerIndicators {
         m_state.thickness = TriggerIndicators::thickness / (TriggerIndicators::scaleWithZoom ? editor::zoom() : 1.0f);
 
         for (auto obj : m_triggers) {
-            if (!TriggerIndicators::noCulling && sillyedit::utils::pointDistanceSQFast(center.x, obj->m_positionX, center.y, obj->m_positionY) > cullDistanceSQ) {
+            if (!TriggerIndicators::noCulling && ((TriggerIndicators::onlySelected && !obj->m_isSelected)|| sillyedit::utils::pointDistanceSQFast(center.x, obj->m_positionX, center.y, obj->m_positionY) > cullDistanceSQ)) {
                 continue;
             }
 
@@ -417,12 +417,6 @@ namespace TriggerIndicators {
             if (!sillyedit::utils::isTriggerFast(obj)) {
                 continue;
             };
-
-            const auto id = obj->m_objectID;
-
-            if (id > editor::constants::MAX_OBJECT_ID) {
-                continue;
-            }
 
             m_triggers.push_back(static_cast<EffectGameObject*>(obj));
         }

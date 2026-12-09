@@ -59,6 +59,9 @@ namespace CM {
     inline Setting<bool> deleteMode{
         "Delete Mode", feature, true
     };
+    inline Setting<bool> viewMode{
+        "View Mode", feature, true
+    };
     inline Setting<bool> flipX{
         "Flip X", feature, true
     };

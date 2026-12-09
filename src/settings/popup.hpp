@@ -67,7 +67,7 @@ namespace sillyedit::settings {
         std::unordered_set<SettingButtonBase*> m_unmatchedSettings;
 
         static constexpr cocos2d::CCSize SIZE = {415.0f, 225.0f};
-        static constexpr float PADDING = 5.0f;
+        static constexpr float PADDING = 10.0f;
 
         static constexpr float FLOATING_MENU_BUTTON_SIZE = 15.0f;
         static constexpr float FLOATING_MENU_GAP = 10.0f;
@@ -117,6 +117,7 @@ R"(tyyyy <cr>\<3</c> !
 ### Alpha
 - made tinker
 - replace obj impl
+- some textures for icon tweaks
 - setting popup inspo
 - reverse engineering most of editor ui
 - help with their api
