@@ -78,6 +78,8 @@ namespace sillyedit::settings {
         virtual bool validOnPlatform() const = 0;
     };
 
+    struct SettingIdentifier;
+
     template<typename T>
     class SettingBase : public nwo5::cache::ValueCache<T>, public GenericSetting {
     protected:
@@ -89,7 +91,7 @@ namespace sillyedit::settings {
         bool m_validOnPlatform = true;
 
         SettingBase(
-            std::string name,
+            SettingIdentifier name,
             std::optional<std::string> description,
             SettingReload reload,
             SettingCondition condition,
@@ -131,6 +133,21 @@ namespace sillyedit::settings {
 
     std::string generateKey(std::string key);
     std::string generateKey(std::string key, std::string category);
+
+    // fast and loose with string copys but idegaf
+    struct SettingIdentifier {
+        std::string name;
+        std::string keyName;
+
+        SettingIdentifier(const char* name)
+            : name(name) {}
+        SettingIdentifier(std::string name, std::string keyName)
+            : name(std::move(name)), keyName(std::move(keyName)) {}
+        
+        std::string key(std::string category) const {
+            return generateKey(keyName.empty() ? name : keyName, std::move(category));
+        }
+    };
 
     struct SettingChangedEvent final : public geode::Event<SettingChangedEvent, bool(GenericSetting* setting)> {
         using Event::Event;

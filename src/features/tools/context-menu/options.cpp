@@ -1,51 +1,48 @@
-#include <utils/include.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
 
 namespace CM {
     void Option::registerOptions(std::deque<Option>& options) {options = {
-        Option{"Edit Group", Col::Salmon, {Condition::Default, [] {
+        Option{"Edit Group", {Condition::Default, [] {
             return editor::ui()->m_editGroupBtn->m_animationEnabled;
         }}, [] (bool) {
             editor::ui()->m_editGroupBtn->activate();
         }},
-        Option{"Edit Object", Col::Blue, {Condition::Default, [] {
+        Option{"Edit Object", {Condition::Default, [] {
             return editor::ui()->m_editObjectBtn->m_animationEnabled;
         }}, [] (bool) {
             editor::ui()->m_editObjectBtn->activate();
         }},
-        Option{"Edit Extras", Col::DarkAqua, {Condition::Default, [] {
+        Option{"Edit Extras", {Condition::Default, [] {
             return editor::ui()->m_editGroupBtn->m_animationEnabled;
         }}, [] (bool) {
             SetupObjectOptionsPopup::create(editor::ui()->m_selectedObject, editor::ui()->m_selectedObjects)->show();
         }},
-        Option{"Edit Special", Col::Teal, {Condition::Default, [] {
+        Option{"Edit Special", {Condition::Default, [] {
             return editor::ui()->m_editSpecialBtn->m_animationEnabled;
         }}, [] (bool) {
             editor::ui()->m_editSpecialBtn->activate();
         }},
-        Option{Type::Spacer},
-        Option{"Create Mode", Col::Blue, Condition::StaticOnly, [] (bool) {
+        Option{"Create Mode", Condition::Static, [] (bool) {
             editor::ui()->toggleMode(editor::ui()->m_buildModeBtn);
         }},
-        Option{"Edit Mode", Col::Green, Condition::StaticOnly, [] (bool) {
+        Option{"Edit Mode", Condition::Static, [] (bool) {
             editor::ui()->toggleMode(editor::ui()->m_editModeBtn);
         }},
-        Option{"Delete Mode", Col::DarkGray, Condition::StaticOnly, [] (bool) {
+        Option{"Delete Mode", Condition::Static, [] (bool) {
             editor::ui()->toggleMode(editor::ui()->m_deleteModeBtn);
         }},
-        Option{"View Mode", Col::DarkGray, Condition::StaticOnly, [] (bool) {
+        Option{"View Mode", Condition::Static, [] (bool) {
             editor::ui()->toggleMode(editor::ui()->m_viewModeBtn);
         }},
-        Option{Type::Spacer},
-        Option{"Flip X", Col::Yellow, [] (bool) {
+        Option{"Flip X", [] (bool) {
             editor::ui()->transformObjectCall(EditCommand::FlipX);
         }},
-        Option{"Flip Y", Col::Yellow, [] (bool) {
+        Option{"Flip Y", [] (bool) {
             editor::ui()->transformObjectCall(EditCommand::FlipY);
         }},
-        Option{{"Scale", "Scale XY"}, Col::Green, [] (bool specialDown) {
+        Option{{"Scale", "Scale XY"}, [] (bool specialDown) {
             if (editor::ui()->m_scaleControl->isVisible()) {
                 editor::ui()->deactivateScaleControl();
             }
@@ -53,7 +50,7 @@ namespace CM {
                 editor::activateScaleControl(specialDown);
             }
         }},
-        Option{"Transform", Col::Red, [] (bool) {
+        Option{"Transform", [] (bool) {
             if (editor::ui()->m_transformControl->isVisible()) {
                 editor::ui()->deactivateTransformControl();
             }
@@ -61,20 +58,18 @@ namespace CM {
                 editor::activateTransformControl();
             }
         }},
-        Option{Type::Spacer},
-        Option{"Select All", Col::LightGray, Condition::Static, [] (bool) {
+        Option{"Select All", Condition::Static, [] (bool) {
             editor::ui()->selectAll();
         }},
-        Option{"Deselect All", Col::Gray, Condition::Static, [] (bool) {
+        Option{"Deselect All", Condition::Static, [] (bool) {
             editor::ui()->deselectAll();
 
             editor::update();
         }},
-        Option{Type::Spacer},
-        Option{"Delete", Col::DarkGray, [] (bool) {
+        Option{"Delete", [] (bool) {
             editor::ui()->onDeleteSelected(nullptr);
         }},
-        Option{{"Copy", "Copy Values"}, Col::LightBlue, {Condition::Default, [] {
+        Option{{"Copy", "Copy Values"}, {Condition::Default, [] {
             return editor::ui()->m_copyBtn->m_animationEnabled;
         }}, [] (bool specialDown) {
             if (specialDown) {
@@ -84,12 +79,12 @@ namespace CM {
                 editor::ui()->m_copyBtn->activate();
             }
         }},
-        Option{"Paste", Col::Pink, {Condition::Static, [] {
+        Option{"Paste", {Condition::Static, [] {
             return editor::ui()->m_pasteBtn->m_animationEnabled;
         }}, [] (bool) {
             editor::ui()->m_pasteBtn->activate();
         }},
-        Option{{"Paste State", "Paste Colors"}, Col::Pink, {Condition::Default, [] {
+        Option{{"Paste State", "Paste Colors"}, {Condition::Default, [] {
             return editor::ui()->m_pasteStateBtn->m_animationEnabled;
         }}, [] (bool specialDown) {
             if (specialDown) {
@@ -99,13 +94,12 @@ namespace CM {
                 editor::ui()->m_pasteStateBtn->activate();
             }
         }},
-        Option{"Duplicate", Col::Orange, {Condition::Default, [] {
+        Option{"Duplicate", {Condition::Default, [] {
             return editor::ui()->m_copyPasteBtn->m_animationEnabled;
         }}, [] (bool) {
             editor::ui()->m_copyPasteBtn->activate();
         }},
-        Option{Type::Spacer},
-        Option{"Toggle Invisible", Col::White, [] (bool) {
+        Option{"Toggle Invisible", [] (bool) {
             if (sillyedit::settings::invisibleWithGroup) {
                 bool hasGroup = false;
 
@@ -140,7 +134,7 @@ namespace CM {
                 }
             }
         }},
-        Option{"Go To Layer", Col::Magenta, [] (bool) {
+        Option{"Go To Layer", [] (bool) {
             std::optional<int> layer = std::nullopt;
 
             for (auto obj : selection::getExt()) {
@@ -164,10 +158,10 @@ namespace CM {
     };}
 
     bool Option::enabled() const {
-        return m_setting ? m_setting->get() : false;
+        return m_enabled ? *m_enabled != "Disabled" : false;
     }
 
-    sillyedit::settings::Setting<bool>* Option::setupSetting() {
-        return static_cast<::Setting<bool>*>(sillyedit::settings::SettingsManager::get()->getSetting(feature.id(), name.label));
+    GenericSetting* Option::getSetting(std::string suffix) {
+        return sillyedit::settings::SettingsManager::get()->getSetting(feature.id(), sillyedit::settings::generateKey(name.label + suffix, feature.id()));
     }
 }

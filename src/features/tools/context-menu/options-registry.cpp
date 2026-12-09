@@ -1,4 +1,3 @@
-#include <utils/include.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -16,14 +15,12 @@ namespace CM {
         const auto count = objects->count();
 
         for (const auto& option : m_options) {
-            if (option.type == Option::Type::Spacer) {
-                if (out.size() && out.back()->type != Option::Type::Spacer) {
-                    out.push_back(&option);
-                }
-                
-                continue;
-            }
+            auto condition = option.condition.type;
 
+            if (condition == Option::Condition::Static && *option.m_enabled == "Static Only") {
+                condition = Option::Condition::StaticOnly;
+            }
+            
             switch (option.condition.type) {
                 case Option::Condition::Default: {
                     if (!count) {
@@ -49,6 +46,10 @@ namespace CM {
 
             out.push_back(&option);
         }
+        
+        std::ranges::stable_sort(out, [] (auto a, auto b) {
+            return a->m_group->get() < b->m_group->get();
+        });
 
         return out;
     }

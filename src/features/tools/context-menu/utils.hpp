@@ -24,8 +24,6 @@ namespace CM {
         static constexpr float LABEL_WIDTH = 35.0f;
         static constexpr float SPACER_HEIGHT = 1.5f;
 
-        static constexpr int SPACER_TAG = 1;
-
         bool init();
         void update(float forceUpdate);
 
@@ -38,16 +36,19 @@ namespace CM {
         static ContextMenuNode* create();
     };
 
-    struct Option final {
+    class Option final {
+    protected: 
+        GenericSetting* getSetting(std::string suffix = "");
+        
+    public:
+        // this is just so i dont have to type Options:: lol
+        static void registerOptions(std::deque<Option>& options);
+
         enum class Condition {
             Default,
             DisallowMultiple,
             Static,
             StaticOnly
-        };
-        enum class Type {
-            Default,
-            Spacer
         };
 
         using Callback = geode::CopyableFunction<void(bool specialDown)>;
@@ -60,7 +61,6 @@ namespace CM {
             NameType(const char* label, std::optional<std::string> special = std::nullopt)
                 : label(label), special(std::move(special)) {}
         } name;
-        cocos2d::ccColor3B color{255, 255, 255};
         struct ConditionType {
             Condition type = Condition::Default;
             geode::CopyableFunction<bool()> predicate = nullptr;
@@ -69,26 +69,18 @@ namespace CM {
             ConditionType(Condition type, geode::CopyableFunction<bool()> predicate = nullptr)
                 : type(type), predicate(std::move(predicate)) {}
         } condition;
-        Type type = Type::Default;
         Callback callback = nullptr;
+        
+        Setting<std::string>* m_enabled = static_cast<Setting<std::string>*>(getSetting());
+        Setting<cocos2d::ccColor3B>* m_color = static_cast<Setting<cocos2d::ccColor3B>*>(getSetting(" Color"));
+        Setting<int>* m_group = static_cast<Setting<int>*>(getSetting(" Group"));
 
-        Option(NameType name, cocos2d::ccColor3B color, ConditionType condition, Callback callback)
-            : name(std::move(name)), color(color), condition(std::move(condition)), callback(std::move(callback)) {}
-        Option(NameType name, cocos2d::ccColor3B color, Callback callback)
-            : name(std::move(name)), color(color), callback(std::move(callback)) {}
-        Option(Type type)
-            : type(type) {}
+        Option(NameType name, ConditionType condition, Callback callback)
+            : name(std::move(name)), condition(std::move(condition)), callback(std::move(callback)) {}
+        Option(NameType name, Callback callback)
+            : name(std::move(name)), callback(std::move(callback)) {}
 
         bool enabled() const;
-
-    protected: 
-        // this is just so i dont have to type Options:: lol
-        static void registerOptions(std::deque<Option>& options);
-
-        Setting<bool>* setupSetting();
-        Setting<bool>* m_setting = setupSetting();
-
-        friend class OptionsRegistry;
     };
 
     class OptionsRegistry final {

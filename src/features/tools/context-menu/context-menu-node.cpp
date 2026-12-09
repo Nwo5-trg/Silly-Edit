@@ -67,26 +67,18 @@ namespace CM {
         m_optionsMenu->setContentSize({ICON_SIZE + OPTION_GAP + LABEL_WIDTH + PADDING, 0.0f});
 
         for (auto option : options) {
-            if (option->type == Option::Type::Spacer) {
-                if (!m_optionsMenu->getChildrenCount() || m_optionsMenu->getChildrenExt().back()->getTag() == SPACER_TAG) {
-                    continue;
-                }
-                
-                auto spacer = *ui::nineSlice("square02b_001.png")
-                    .size(ui::w(m_optionsMenu) - PADDING, SPACER_HEIGHT)
-                    .color(Col::LightGray)
-                    .opacity(150)
-                    .tag(SPACER_TAG)
-                    .layoutBreakLine()
-                    .parent(m_optionsMenu);
-
-                spacer->setScaleMultiplier(0.1f);
-
+            if (!option->enabled()) {
                 continue;
             }
 
-            if (!option->enabled()) {
-                continue;
+            if (m_optionsMenu->getChildrenCount() && m_optionsMenu->getChildByIndex(-1)->getTag() < option->m_group->get()) {
+                ui::nineSlice("square02b_001.png")
+                    .size(ui::w(m_optionsMenu) - PADDING, SPACER_HEIGHT)
+                    .color(Col::LightGray)
+                    .scaleMultiplier(0.1f)
+                    .opacity(CM::opacity.get())
+                    .layoutBreakLine()
+                    .parent(m_optionsMenu);
             }
 
             auto wrapper = *ui::dummy(ui::row()
@@ -97,12 +89,13 @@ namespace CM {
             )  
                 .id("wrapper"_spr)
                 .size(WIDTH - PADDING, OPTION_HEIGHT)
+                .tag(option->m_group->get())
                 .layoutBreakLine()
                 .children(
                     ui::sprite("extra-dot.png"_spr)
                         .id("icon"_spr)
                         .scaleToFit(ICON_SIZE)
-                        .color(option->color)
+                        .color(option->m_color->get())
                 );
             
             auto label = *ui::label(option->name.label, Font::Default)
@@ -123,11 +116,6 @@ namespace CM {
                     this->hide();
                 })
                 .parent(m_optionsMenu);
-        }
-
-        if (auto node = m_optionsMenu->getChildByIndex(-1); node && node->getTag() == SPACER_TAG) {
-            node->removeMeAndCleanup();
-            m_optionsMenu->updateLayout();
         }
 
         m_background->setContentSize({WIDTH, ui::h(m_optionsMenu)});

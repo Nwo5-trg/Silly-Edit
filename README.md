@@ -30,7 +30,7 @@ lets say u wanna disable selection utils, you can do
 
 ```cpp
 void someFunctionRawr() {
-    nwo5::sillyedit::toggleFeature("Selection Utils", false);
+    nwo5::sillyedit::toggleFeature("SelectionUtils", false);
 }
 ```
 
@@ -38,7 +38,7 @@ you can also check if a feature is enabled
 
 ```cpp
 void someFunctionRawr() {
-    const auto enabled = nwo5::sillyedit::featureEnabled("Selection Utils");
+    const auto enabled = nwo5::sillyedit::featureEnabled("SelectionUtils");
 }
 ```
 
@@ -46,10 +46,10 @@ or if its force disabled with this api
 
 ```cpp
 void someFunctionRawr() {
-    const auto forceDisabled = nwo5::sillyedit::featureForceDisabled("Selection Utils");
+    const auto forceDisabled = nwo5::sillyedit::featureForceDisabled("SelectionUtils");
 }
 ```
-all sillyedit settings are geode savedvalues, if u rly wanna access them they are always named `[category-name]-[setting-name]`
+all sillyedit settings are geode savedvalues, if u rly wanna access them they are always named `[setting-name]-[category-name]`
 
 so getting this setting
 
@@ -62,6 +62,6 @@ would be
 ```cpp
 void someFunctionRawr() {
     const auto snapIndicatorEnabled = Loader::get()->getLoadedMod("nwo5.sillyedit")
-        ->getSavedValue<bool>("selection-utils-snap-indicator");
+        ->getSavedValue<bool>("snap-indicator-selection-utils");
 }
 ```
