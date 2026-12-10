@@ -26,13 +26,13 @@ namespace sillyedit::settings {
         "Custom Background", FeatureEnum::Popup, 2, {1, 59}, "can be any in game background (0-59)"
     };
     inline Setting<std::string> mainFont{
-        "Main Font", FeatureEnum::Popup, "bigFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyGoldFont"}
+        "Main Font", FeatureEnum::Popup, "bigFont", {"bigFont", "sillyFont"}
     };
     inline Setting<std::string> secondaryFont{
-        "Secondary Font", FeatureEnum::Popup, "goldFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyGoldFont"}
+        "Secondary Font", FeatureEnum::Popup, "goldFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyFontGold"}
     };
     inline Setting<std::string> enumFont{
-        "Enum Font", FeatureEnum::Popup, "goldFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyGoldFont"}
+        "Enum Font", FeatureEnum::Popup, "goldFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyFontGold"}
     };
     inline Setting<std::string> popupTheme{
         "Popup Theme", FeatureEnum::Popup, "Default", {"Default", "Alt", "Geode", "Catpuccin", "Custom"},

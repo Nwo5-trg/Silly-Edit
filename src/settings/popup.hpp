@@ -56,6 +56,8 @@ namespace sillyedit::settings {
         };
         geode::utils::StringMap<CategoryInfo> m_settingsMap;
 
+        std::vector<geode::Label*> m_titles;
+
         geode::utils::StringMap<SettingReload> m_reloadSettingsActivated;
 
         std::string m_selectedFeature = "General";

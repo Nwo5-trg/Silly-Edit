@@ -109,6 +109,7 @@ namespace sillyedit::settings {
     public:
         GenericSetting* getSetting() const;
         geode::Label* getLabel() const;
+        virtual void updateFont(geode::ZStringView font, geode::ZStringView secondary);
 
         virtual void resetSetting() = 0;
     };
@@ -117,14 +118,13 @@ namespace sillyedit::settings {
         geode::TextInput* m_input;
 
         bool init(GenericSetting* genericSetting);
-        virtual void resetSetting() = 0;
+        void updateFont(geode::ZStringView font, geode::ZStringView secondary) override;
     };
     class ColorSettingButtonBase : public SettingButtonBase {
     protected:
         cocos2d::CCSprite* m_colorFill;
 
         bool init(GenericSetting* genericSetting);
-        virtual void resetSetting() = 0;
 
         virtual void setupColorPicker() = 0;
     };
@@ -188,6 +188,7 @@ namespace sillyedit::settings {
 
         bool init(GenericSetting* genericSetting);
         void resetSetting() override;
+        void updateFont(geode::ZStringView font, geode::ZStringView secondary) override;
         
     public:
         static StringSettingButton* create(GenericSetting* genericSetting);
@@ -208,6 +209,7 @@ namespace sillyedit::settings {
 
         bool init(GenericSetting* genericSetting);
         void resetSetting() override;
+        void updateFont(geode::ZStringView font, geode::ZStringView secondary) override;
 
         void setOption(int option, bool set);
         

@@ -83,6 +83,9 @@ namespace sillyedit::settings {
     Label* SettingButtonBase::getLabel() const {
         return m_label;
     }
+    void SettingButtonBase::updateFont(geode::ZStringView font, geode::ZStringView secondary) {
+        m_label->setFont(font);
+    }
 
     bool NumberSettingButtonBase::init(GenericSetting* genericSetting) {
         if (!SettingButtonBase::init(genericSetting)) {
@@ -101,6 +104,12 @@ namespace sillyedit::settings {
         m_label->setFitBox({LABEL_SIZE.width - LABEL_PADDING, LABEL_SIZE.height - LABEL_PADDING}, 0.5f);
 
         return true;
+    }
+    void NumberSettingButtonBase::updateFont(geode::ZStringView font, geode::ZStringView secondary) {
+        SettingButtonBase::updateFont(font, secondary);
+        
+        m_input->getContentLabel()->setFont(font);
+        m_input->getPlaceholderLabel()->setFont(font);
     }
 
     bool ColorSettingButtonBase::init(GenericSetting* genericSetting) {
@@ -295,7 +304,7 @@ namespace sillyedit::settings {
         m_inputMenu->setPosition(CCPoint{});
 
         m_slider = Setup(
-                SliderNode::create([this] (auto, auto) {
+            SliderNode::create([this] (auto, auto) {
                 auto setting = this->setting<T>();
 
                 this->set<T>(std::clamp<int>(m_slider->getPercent() * 255, 0, 255));
@@ -409,6 +418,12 @@ namespace sillyedit::settings {
 
         m_input->setString(setting->getDefault(), true);
     }
+    void StringSettingButton::updateFont(geode::ZStringView font, geode::ZStringView secondary) {
+        SettingButtonBase::updateFont(font, secondary);
+        
+        m_input->getContentLabel()->setFont(font);
+        m_input->getPlaceholderLabel()->setFont(font);
+    }
     SE_SETUP_SETTING_BUTTON_CREATE(StringSettingButton)
 
     bool StrenumSettingButton::init(GenericSetting* genericSetting) {
@@ -481,6 +496,15 @@ namespace sillyedit::settings {
         this->setOption(
             std::ranges::find(setting->strenumValues(), setting->getDefault()) - setting->strenumValues().begin(), true
         );
+    }
+    void StrenumSettingButton::updateFont(geode::ZStringView font, geode::ZStringView secondary) {
+        SettingButtonBase::updateFont(font, secondary);
+        
+        m_currentLabel->setFont(secondary);
+
+        Setup(m_currentLabel)
+            .scaleHeightToFit(SIZE.height * (1.0f/2.0f) - PADDING / 2)
+            .limitScaleWidthToFit(SIZE.width * (3.0f/4.0f) - PADDING);
     }
 
     void StrenumSettingButton::setOption(int option, bool set) {

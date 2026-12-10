@@ -16,6 +16,7 @@
 - multiline text thingy with like justify and stuff
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
+- coding bloopers (images of silly stuff i fucked up)
 
 # things i can do whenever
 - hide stuff in editor ui

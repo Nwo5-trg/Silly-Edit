@@ -49,96 +49,96 @@ namespace sillyedit::settings {
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Is it \"sillyedit\" or \"SillyEdit\" (idk !)"));
 
         m_keybindsButton = ui::button(ui::buttonBG("Open Keybinds"), [this] (auto) {
-            auto popup = geode::openSettingsPopup(Mod::get(), sillyedit::settings::popupTheme != "Geode");
+                auto popup = geode::openSettingsPopup(Mod::get(), sillyedit::settings::popupTheme != "Geode");
 
-            if (!popup) {
-                return;
-            }
+                if (!popup) {
+                    return;
+                }
 
-            auto content = popup->getChildByIDRecursive("content-layer");
-            auto input = popup->getChildByIDRecursive("search-input");
-            auto label = popup->m_mainLayer->getChildByType<Label>();
-            auto bottomMenu = popup->m_mainLayer->getChildByType<CCMenu>();
+                auto content = popup->getChildByIDRecursive("content-layer");
+                auto input = popup->getChildByIDRecursive("search-input");
+                auto label = popup->m_mainLayer->getChildByType<Label>();
+                auto bottomMenu = popup->m_mainLayer->getChildByType<CCMenu>();
 
-            if (!content || !input || !label || !bottomMenu) {
-                return;
-            }
+                if (!content || !input || !label || !bottomMenu) {
+                    return;
+                }
 
-            const auto selectedFeature = m_settingsMap[m_selectedFeature].category->name;
+                const auto selectedFeature = m_settingsMap[m_selectedFeature].category->name;
 
-            static_cast<TextInput*>(input)->setPlaceholder("Search Keybinds...");
+                static_cast<TextInput*>(input)->setPlaceholder("Search Keybinds...");
 
-            if (selectedFeature == "General") {
-                label->setString("Keybinds");
+                if (selectedFeature == "General") {
+                    label->setString("Keybinds");
 
-                return;
-            }
+                    return;
+                }
 
-            label->setString(fmt::format("{} Keybinds", selectedFeature).c_str());
+                label->setString(fmt::format("{} Keybinds", selectedFeature).c_str());
 
-            if (auto resetButton = bottomMenu->getChildByType<Button>(1)) {
-                Setup(resetButton)
-                    .size(CCSizeZero)
-                    .hide();
-                static_cast<ButtonSprite*>(resetButton->getDisplayNode())->setOpacity(0);
-            }
+                if (auto resetButton = bottomMenu->getChildByType<Button>(1)) {
+                    Setup(resetButton)
+                        .size(CCSizeZero)
+                        .hide();
+                    static_cast<ButtonSprite*>(resetButton->getDisplayNode())->setOpacity(0);
+                }
 
-            struct SettingNode {
-                CCNode* self = nullptr;
-                Toggler* toggler = nullptr;
-                Label* label = nullptr;
-            };
-            std::vector<SettingNode> titleNodes;
-            
-            for (auto child : content->getChildrenExt()) {
-                if (auto menu = child->getChildByType<CCMenu>(1); menu && menu->getChildrenCount() == 1) {
-                    if (auto toggler = menu->getChildByType<Toggler>()) {
-                        if (auto label = child->getChildByType<CCMenu>()->getChildByType<Label>(); label && label->getFont()->getFontFile() == Font::Gold) {
-                            titleNodes.emplace_back(child, toggler, label);
+                struct SettingNode {
+                    CCNode* self = nullptr;
+                    Toggler* toggler = nullptr;
+                    Label* label = nullptr;
+                };
+                std::vector<SettingNode> titleNodes;
+                
+                for (auto child : content->getChildrenExt()) {
+                    if (auto menu = child->getChildByType<CCMenu>(1); menu && menu->getChildrenCount() == 1) {
+                        if (auto toggler = menu->getChildByType<Toggler>()) {
+                            if (auto label = child->getChildByType<CCMenu>()->getChildByType<Label>(); label && label->getFont()->getFontFile() == Font::Gold) {
+                                titleNodes.emplace_back(child, toggler, label);
+                            }
                         }
                     }
                 }
-            }
 
-            for (const auto& node : titleNodes) {
-                const auto feature = node.label->getString();
+                for (const auto& node : titleNodes) {
+                    const auto feature = node.label->getString();
 
-                node.self->setContentHeight(0.0f);
-                for (auto child : node.self->getChildrenExt()) {
-                    child->setVisible(false);
+                    node.self->setContentHeight(0.0f);
+                    for (auto child : node.self->getChildrenExt()) {
+                        child->setVisible(false);
+                    }
+
+                    if (selectedFeature != feature) {
+                        node.toggler->activate();
+                    }
+
+                    node.toggler->setVisible(false);
                 }
-
-                if (selectedFeature != feature) {
-                    node.toggler->activate();
-                }
-
-                node.toggler->setVisible(false);
-            }
         })
             .id("keybinds-button"_spr)
-            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE)
-            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Open keybinds"));
+            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Open keybinds"))
+            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE);
 
         m_resetAllButton = ui::button(ui::buttonBG("Reset All"), [this] (auto) {
-            geode::createQuickPopup(
-                "Reset All",
-                "are u sureeeee u wanna reset all settings, no taksies backsies",
-                "Nvm", "Yes !",
-                [this] (FLAlertLayer*, bool btn2) {
-                    if (!btn2) {
-                        return;
-                    }
+                geode::createQuickPopup(
+                    "Reset All",
+                    "are u sureeeee u wanna reset all settings, no taksies backsies",
+                    "Nvm", "Yes !",
+                    [this] (FLAlertLayer*, bool btn2) {
+                        if (!btn2) {
+                            return;
+                        }
 
-                    for (auto& button : m_settingsMap[m_selectedFeature].buttons) {
-                        button->resetSetting();
-                    }
-                },
-                true, true
-            );
+                        for (auto& button : m_settingsMap[m_selectedFeature].buttons) {
+                            button->resetSetting();
+                        }
+                    },
+                    true, true
+                );
         })
             .id("reset-all-button"_spr)
-            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE)
-            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Reset all settings"));
+            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Reset all settings"))
+            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE);
 
         m_incompatWarningButton = ui::button(
             ui::dummy(ui::row()
@@ -290,6 +290,10 @@ namespace sillyedit::settings {
             if (const auto pos = name.find("Title"); pos != std::string::npos) {
                 name.erase(name.find("Title"));
 
+                auto label = *ui::label(name, Font::Gold)
+                    .scaleHeightToFit(TITLE_LABEL_HEIGHT)
+                    .anchor(Anchor::Left);
+
                 ui::dummy(ui::row()
                     .alignment(AxisAlignment::Center)
                     .gap(FEATURE_LABEL_ICON_GAP)
@@ -301,11 +305,11 @@ namespace sillyedit::settings {
                     .height(TITLE_LABEL_HEIGHT)
                     .anchor(Anchor::Left)
                     .children(
-                        ui::label(name, Font::Gold)
-                            .scaleHeightToFit(TITLE_LABEL_HEIGHT)
-                            .anchor(Anchor::Left)
+                        label
                     )
                     .parent(m_featuresScroll);
+
+                m_titles.push_back(label);
 
                 continue;
             }
@@ -381,8 +385,8 @@ namespace sillyedit::settings {
             this->onClose(m_closeBtn);
         })
             .id("close-button"_spr)
-            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
             .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING / 2, POPUP_OFFSET + PADDING / 2)
+            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("I should add commiting settings icl"));
 
         auto searchSpacer = *ui::frame("edit_vLine_001.png")
@@ -439,7 +443,6 @@ namespace sillyedit::settings {
 
         m_floatingMenuBackground = Setup(CCLayerColor::create())
             .id("floating-menu-background"_spr)
-            .opacity(150)
             .size(ui::w(m_topBar) - ui::w(m_sideBar), FLOATING_MENU_BUTTON_SIZE + PADDING / 2)
             .layout(ui::anchor())
             .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET, POPUP_OFFSET)
@@ -741,11 +744,25 @@ namespace sillyedit::settings {
         m_searchInput->getPlaceholderLabel()->setFont(m_theme.mainFont);
 
         m_searchIndexLabel->setFont(m_theme.secondaryFont);
+        Setup(m_searchIndexLabel).scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE);
 
-        static_cast<ButtonBackgroundSprite*>(m_closeButton->getDisplayNode())->setFont(m_theme.secondaryFont);
+        Setup(static_cast<ButtonBackgroundSprite*>(m_closeButton->getDisplayNode()))
+            .font(m_theme.secondaryFont)
+            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE);
+        m_closeButton->setContentWidth(ui::sw(m_closeButton->getDisplayNode()));
 
-        static_cast<ButtonBackgroundSprite*>(m_keybindsButton->getDisplayNode())->setFont(m_theme.secondaryFont);
-        static_cast<ButtonBackgroundSprite*>(m_resetAllButton->getDisplayNode())->setFont(m_theme.secondaryFont);
+        m_closeButton->updateLayout();
+
+        Setup(static_cast<ButtonBackgroundSprite*>(m_keybindsButton->getDisplayNode()))
+            .font(m_theme.secondaryFont)
+            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE);
+        m_keybindsButton->setContentWidth(ui::sw(m_keybindsButton->getDisplayNode()));
+        Setup(static_cast<ButtonBackgroundSprite*>(m_resetAllButton->getDisplayNode()))
+            .font(m_theme.secondaryFont)
+            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE);
+        m_resetAllButton->setContentWidth(ui::sw(m_resetAllButton->getDisplayNode()));
+
+        m_resetAllButton->getParent()->updateLayout();
 
         this->updateSettingLabels(true);
     }
@@ -755,22 +772,19 @@ namespace sillyedit::settings {
                 button->getLabel()->setColor(m_unmatchedSettings.contains(button) ? m_theme.unmatchedSettingColor : m_theme.textColor);
 
                 if (updateTheme) {
-                    button->getLabel()->setFont(m_theme.mainFont);
-
-                    if (auto current = static_cast<TextInput*>(button->getChildByID("input"_spr))) {
-                        current->getContentLabel()->setFont(m_theme.mainFont);
-                        current->getPlaceholderLabel()->setFont(m_theme.mainFont);
-                    }
-                    if (auto current = static_cast<Label*>(button->getChildByID("current-label"_spr))) {
-                        current->setFont(m_theme.enumFont);
-                    }
+                    button->updateFont(m_theme.mainFont, m_theme.enumFont);
                 }
             }
 
-            // kinda stretching what this function is for but wtv
-
             if (updateTheme) {
                 static_cast<Label*>(tuple.featureButton->getDisplayNode())->setFont(m_theme.mainFont);
+            }
+        }
+
+        if (updateTheme) {
+            for (auto title : m_titles) {
+                title->setFont(m_theme.secondaryFont);
+                Setup(title).scaleHeightToFit(TITLE_LABEL_HEIGHT);
             }
         }
     }
