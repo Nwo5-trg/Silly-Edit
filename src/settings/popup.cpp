@@ -48,7 +48,7 @@ namespace sillyedit::settings {
             .scaleHeightToFit(VERSION_LABEL_HEIGHT)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Is it \"sillyedit\" or \"SillyEdit\" (idk !)"));
 
-        m_keybindsButton = ui::button(ButtonSprite::create("Open Keybinds"), [this] (auto) {
+        m_keybindsButton = ui::button(ui::buttonBG("Open Keybinds"), [this] (auto) {
             auto popup = geode::openSettingsPopup(Mod::get(), sillyedit::settings::popupTheme != "Geode");
 
             if (!popup) {
@@ -119,6 +119,27 @@ namespace sillyedit::settings {
             .scaleHeightToFit(TOP_BAR_BUTTON_SIZE)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Open keybinds"));
 
+        m_resetAllButton = ui::button(ui::buttonBG("Reset All"), [this] (auto) {
+            geode::createQuickPopup(
+                "Reset All",
+                "are u sureeeee u wanna reset all settings, no taksies backsies",
+                "Nvm", "Yes !",
+                [this] (FLAlertLayer*, bool btn2) {
+                    if (!btn2) {
+                        return;
+                    }
+
+                    for (auto& button : m_settingsMap[m_selectedFeature].buttons) {
+                        button->resetSetting();
+                    }
+                },
+                true, true
+            );
+        })
+            .id("reset-all-button"_spr)
+            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE)
+            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Reset all settings"));
+
         m_incompatWarningButton = ui::button(
             ui::dummy(ui::row()
                 .alignment(AxisAlignment::Start)
@@ -171,26 +192,7 @@ namespace sillyedit::settings {
                     .height(TOP_BAR_BUTTON_SIZE)
                     .children(
                         m_keybindsButton,
-                        ui::button(ui::buttonBG("Reset All", Font::Gold), [this] (auto) {
-                            geode::createQuickPopup(
-                                "Reset All",
-                                "are u sureeeee u wanna reset all settings, no taksies backsies",
-                                "Nvm", "Yes !",
-                                [this] (FLAlertLayer*, bool btn2) {
-                                    if (!btn2) {
-                                        return;
-                                    }
-
-                                    for (auto& button : m_settingsMap[m_selectedFeature].buttons) {
-                                        button->resetSetting();
-                                    }
-                                },
-                                true, true
-                            );
-                        })
-                            .id("reset-all-button"_spr)
-                            .scaleHeightToFit(TOP_BAR_BUTTON_SIZE)
-                            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Reset all settings")),
+                        m_resetAllButton,
                         ui::circleButtonFrame(resources::frame::FOLDER, [] (auto) {
                             file::openFolder(Mod::get()->getConfigDir());
                         })
@@ -375,6 +377,14 @@ namespace sillyedit::settings {
             .order(1)
             .parent(m_settingsScroll);
 
+        m_closeButton = ui::button(ui::buttonBG("Close"), [this] (auto) {
+            this->onClose(m_closeBtn);
+        })
+            .id("close-button"_spr)
+            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
+            .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING / 2, POPUP_OFFSET + PADDING / 2)
+            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("I should add commiting settings icl"));
+
         auto searchSpacer = *ui::frame("edit_vLine_001.png")
             .id("search-spacer"_spr)
             .stretchToFit(1.0f, FLOATING_MENU_BUTTON_SIZE)
@@ -410,7 +420,7 @@ namespace sillyedit::settings {
             m_currentSearch = str;
             
             this->updateCurrentSearch();
-        })
+        }, Font::Default)
             .id("search-input"_spr)
             .hide();
 
@@ -445,13 +455,7 @@ namespace sillyedit::settings {
                     .order(10)
                     .layoutAnchor(geode::Anchor::Right).layoutAnchorOffsetX(-PADDING / 2)
                     .children(
-                        ui::button(ButtonSprite::create("Close"), [this] (auto) {
-                            this->onClose(m_closeBtn);
-                        })
-                            .id("close-button"_spr)
-                            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
-                            .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING / 2, POPUP_OFFSET + PADDING / 2)
-                            .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("I should add commiting settings icl")),
+                        m_closeButton,
                         ui::circleButtonFrame(resources::frame::SEARCH, [this] (auto) {
                             if (m_searchInput->isVisible()) {
                                 for (auto node : m_searchNodes) {
@@ -558,7 +562,7 @@ namespace sillyedit::settings {
             m_settingsScroll->addChild(button);
         }
 
-        this->updateSettingLabels();
+        this->updateSettingLabels(false);
 
         m_settingsScroll->getContentLayer()->updateLayout();
         // dont even fucking question it
@@ -582,11 +586,11 @@ namespace sillyedit::settings {
         m_incompatWarningButton->getParent()->updateLayout();
 
         if (ModSettingsManager::from(Mod::get())->get(m_settingsMap[m_selectedFeature].category->name).get()) {
-            static_cast<ButtonSprite*>(m_keybindsButton->getDisplayNode())->setColor(Col::White);
+            static_cast<ButtonBackgroundSprite*>(m_keybindsButton->getDisplayNode())->setColor(Col::White);
             m_keybindsButton->setEnabled(true);
         }
         else {
-            static_cast<ButtonSprite*>(m_keybindsButton->getDisplayNode())->setColor(Col::Gray);
+            static_cast<ButtonBackgroundSprite*>(m_keybindsButton->getDisplayNode())->setColor(Col::Gray);
             m_keybindsButton->setEnabled(false);
         }
     }
@@ -704,6 +708,10 @@ namespace sillyedit::settings {
         else {
             m_theme = THEME_MAP[sillyedit::settings::popupTheme.get()];
         }
+
+        m_theme.mainFont = fmt::format("{}{}.fnt", sillyedit::settings::mainFont.get().starts_with("silly") ? ""_spr : "", sillyedit::settings::mainFont.get()),
+        m_theme.secondaryFont = fmt::format("{}{}.fnt", sillyedit::settings::secondaryFont.get().starts_with("silly") ? ""_spr : "", sillyedit::settings::secondaryFont.get()),
+        m_theme.enumFont = fmt::format("{}{}.fnt", sillyedit::settings::enumFont.get().starts_with("silly") ? ""_spr : "", sillyedit::settings::enumFont.get()),
         
         Setup(m_background)
             .color(color_cast<ccColor3B>(m_theme.background))
@@ -729,12 +737,40 @@ namespace sillyedit::settings {
             .color(color_cast<ccColor3B>(m_theme.floatingMenuBackground))
             .opacity(m_theme.floatingMenuBackground.a);
 
-        this->updateSettingLabels();
+        m_searchInput->getContentLabel()->setFont(m_theme.mainFont);
+        m_searchInput->getPlaceholderLabel()->setFont(m_theme.mainFont);
+
+        m_searchIndexLabel->setFont(m_theme.secondaryFont);
+
+        static_cast<ButtonBackgroundSprite*>(m_closeButton->getDisplayNode())->setFont(m_theme.secondaryFont);
+
+        static_cast<ButtonBackgroundSprite*>(m_keybindsButton->getDisplayNode())->setFont(m_theme.secondaryFont);
+        static_cast<ButtonBackgroundSprite*>(m_resetAllButton->getDisplayNode())->setFont(m_theme.secondaryFont);
+
+        this->updateSettingLabels(true);
     }
-    void SettingsPopup::updateSettingLabels() {
+    void SettingsPopup::updateSettingLabels(bool updateTheme) {
         for (const auto& [_, tuple] : m_settingsMap) {
             for (auto button : tuple.buttons) {
                 button->getLabel()->setColor(m_unmatchedSettings.contains(button) ? m_theme.unmatchedSettingColor : m_theme.textColor);
+
+                if (updateTheme) {
+                    button->getLabel()->setFont(m_theme.mainFont);
+
+                    if (auto current = static_cast<TextInput*>(button->getChildByID("input"_spr))) {
+                        current->getContentLabel()->setFont(m_theme.mainFont);
+                        current->getPlaceholderLabel()->setFont(m_theme.mainFont);
+                    }
+                    if (auto current = static_cast<Label*>(button->getChildByID("current-label"_spr))) {
+                        current->setFont(m_theme.enumFont);
+                    }
+                }
+            }
+
+            // kinda stretching what this function is for but wtv
+
+            if (updateTheme) {
+                static_cast<Label*>(tuple.featureButton->getDisplayNode())->setFont(m_theme.mainFont);
             }
         }
     }

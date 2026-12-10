@@ -89,6 +89,6 @@ namespace BetterScale {
         "Lock Control Size", feature, false, "treats control size as a static scale that doesnt change with zoom"
     };
     inline Setting<float> controlOffset{
-        "Control Offset", feature, 20.0f, "y offset from default control position"
+        "Control Offset", feature, 40.0f, "y offset from default control position"
     };
 }

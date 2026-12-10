@@ -25,6 +25,15 @@ namespace sillyedit::settings {
     inline Setting<int> settingsBackground{
         "Custom Background", FeatureEnum::Popup, 2, {1, 59}, "can be any in game background (0-59)"
     };
+    inline Setting<std::string> mainFont{
+        "Main Font", FeatureEnum::Popup, "bigFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyGoldFont"}
+    };
+    inline Setting<std::string> secondaryFont{
+        "Secondary Font", FeatureEnum::Popup, "goldFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyGoldFont"}
+    };
+    inline Setting<std::string> enumFont{
+        "Enum Font", FeatureEnum::Popup, "goldFont", {"bigFont", "goldFont", "chatFont", "sillyFont", "sillyGoldFont"}
+    };
     inline Setting<std::string> popupTheme{
         "Popup Theme", FeatureEnum::Popup, "Default", {"Default", "Alt", "Geode", "Catpuccin", "Custom"},
     };
@@ -50,6 +59,6 @@ namespace sillyedit::settings {
         "Unmatched Setting Color", FeatureEnum::Popup, {100, 100, 100}, "color feature buttons/setting labels are set to when they are unmatched by search, set \"Popup Theme\" to custom to use"
     };
     inline Setting<float> unmatchedSelectedFeatureDarkness{
-        "Unmatched Selected Feature Value", FeatureEnum::Popup, 0.5f, {0.0f, 1.0f}, "value (brightness) of chroma effect on feature button when an unmatched feature is currently selected , set \"Popup Theme\" to custom to use"
+        "Unmatched Selected Feature Value", FeatureEnum::Popup, 0.5f, {0.0f, 1.0f}, "value (brightness) of chroma effect on feature button when an unmatched feature is currently selected, set \"Popup Theme\" to custom to use"
     };
 }

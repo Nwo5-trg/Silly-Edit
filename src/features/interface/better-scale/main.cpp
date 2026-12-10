@@ -345,7 +345,7 @@ namespace BetterScale {
             if (!sillyedit::utils::getTinkerSetting<bool>("ImprovedControls-scale-with-zoom").value_or(false)) {
                 Setup(control)
                     .scale(BetterScale::controlSize / zoom)
-                    .pos(selection::center() + CCPoint{0.0f, BetterScale::controlOffset / zoom});
+                    .pos(selection::center() + CCPoint{0.0f, BetterScale::controlOffset});
             }
 
             control->updateCustomNodes();

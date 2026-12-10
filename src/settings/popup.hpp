@@ -21,6 +21,10 @@ namespace sillyedit::settings {
             cocos2d::ccColor3B textColor;
             cocos2d::ccColor3B unmatchedSettingColor;
             float unmatchedSelectedFeatureDarkness;
+
+            std::string mainFont;
+            std::string secondaryFont;
+            std::string enumFont;
         } m_theme;
 
         cocos2d::CCSprite* m_background = nullptr;
@@ -34,6 +38,7 @@ namespace sillyedit::settings {
 
         geode::Label* m_versionLabel = nullptr;
         geode::Button* m_keybindsButton = nullptr;
+        geode::Button* m_resetAllButton = nullptr;
 
         geode::Button* m_incompatWarningButton = nullptr;
 
@@ -54,6 +59,8 @@ namespace sillyedit::settings {
         geode::utils::StringMap<SettingReload> m_reloadSettingsActivated;
 
         std::string m_selectedFeature = "General";
+
+        geode::Button* m_closeButton = nullptr;
 
         std::string m_currentSearch;
         int m_searchIndex = 0;
@@ -100,7 +107,7 @@ namespace sillyedit::settings {
         void updateCurrentSearch();
 
         void updateTheme();
-        void updateSettingLabels();
+        void updateSettingLabels(bool updateTheme);
 
     public:
         void toggleSettingsDrag(bool enable);

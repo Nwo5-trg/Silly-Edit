@@ -90,7 +90,8 @@ namespace sillyedit::settings {
         }
 
         m_input = ui::input(
-            INPUT_SIZE.width - INPUT_PADDING, INPUT_SIZE.height * (2.0f / 3.0f) - INPUT_PADDING, std::nullopt
+            INPUT_SIZE.width - INPUT_PADDING, INPUT_SIZE.height * (2.0f / 3.0f) - INPUT_PADDING,
+            std::nullopt, {}, Font::Default
         )
             .id("input"_spr)
             .pos(CCPoint{})
@@ -293,17 +294,18 @@ namespace sillyedit::settings {
 
         m_inputMenu->setPosition(CCPoint{});
 
-        m_slider = Setup(SliderNode::create(nullptr, true))
-            .id("input"_spr)
-            .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f) - SLIDER_OFFSET)
-            .scaleWidthToFit(SIZE.width * (3.0f/4.0f) - PADDING)
-            .callback([this] (auto, auto) {
+        m_slider = Setup(
+                SliderNode::create([this] (auto, auto) {
                 auto setting = this->setting<T>();
 
                 this->set<T>(std::clamp<int>(m_slider->getPercent() * 255, 0, 255));
 
                 this->updateVisuals();
-            })
+            }, true)
+        )
+            .id("input"_spr)
+            .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f) - SLIDER_OFFSET)
+            .scaleWidthToFit(SIZE.width * (3.0f/4.0f) - PADDING)
             .callbackSelect([this] (auto, auto) {
                 if (auto popup = static_cast<SettingsPopup*>(CCDirector::get()->getRunningScene()->getChildByID("settings-popup"_spr))) {
                     popup->toggleSettingsDrag(false);
@@ -365,11 +367,9 @@ namespace sillyedit::settings {
         m_inputMenu->setPosition(CCPoint{});
 
         m_input = ui::input(
-            SIZE.width - PADDING, SIZE.height / 2 - PADDING / 2, std::nullopt
-        )
-            .id("input"_spr)
-            .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f))
-            .callback([this] (const std::string& str) {
+            SIZE.width - PADDING, SIZE.height / 2 - PADDING / 2,
+            std::nullopt,
+            [this] (const std::string& str) {
                 auto setting = this->setting<T>();
 
                 if (str.empty()) {
@@ -381,7 +381,11 @@ namespace sillyedit::settings {
                 else {
                     this->set<T>(str);
                 }
-            })
+            },
+            Font::Default
+        )
+            .id("input"_spr)
+            .pos(SIZE.width / 2, SIZE.height * (3.0f/4.0f))
             .filter(CommonFilter::Any)
             .placeholder(setting->getDefault())
             .string(setting->get())
