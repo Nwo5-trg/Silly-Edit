@@ -54,11 +54,11 @@ class $modify(SettingsEditorPauseLayer, EditorPauseLayer) {
             ui::sprite(
                 fmt::format(
                     "settings-button-{}.png"_spr, 
-                    string::toLower(sillyedit::settings::settingsButtonTexture)
+                    string::toLower(sillyedit::settings::logoTexture)
                 )
             ),
             "Sillyedit",
-            Font::BigFont,
+            "sillyFont.fnt"_spr,
             sillyedit::settings::boringSettingsButtonBG ? "boring-settings-button-background.png"_spr : "settings-button-background.png"_spr
         )
             // yoinked from tinker

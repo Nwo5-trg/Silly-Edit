@@ -65,7 +65,8 @@
             ]
         },
         "files": [
-            "resources/group-label-shenanigans/*.json"
+            "resources/group-label-shenanigans/*.json",
+            "resources/*.fnt"
         ]
     },
     "settings": {

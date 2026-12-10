@@ -10,8 +10,8 @@ namespace sillyedit::settings {
     inline Setting<bool> showSettingsButton{
         "Show Settings Button", FeatureEnum::General, true, SettingReload::Pause, "show settings button in editor pause menu"
     };
-    inline Setting<std::string> settingsButtonTexture{
-        "Settings Button Texture", FeatureEnum::General, "Rainbow", {"Rainbow", "Bi", "Enby", "Femboy", "Gay", "Genderqueer", "Intersex", "Pan", "Trans", "Ery", "Soggy"}, SettingReload::Pause
+    inline Setting<std::string> logoTexture{
+        "Logo Texture", FeatureEnum::General, "Rainbow", {"Rainbow", "Bi", "Enby", "Femboy", "Gay", "Genderqueer", "Intersex", "Pan", "Trans", "Ery", "Soggy"}, SettingReload::Pause
     };
     inline Setting<bool> boringSettingsButtonBG{
         "Boring Settings Button BG", FeatureEnum::General, false, SettingReload::Pause, "a while ago someone amde a good point that forcing pride mod icons might not be a wise idea in some countries so if u dont want rainbow here"
