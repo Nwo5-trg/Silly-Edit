@@ -9,6 +9,7 @@ namespace EasingPreview {
         void onClose(cocos2d::CCObject* sender);
         void createEasingControls(cocos2d::CCPoint position, float scale, int page, int group);
         void createCustomEasingControls(std::string text, cocos2d::CCPoint position, float scale, int typeProperty, int rateProperty, int page, int group);
+        void addEasePreviewButton(cocos2d::CCLabelBMFont* p0, float p1, int p2, int p3, int p4, int p5);
     };
 
     class $setting_category("easing-preview-logo.png"_spr, "Click easing label");

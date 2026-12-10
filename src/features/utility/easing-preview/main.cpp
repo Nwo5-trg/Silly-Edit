@@ -29,6 +29,12 @@ static Button* setupEasingPopupButton(CCLabelBMFont* label, SetupTriggerPopup* p
 }
 
 namespace EasingPreview {
+    void SetupTriggerPopup::addEasePreviewButton(cocos2d::CCLabelBMFont* p0, float p1, int p2, int p3, int p4, int p5) {
+        if (!EasingPreview::enabled() || !EasingPreview::removeRobtopPreviewButton) {
+            GD::SetupTriggerPopup::addEasePreviewButton(p0, p1, p2, p3, p4, p5);
+        }
+    }
+
     void SetupTriggerPopup::onClose(CCObject* sender) {
         GD::SetupTriggerPopup::onClose(sender);
 

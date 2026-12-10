@@ -27,17 +27,17 @@ namespace CM {
 
     class $setting_category("context-menu-logo.png"_spr, "(WIP) Right click on object(s) for a configurable context menu :3");
 
-    inline Setting<bool> selectOnClick{
-        "Select On Click", feature, true, "when right clicking on an unselected object, select it instead of the static menu showing"
-    };
     inline Setting<float> scaleMultiplier{
         "Scale Multiplier", feature, 1.0f
     };
-    inline Setting<bool> scrollAway{
-        "Scroll Away", feature, false, "instead of blocking scrolling when context menu is showing, close context menu when scroll is attempted"
-    };
     inline Setting<OpacityType> opacity{
         "Opacity", feature, 150
+    };
+    inline Setting<bool> selectOnClick{
+        "Select On Click", feature, true, "when right clicking on an unselected object, select it instead of the static menu showing"
+    };
+    inline Setting<bool> scrollAway{
+        "Scroll Away", feature, false, "instead of blocking scrolling when context menu is showing, close context menu when scroll is attempted"
     };
     inline Setting<ModifierType> specialModifier{
         "Special Modifier", feature, ModifierType::Shift, "e.g. changes copy to copy special, scale to scale xy"
