@@ -8,6 +8,11 @@
 
 namespace BetterEditMenu {
     class $feature(BetterEditMenu) {
+        void setup() override {
+            m_data.incompatMods = TINKER_EDIT_ID;
+            m_data.incompatMessage = "overrides tinkers";
+        }
+
         void onEditor() override;
         void onUpdate() override;
         void onToggled(bool enabled) override;

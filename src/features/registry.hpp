@@ -22,11 +22,13 @@
         FEATURE(BetterLayers) \
         FEATURE(IconTweaks) \
         FEATURE(BetterEditMenu) \
+        FEATURE(HideStuff) \
     TITLE(Utility) \
         FEATURE(DefaultObjectOptions) \
         FEATURE(SelectionUtils) \
         FEATURE(EasingPreview) \
         FEATURE(SetupStartpos) \
+        FEATURE(BetterFindObject) \
         FEATURE(ScrollGroups) \
     TITLE(Overlay) \
         FEATURE(TriggerIndicators) \

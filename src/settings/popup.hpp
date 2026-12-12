@@ -171,6 +171,9 @@ R"(tyyyy <cr>\<3</c> !
 ### DasshuDev
 - copy particle string idea
 - testing windows/better edit
+
+#### Rue
+- some icons
 )";
     };
 }

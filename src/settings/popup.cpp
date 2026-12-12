@@ -58,9 +58,8 @@ namespace sillyedit::settings {
                 auto content = popup->getChildByIDRecursive("content-layer");
                 auto input = popup->getChildByIDRecursive("search-input");
                 auto label = popup->m_mainLayer->getChildByType<Label>();
-                auto bottomMenu = popup->m_mainLayer->getChildByType<CCMenu>();
 
-                if (!content || !input || !label || !bottomMenu) {
+                if (!content || !input || !label) {
                     return;
                 }
 
@@ -76,7 +75,7 @@ namespace sillyedit::settings {
 
                 label->setString(fmt::format("{} Keybinds", selectedFeature).c_str());
 
-                if (auto resetButton = bottomMenu->getChildByType<Button>(1)) {
+                if (auto resetButton = *Query(popup->m_mainLayer).byID<Button>("reset-settings-button")) {
                     Setup(resetButton)
                         .size(CCSizeZero)
                         .hide();
@@ -91,11 +90,9 @@ namespace sillyedit::settings {
                 std::vector<SettingNode> titleNodes;
                 
                 for (auto child : content->getChildrenExt()) {
-                    if (auto menu = child->getChildByType<CCMenu>(1); menu && menu->getChildrenCount() == 1) {
-                        if (auto toggler = menu->getChildByType<Toggler>()) {
-                            if (auto label = child->getChildByType<CCMenu>()->getChildByType<Label>(); label && label->getFont()->getFontFile() == Font::Gold) {
-                                titleNodes.emplace_back(child, toggler, label);
-                            }
+                    if (auto toggler = *Query(child).byID<Toggler>("collapse-toggler")) {
+                        if (auto label = *Query(child).byID("name-menu").byID<Label>("setting-name-label"); label && label->getFont()->getFontFile() == Font::Gold) {
+                            titleNodes.emplace_back(child, toggler, label);
                         }
                     }
                 }

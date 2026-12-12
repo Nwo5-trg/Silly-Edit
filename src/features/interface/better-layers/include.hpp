@@ -2,12 +2,18 @@
 
 #include <Geode/modify/EditorUI.hpp>
 #include <feature/include.hpp>
-#include "Geode/ui/Toggler.hpp"
+#include <Geode/ui/Toggler.hpp>
+#include <utils/include.hpp>
 #include "utils.hpp"
 #include "shared.hpp"
 
 namespace BetterLayers {
     class $feature(BetterLayers) {
+        void setup() override {
+            m_data.incompatMods = TINKER_EDIT_ID;
+            m_data.incompatMessage = "overrides tinkers z layer input";
+        }
+
         void onEditor() override;
         void onUpdate() override;
         void onToggled(bool enabled) override;

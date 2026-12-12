@@ -8,11 +8,12 @@
 - trigger id search
 - some dependencies
 - keybind info to contributing.md
-- moved some hackier stuff to a new "Shenanigans" feature
+- moved some hackier stuff to a new shenanigans feature
+- better find object feature
+- hide stuff feature
 - a couple things to better fit into 2.2091
 - more customization for context menu (it has nearly 70 settings now mayb i should come up with a better system for this)
 - custom fonts for setting menu (kmskmskmskmskmskmskms)
-
 **Changed**
 
 - renamed object tab icons to icon tweaks and added some new features
@@ -29,6 +30,7 @@
 **Removed**
 
 - hide ui feature
+- text object utils feature
 - some dependencies
 
 **Internal**

@@ -1,10 +1,9 @@
 #pragma once
 
 #include <Geode/modify/EditorUI.hpp>
-#include <Geode/modify/LevelEditorLayer.hpp>
 #include <feature/include.hpp>
 
-namespace NAME {
+namespace HideStuff {
     class $feature(NAME) {
         void onEditor() override;
     } feature;

@@ -50,8 +50,6 @@ when fill is triggered, the following conditions are checked, and objects are fi
 
 have your current zoom displayed at the top of the screen, and also input whatever zoom you want
 
-this feature also provides keybinds for zooming in and out and a constrain editor position bypass (bypass off by default)
-
 #### Context Menu
 > ![🖥️](nwo5.sillyedit/server-icon.png?scale=0.15) <cd>desktop only</c>
 
@@ -114,18 +112,27 @@ every layer can now:
 click the settings cog in the layer menu to change settings for the current layer, config saves per level !
 
 #### Icon Tweaks
-makes object tab icons prettier :3 (and some others icons too)
+makes object tab icons prettier :3
+
+and also
+- hide ui better edit textures
+- more consistent textures for death markers in view tab (ty alpha)
 
 #### Better Edit Menu
-> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>open to feedback, design might not be final</c>
+> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>overrides tinker</c>
 
-> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>if enabled will force legacymovemenu on, sorry not sorry</c>
+> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>open to feedback, design might not be final</c>
 
 my take on the edit menu
 
 movement and rotation are unified into one set of buttons, amount can be inputted or pasted with shortcut buttons
 
 additionally, scale can be locked, and flip x/y is also under movement input
+
+#### Hide Stuff
+> ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>disabled by default</c>
+
+hide pretty much every button in the editor if u want
 
 ### Utility
 #### Default Object Options
@@ -141,8 +148,6 @@ create a json according to [this template](https://github.com/Nwo5-trg/Silly-Edi
 a handful of little selection tweaks !
 - custom grid snap size with a preview of snap position
 - custom select color and selection box (with chroma :3)
-- clicking an object while other objects are selected, deselects all other than the object clicked (disabled by default)
-- clicking on empty space deselects all objects (disabled by default)
 
 #### Easing Preview
 > ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>will **not** be removed in the next gd update, instead, it will be reworked slightly</c>
@@ -158,10 +163,8 @@ the popup has 2 modes, animated and graph
 
 place start positions try and guess speed/gamemode/etc... on place
 
-#### Text Object Utils
-hacky utils to make adding newlines to text easier
-
-also includes kerning input and copy/paste buttons for text
+#### Better Find Object
+find objects by more critera (like trigger target groups) and also clustering and stuff
 
 #### Scroll Groups
 > ![🖥️](nwo5.sillyedit/server-icon.png?scale=0.15) <cd>desktop only</c>
@@ -213,6 +216,10 @@ faded preview of object at your cursor before you place it
 
 some hackier features that some ppl may or may not like
 
+- clicking an object while other objects are selected, deselects all other than the object clicked
+- clicking on empty space deselects all objects
+- double click object to edit object (shift double click to edit group)
+
 #### Silly Keybinds
 random keybinds for the editor that dont really have anything to do with other features
 
@@ -220,8 +227,6 @@ right now these are the keybinds included:
 - `n` - toggle ignore damage
 - `j` - toggle object invisible (if you use alpha group, check out general setting "invisible with group")
 - `ctrl+r` - restart playtest
-- `z` - scale control
-- `x` - scale xy control
 
 #### Editor Time
 show a label with how much time youve spent in the editor (kinda like the fps label)
@@ -302,3 +307,6 @@ the ***template button** is located in `level settings > level options` (the pop
 #### DasshuDev
 - copy particle string idea
 - testing windows/better edit
+
+#### Rue
+- some icons

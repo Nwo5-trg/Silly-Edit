@@ -26,22 +26,47 @@ namespace Shenanigans {
         auto self = editor::ui<Shenanigans::EditorUI>();
         auto fields = self->m_fields.self();
 
-        self->addEventListener(alpha::editor_touch::events::HandleTap(), [self] (cocos2d::CCTouch*& touch, bool&, bool&, float& distance) {
-            if (!Shenanigans::enabled() || self->m_swipeSelected || distance >= 20.0f || (self->m_snapObject && self->m_editingObject)) {
+        self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
+            if (touch->getButton() != MouseInputData::Button::Left) {
                 return;
             }
 
-            const auto trySingleSelect = self->m_selectedMode == 3 
-                && self->m_touchID == -1 
-                && self->m_rotationTouchID == -1 && self->m_scaleTouchID == -1 && self->m_transformTouchID == -1
-                && Shenanigans::alwaysSingleSelect && selection::count() > 1;
-            const auto tryEmptyDeselect = self->m_selectedMode == 3 
-                && self->m_rotationTouchID == -1 && self->m_scaleTouchID == -1 && self->m_transformTouchID == -1
-                && Shenanigans::clickEmptyToDeselect && !selection::empty();
+            auto fields = self->m_fields.self();
+
+            fields->canDoubleClick = false;
+
+            if (!fields->lastClick.has_value()) {
+                fields->lastClick = {asp::Instant::now(), touch->getLocation()};
+
+                return;
+            }
+            else if (fields->lastClick->time.elapsed() <= asp::Duration::fromMillis(500) && fields->lastClick->location.fuzzyEquals(touch->getLocation(), 5.0f)) {
+                fields->canDoubleClick = true;
+            }
+
+            fields->lastClick = std::nullopt;
+        });
+
+        self->addEventListener(alpha::editor_touch::events::HandleTap(), [self] (cocos2d::CCTouch*& touch, bool&, bool&, float& distance) {
+            if (!Shenanigans::enabled() || distance >= 20.0f || (self->m_snapObject && self->m_editingObject)) {
+                return;
+            }
+
+            const auto isNotControlTouch = self->m_rotationTouchID == -1 && self->m_scaleTouchID == -1 && self->m_transformTouchID == -1;
+
+            const auto trySingleSelect = Shenanigans::alwaysSingleSelect
+                && self->m_selectedMode == 3 && self->m_touchID == -1 && isNotControlTouch
+                && selection::count() > 1 && !self->m_swipeSelected;
+            const auto tryEmptyDeselect = Shenanigans::clickEmptyToDeselect
+                && self->m_selectedMode == 3 && isNotControlTouch
+                && !selection::empty() && !self->m_swipeSelected;
+            const auto tryDoubleClick = Shenanigans::doubleClickEdit 
+                && self->m_selectedMode == 3 && isNotControlTouch
+                && !selection::empty() && self->m_fields->canDoubleClick;
 
             const auto world = self->getTouchPoint(touch, nullptr);
 
-            if ((trySingleSelect || tryEmptyDeselect) && !sillyedit::utils::findUITextInputs(world)) {
+            if ((trySingleSelect || tryEmptyDeselect || tryDoubleClick) && !sillyedit::utils::findUITextInputs(world)) {
                 auto objs = editor::layer()->objectsAtPosition(self->m_editorLayer->m_objectLayer->convertToNodeSpace(world));
 
                 if (!objs->count() && tryEmptyDeselect) {
@@ -49,10 +74,20 @@ namespace Shenanigans {
 
                     editor::update(false, true);
                 }
-                else if (objs->count() && trySingleSelect) {
+                else if (objs->count() && trySingleSelect && !tryDoubleClick) {
                     selection::set(static_cast<GameObject*>(objs->firstObject()), true, true, true, true);
                             
                     editor::update();
+                }
+                else if (tryDoubleClick) {
+                    const auto editGroup = Shenanigans::doubleClickEditGroup || (!Shenanigans::doubleClickEditGroup && Shenanigans::doubleClickModifier.down());
+                    
+                    if (editGroup) {
+                        self->m_editGroupBtn->activate();
+                    }
+                    else {
+                        self->m_editObjectBtn->activate();
+                    }
                 }
             }
         }, Priority::Late);

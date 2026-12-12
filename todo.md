@@ -16,7 +16,7 @@
 - multiline text thingy with like justify and stuff
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
-- coding bloopers (images of silly stuff i fucked up)
+- add view tab buttons for trigger indicators
 
 # things i can do whenever
 - hide stuff in editor ui
@@ -33,7 +33,3 @@
 - mayb a better system for "if key down" other than a listener + fields
 - font builder with custom objects (prolly not)
 - instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
-
-# porting to 2.209
-- add view tab buttons for trigger indicators
-- fix keybind popup not rly working

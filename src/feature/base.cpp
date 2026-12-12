@@ -59,7 +59,7 @@ namespace sillyedit::features {
                 return;
             }
 
-            if (setting->name().ends_with(category)) {
+            if (setting->key().ends_with(category)) {
                 this->onSettingChanged(setting->name(), setting);
             }
         });
