@@ -1,3 +1,4 @@
+#include <settings/popup.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
@@ -19,17 +20,57 @@ namespace BetterFindObject {
 
     void FindObjectPopup::onBuildWindowContent() {
         GD::FindObjectPopup::onBuildWindowContent();
+
+        auto fields = m_fields.self();
+
+        fields->title = m_mainLayer->getChildByType<CCLabelBMFont>();
+
+        Setup(m_scrollContentMenu->getChildByTag(1)).moveX(20.0f);
+        Setup(m_scrollContentMenu->getChildByTag(2)).moveX(-20.0f);
+
+        auto select = m_scrollContentMenu->getChildByIndex(0);
+        select->setVisible(false);
+
+        fields->foundObjectsLabel = ui::label()
+            .pos(select)
+            .scaleHeightToFit(ui::sh(select))
+            .parent(m_scrollContentMenu);
     }
     void FindObjectPopup::onFieldEnter() {
-        GD::FindObjectPopup::onFieldEnter();
+        if (!BetterFindObject::enabled()) {
+            return GD::FindObjectPopup::onFieldEnter();
+        }
     }
     void FindObjectPopup::onFindStep(cocos2d::CCObject* sender) {
-        GD::FindObjectPopup::onFindStep(sender);
-    }
-    void FindObjectPopup::onSelect(cocos2d::CCObject* sender) {
-        GD::FindObjectPopup::onSelect(sender);
+        if (!BetterFindObject::enabled()) {
+            return GD::FindObjectPopup::onFindStep(sender);
+        }
+        
+        auto fields = m_fields.self();
+
+        if (fields->foundObjects.empty()) {
+            fields->foundObjectsLabel->setColor(Col::LightRed);
+            fields->foundObjectsLabel->runAction(CCTintTo::create(0.25f, 255, 255, 255));
+
+            return;
+        }
+
+        if (sender->getTag() == 1) {
+            if (--fields->foundObjectIndex < 0) {
+                fields->foundObjectIndex = fields->foundObjects.size() - 1;
+            }
+        }
+        else {
+            if (++fields->foundObjectIndex >= fields->foundObjects.size()) {
+                fields->foundObjectIndex = 0;
+            }
+        }
     }
     void FindObjectPopup::onOptions(cocos2d::CCObject* sender) {
-        GD::FindObjectPopup::onOptions(sender);
+        if (!BetterFindObject::enabled()) {
+            return GD::FindObjectPopup::onOptions(sender);
+        }
+
+        sillyedit::settings::SettingsPopup::create(feature);
     }
 }

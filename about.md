@@ -162,7 +162,11 @@ the popup has 2 modes, animated and graph
 place start positions try and guess speed/gamemode/etc... on place
 
 #### Better Find Object
-find objects by more critera (like trigger target groups) and also clustering and stuff
+find objects by more critera (like trigger target groups)
+
+also includes
+- search for multiple groups at a time
+- clustering
 
 #### Scroll Groups
 > ![🖥️](nwo5.sillyedit/server-icon.png?scale=0.15) <cd>desktop only</c>

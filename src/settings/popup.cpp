@@ -7,7 +7,7 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace sillyedit::settings {
-    bool SettingsPopup::init() {
+    bool SettingsPopup::init(std::optional<std::string> page) {
         if (!Popup::init(SIZE.width, SIZE.height, resources::sprite::EMPTY_BACKGROUND)) {
             return false;
         }
@@ -495,9 +495,15 @@ namespace sillyedit::settings {
             )
             .parent(m_mainLayer);
 
-        m_selectedFeature = sillyedit::settings::saveSettingPage
-            ? Mod::get()->getSavedValue<std::string>("general-settings-page")
-            : "General";
+        if (page.has_value()) {
+            m_selectedFeature = page.value();
+            m_pageInitialized = true;
+        }
+        else {
+            m_selectedFeature = sillyedit::settings::saveSettingPage
+                ? Mod::get()->getSavedValue<std::string>("general-settings-page")
+                : "General";
+        }
 
         this->updateTheme();
         this->updateCurrentFeature();
@@ -549,7 +555,9 @@ namespace sillyedit::settings {
             m_selectedFeature = "General";
         }
 
-        Mod::get()->setSavedValue<std::string>("general-settings-page", m_selectedFeature);
+        if (!m_pageInitialized) {
+            Mod::get()->setSavedValue<std::string>("general-settings-page", m_selectedFeature);
+        }
 
         for (auto node : m_settingsScroll->getContentLayer()->getChildrenExt().toVector()) {
             // so i dont remove the dummy node letting me scroll further
@@ -838,10 +846,10 @@ namespace sillyedit::settings {
         )->show();
     }
 
-    SettingsPopup* SettingsPopup::create() {
+    SettingsPopup* SettingsPopup::create(std::optional<std::string> page) {
         auto ret = new SettingsPopup;
 
-        if (!ret->init()) {
+        if (!ret->init(std::move(page))) {
             delete ret;
             
             return nullptr;
