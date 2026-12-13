@@ -6,7 +6,7 @@ using namespace nwo5::ui::prelude;
 
 namespace BetterFindObject {
     bool EditorWindowPopup::initWindow(EditorUI* editorUI, float width, float height, int windowID, int unused) {
-        if (typeinfo_cast<GD::FindObjectPopup*>(this)) {
+        if (BetterFindObject::enabled() && typeinfo_cast<GD::FindObjectPopup*>(this)) {
             m_minScale = 0.6f;
             m_maxScale = 1.5f;
 

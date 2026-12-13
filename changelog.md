@@ -14,6 +14,7 @@
 - a couple things to better fit into 2.2091
 - more customization for context menu (it has nearly 70 settings now mayb i should come up with a better system for this)
 - custom fonts for setting menu (kmskmskmskmskmskmskms)
+
 **Changed**
 
 - renamed object tab icons to icon tweaks and added some new features

@@ -101,7 +101,7 @@ namespace BetterEditMenu {
                 self->recreateEditButtons();
             });
 
-            self->addEventListener("tab-loaded_event"_spr, alpha::editor_tabs::Tab::TabLoadedEvent(fields->editMenuTab), [self] (alpha::editor_tabs::EditorTab*) {
+            self->addEventListener("tab-loaded_event"_spr, alpha::editor_tabs::Tab::TabLoadedEvent(alpha::editor_tabs::getTab("edit")), [self] (alpha::editor_tabs::EditorTab*) {
                 self->recreateEditButtons();
             });
 
@@ -118,6 +118,10 @@ namespace BetterEditMenu {
             auto editTab = alpha::editor_tabs::getTab("edit");
             fields->editTabHidden = editTab->isHidden();
             editTab->setHidden(true);
+
+            sillyedit::utils::listenToSetting<bool>(self, "tinker-edit-tab"_spr, TINKER_EDIT_ID, "RedesignedEditTab-enabled", [self] (bool on) {
+                self->recreateEditButtons();
+            }, Priority::Late);
         }
         else if (fields->editMenu) {
             alpha::editor_tabs::forceEditButtonWidth(std::nullopt);
@@ -125,6 +129,7 @@ namespace BetterEditMenu {
             self->removeEventListener("update-tab-size-event"_spr);
             self->removeEventListener("tab-loaded_event"_spr);
             self->removeEventListener("tab-loaded_event"_spr);
+            self->removeEventListener("tinker-edit-tab"_spr);
 
             alpha::editor_tabs::getTab("edit")->setHidden(fields->editTabHidden);
 

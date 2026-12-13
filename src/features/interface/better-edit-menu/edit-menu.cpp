@@ -369,7 +369,7 @@ namespace BetterEditMenu {
                 std::invoke(selector, target, sender);
             }))
                 .tag(button->getTag())
-                .scale(BUTTONS_SCROLL_BUTTON_SCALE)
+                .scaleToFit(BUTTONS_SCROLL_BUTTON_SIZE)
                 .parent(m_buttonsScroll);
         }
 
@@ -403,8 +403,7 @@ namespace BetterEditMenu {
             .size(
                 (ui::x(rightLine) - ui::sw(rightLine) / 2) - (ui::x(leftLine) + ui::sw(leftLine) / 2),
                 ui::sh(bg)
-            )
-            .pos((ui::pos(leftLine) + ui::pos(rightLine)) / 2);
+            );
 
         Setup(m_buttonsScroll)
             .size((std::min(ui::w(m_buttonsScroll->getContentLayer()), (ui::w(this) * BUTTONS_SCROLL_MAX_WIDTH_PERCENT) / scale)), ui::h(m_buttonsScroll->getContentLayer()))

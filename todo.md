@@ -7,28 +7,25 @@
 - add compat feature in core that lets you open ui scale/better trail settings
 - a btn to copy particle string to clipboard
 - make sure everything disables in the best way possible
-- double click to edit object (shift to edit group)
 - duration and rate sliders/inputs in easing preview
 - file path settings button
 - make group label shenanigans atleast support p1/p2/c for advanced follow
 - add the custom filters system in whatever way i eventually decide
 - create gradient with selection button (or if nothings selected create a square of objects)
-- multiline text thingy with like justify and stuff
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
 - add view tab buttons for trigger indicators
+- option to center move controls in better edit menu and also option to split them in half across the left and right side
 
 # things i can do whenever
-- hide stuff in editor ui
+- mayb make hide stuff position zoom/link controls sanely and also let u change the order of editor buttons
+- better event listener system wtv that entails
 - add icons to context menu
 - popup to show all z layers (or editor layers) in selection and let you change them individually (refer to shadys dms)
-- translations mayb ??????? (no)
 - clean up better select all code (this also means renaming the arrow textures to their actual names and not js numbers)
-- reorganize mod.json keybinds to reflect feature order
 - refactor whatever the fuck is going on in ruler
 - make easing buttons inheret from geode button set their id inside easing popup not in init
 - mayb some uniform system for select filters throughout the mod cuz a few features use that alrdy
-- optimize better edit menu createbuttons by only calling it once in init (just block it until lel valid then call onenter)
 - mayb actually subnamespace shared idk
 - mayb a better system for "if key down" other than a listener + fields
 - font builder with custom objects (prolly not)
