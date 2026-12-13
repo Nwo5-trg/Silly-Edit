@@ -7,7 +7,7 @@ using namespace nwo5::ui::prelude;
 namespace ZoomInput {
     void EditorUI::updateZoomInput(float zoom = editor::zoom()) {
         if (auto input = m_fields->zoomInput) {
-            input->setString(misc::formatFloat(zoom));
+            input->setString(misc::formatFloat(zoom, ZoomInput::rounding));
         }
     }
 

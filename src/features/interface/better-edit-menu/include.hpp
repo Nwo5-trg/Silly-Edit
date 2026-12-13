@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Geode/modify/EditorPauseLayer.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <feature/include.hpp>
 #include <utils/include.hpp>
@@ -8,28 +8,19 @@
 
 namespace BetterEditMenu {
     class $feature(BetterEditMenu) {
-        void setup() override {
-            m_data.incompatMods = TINKER_EDIT_ID;
-            m_data.incompatMessage = "overrides tinkers";
-        }
-
-        void onEditor() override;
-        void onUpdate() override;
         void onToggled(bool enabled) override;
         void onUIUpdated(float) override;
         void onSettingChanged(std::string name, GenericSetting*) override;
     } feature;
 
-    class $feature_modify(EditorPauseLayer) {
-        void onResume(cocos2d::CCObject* sender);
-    };
-
     class $feature_modify(EditorUI) {
         struct Fields {
             EditMenu* editMenu = nullptr;
+            alpha::editor_tabs::Tab* editMenuTab = nullptr;
+            bool editTabHidden = false;
         };
 
-        void recreateButtonTabs();
+        void recreateEditButtons();
     };
 
     class $setting_category("better-edit-menu-logo.png"_spr, "My impl of an overhauled edit tab menu :3 (if enabled will force legacymovemenu on, sorry not sorry)");

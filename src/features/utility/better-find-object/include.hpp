@@ -1,24 +1,29 @@
 #pragma once
 
-#include <Geode/modify/EditorUI.hpp>
+#include <Geode/modify/EditorWindowPopup.hpp>
+#include <Geode/modify/FindObjectPopup.hpp>
 #include <feature/include.hpp>
+#include "utils.hpp"
 
-namespace HideStuff {
-    class $feature(NAME) {
-        void onEditor() override;
-    } feature;
+namespace BetterFindObject {
+    class $feature(BetterFindObject) {} feature;
 
-    class $feature_modify(EditorUI) {
-
+    class $feature_modify(EditorWindowPopup) {
+        bool initWindow(EditorUI* editorUI, float width, float height, int windowID, int unused);
     };
 
-    class $feature_modify(LevelEditorLayer) {
+    class $feature_modify(FindObjectPopup) {
+        struct Fields {
+            FindMode mode = FindMode::Normal;
+            cocos2d::CCLabelBMFont* title = nullptr;
+        };
 
+        void onBuildWindowContent();
+        void onFieldEnter();
+        void onFindStep(cocos2d::CCObject* sender);
+        void onSelect(cocos2d::CCObject* sender);
+        void onOptions(cocos2d::CCObject* sender);
     };
 
-    class $setting_category("NAME-logo.png"_spr, "");
-
-    inline Setting<bool> rawr{
-        "", feature, true
-    };
+    class $setting_category("better-find-object-logo.png"_spr, "Find object menu but better idk");
 }

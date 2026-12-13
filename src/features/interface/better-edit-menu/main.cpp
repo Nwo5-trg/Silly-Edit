@@ -1,4 +1,3 @@
-#include <alphalaneous.editortab_api/API.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -6,132 +5,134 @@ using namespace nwo5::ui::prelude;
 using namespace alpha::prelude;
 
 namespace BetterEditMenu {
-    void EditorPauseLayer::onResume(cocos2d::CCObject* sender) {
-        if (BetterEditMenu::enabled() && editor::ui<BetterEditMenu::EditorUI>()->m_fields->editMenu) {
-            GameManager::get()->setGameVariable(GameVar::LegacyMoveMenu, true);
+    void EditorUI::recreateEditButtons() {
+        auto editMenu = m_fields->editMenu;
+
+        if (!editMenu) {
+            return;
         }
 
-        GD::EditorPauseLayer::onResume(sender);
-    }
+        auto out = CCArray::create();
 
+        for (auto button : CCArrayExt<CCNode*>(alpha::editor_tabs::getTab("edit")->getNode()->getItems())) {
+            if (BetterEditMenu::noDefaultMoveButtons) {
+                static StringSet map{
+                    "move-up-small-button", 
+                    "move-down-small-button", 
+                    "move-left-small-button", 
+                    "move-right-small-button", 
+                    "move-up-button", 
+                    "move-down-button", 
+                    "move-left-button", 
+                    "move-right-button", 
+                    "move-up-big-button", 
+                    "move-down-big-button", 
+                    "move-left-big-button", 
+                    "move-right-big-button", 
+                    "move-up-tiny-button", 
+                    "move-down-tiny-button", 
+                    "move-left-tiny-button", 
+                    "move-right-tiny-button", 
+                    "move-up-half-button", 
+                    "move-down-half-button", 
+                    "move-left-half-button", 
+                    "move-right-half-button"
+                };
 
-
-
-
-    void EditorUI::recreateButtonTabs() {
-        if (BetterEditMenu::enabled() && m_fields->editMenu) {
-            GameManager::get()->setGameVariable(GameVar::LegacyMoveMenu, true);
-        }
-
-        GD::EditorUI::recreateButtonTabs();
-    }
-    void Feature::onEditor() {
-        auto self = editor::ui<BetterEditMenu::EditorUI>();
-
-        self->addEventListener(alpha::editor_tabs::Tab::SwitchTabEvent(alpha::editor_tabs::getTab("edit")), [self] (bool show) {
-            auto editMenu = self->m_fields->editMenu;
-
-            if (!editMenu) {
-                return;
-            }
-            
-            editMenu->setVisible(show);
-
-            auto out = CCArray::create();
-
-            for (auto button : CCArrayExt<CCNode*>(alpha::editor_tabs::getTab("edit")->getNode()->getItems())) {
-                if (BetterEditMenu::noDefaultMoveButtons) {
-                    static StringSet map{
-                        "move-up-small-button", 
-                        "move-down-small-button", 
-                        "move-left-small-button", 
-                        "move-right-small-button", 
-                        "move-up-button", 
-                        "move-down-button", 
-                        "move-left-button", 
-                        "move-right-button", 
-                        "move-up-big-button", 
-                        "move-down-big-button", 
-                        "move-left-big-button", 
-                        "move-right-big-button", 
-                        "move-up-tiny-button", 
-                        "move-down-tiny-button", 
-                        "move-left-tiny-button", 
-                        "move-right-tiny-button", 
-                        "move-up-half-button", 
-                        "move-down-half-button", 
-                        "move-left-half-button", 
-                        "move-right-half-button"
-                    };
-
-                    if (map.contains(button->getID())) {
-                        continue;
-                    }
+                if (map.contains(button->getID())) {
+                    continue;
                 }
-
-                if (BetterEditMenu::noDefaultRotateButtons) {
-                    static StringSet map{
-                        "rotate-cw-button", 
-                        "rotate-ccw-button", 
-                        "rotate-cw-button", 
-                        "rotate-ccw-button", 
-                        "rotate-cw-45-button", 
-                        "rotate-ccw-45-button"
-                    };
-
-                    if (map.contains(button->getID())) {
-                        continue;
-                    }
-                }
-
-                if (BetterEditMenu::noDefaultFlipButtons) {
-                    static StringSet map{
-                        "flip-x-button", 
-                        "flip-y-button"
-                    };
-
-                    if (map.contains(button->getID())) {
-                        continue;
-                    }
-                }
-
-                out->addObject(button);
             }
 
-            editMenu->createButtons(out);
-        });
-    }
+            if (BetterEditMenu::noDefaultRotateButtons) {
+                static StringSet map{
+                    "rotate-cw-button", 
+                    "rotate-ccw-button", 
+                    "rotate-cw-button", 
+                    "rotate-ccw-button", 
+                    "rotate-cw-45-button", 
+                    "rotate-ccw-45-button"
+                };
 
-    void Feature::onUpdate() {
-        auto self = editor::ui<BetterEditMenu::EditorUI>();
-        auto fields = self->m_fields.self();
+                if (map.contains(button->getID())) {
+                    continue;
+                }
+            }
 
-        if (BetterEditMenu::enabled() && fields->editMenu) {
-            alpha::editor_tabs::getTab("edit")->getNode()->setVisible(false);
+            if (BetterEditMenu::noDefaultFlipButtons) {
+                static StringSet map{
+                    "flip-x-button", 
+                    "flip-y-button"
+                };
+
+                if (map.contains(button->getID())) {
+                    continue;
+                }
+            }
+
+            out->addObject(button);
         }
+
+        editMenu->createButtons(out);
     }
+
+
+
+
 
     void Feature::onToggled(bool enabled) {
         auto self = editor::ui<BetterEditMenu::EditorUI>();
         auto fields = self->m_fields.self();
 
         if (enabled) {
+            alpha::editor_tabs::forceEditButtonWidth(32.0f);
+
+            // ripping alphas code :3c
+            auto tabNode = alpha::editor_tabs::EditorTab::create();
+
             fields->editMenu = Setup(EditMenu::create())
                 .id("edit-menu"_spr)
-                .order(alpha::editor_tabs::getTab("edit")->getNode())
-                .visible(alpha::editor_tabs::getCurrentTabID() == "edit")
-                .parent(self)
-                .addTo(self->m_uiItems);
+                .pos(CCPoint{})
+                .parent(tabNode);
+
+            fields->editMenuTab = alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->createTab("better-edit-menu"_spr, tabNode, ui::sprite("settings-logo.png"_spr), -1000);
             
-            self->recreateButtonTabs();
-            alpha::editor_tabs::Tab::SwitchTabEvent(alpha::editor_tabs::getTab("edit")).send(fields->editMenu->isVisible());
+            self->addEventListener("update-tab-size-event"_spr, alpha::editor_tabs::Tab::UpdateTabSizeEvent(fields->editMenuTab), [self] (alpha::editor_tabs::EditorTab*, const cocos2d::CCSize&) {
+                self->recreateEditButtons();
+            });
+
+            self->addEventListener("tab-loaded_event"_spr, alpha::editor_tabs::Tab::TabLoadedEvent(fields->editMenuTab), [self] (alpha::editor_tabs::EditorTab*) {
+                self->recreateEditButtons();
+            });
+
+            self->addEventListener(alpha::editor_tabs::SetupMoveMenuEvent(), [self] (alpha::editor_tabs::Tab* tab) {
+                self->removeEventListener("tab-loaded_event"_spr);
+
+                self->addEventListener("tab-loaded_event"_spr, alpha::editor_tabs::Tab::TabLoadedEvent(tab), [self] (alpha::editor_tabs::EditorTab*) {
+                    self->recreateEditButtons();
+                });
+
+                self->recreateEditButtons();
+            });
+
+            auto editTab = alpha::editor_tabs::getTab("edit");
+            fields->editTabHidden = editTab->isHidden();
+            editTab->setHidden(true);
         }
         else if (fields->editMenu) {
-            self->m_uiItems->removeObject(fields->editMenu);
+            alpha::editor_tabs::forceEditButtonWidth(std::nullopt);
+
+            self->removeEventListener("update-tab-size-event"_spr);
+            self->removeEventListener("tab-loaded_event"_spr);
+            self->removeEventListener("tab-loaded_event"_spr);
+
+            alpha::editor_tabs::getTab("edit")->setHidden(fields->editTabHidden);
+
             fields->editMenu->removeMeAndCleanup();
             fields->editMenu = nullptr;
-             
-            self->recreateButtonTabs();
+
+            fields->editMenuTab->removeSelf();
+            fields->editMenuTab = nullptr;
         }
         
         editor::updateEditorTabButtons();
