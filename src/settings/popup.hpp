@@ -75,7 +75,7 @@ namespace sillyedit::settings {
         geode::utils::StringSet m_unmatchedFeatures;
         std::unordered_set<SettingButtonBase*> m_unmatchedSettings;
 
-        bool m_pageInitialized = false
+        bool m_pageInitialized = false;
 
         static constexpr cocos2d::CCSize SIZE = {415.0f, 225.0f};
         static constexpr float PADDING = 10.0f;

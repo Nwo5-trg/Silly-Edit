@@ -16,10 +16,14 @@ namespace BetterFindObject {
         struct Fields {
             FindMode mode = FindMode::Normal;
             cocos2d::CCLabelBMFont* title = nullptr;
+            geode::TextInput* input = nullptr;
             geode::Label* foundObjectsLabel = nullptr;
             int foundObjectIndex;
             std::vector<std::vector<GameObject*>> foundObjects;
+            bool updatingOriginal = false;
         };
+
+        void updateSearch();
 
         static void onModify(auto& self) {
             (void)self.setHookPriority("FindObjectPopup::onFieldEnter", geode::Priority::Replace);
@@ -27,6 +31,7 @@ namespace BetterFindObject {
             (void)self.setHookPriority("FindObjectPopup::onOptions", geode::Priority::Replace);
         }
 
+        void valueDidChange(int property, float value);
         void onBuildWindowContent();
         void onFieldEnter();
         void onFindStep(cocos2d::CCObject* sender);

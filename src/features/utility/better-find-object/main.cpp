@@ -18,6 +18,30 @@ namespace BetterFindObject {
         return GD::EditorWindowPopup::initWindow(editorUI, width, height, windowID, unused);
     }
 
+
+
+
+
+    void FindObjectPopup::updateSearch() {
+
+    }
+
+
+
+    void FindObjectPopup::valueDidChange(int property, float value) {
+        GD::FindObjectPopup::valueDidChange(property, value);
+
+        if (!BetterFindObject::enabled()) {
+            return;
+        }
+
+        auto fields = m_fields.self();
+
+        if (!fields->updatingOriginal) {
+            fields->input->setString(nwo5::utils::formatFloat(value, 0), true);
+        }
+    }
+
     void FindObjectPopup::onBuildWindowContent() {
         GD::FindObjectPopup::onBuildWindowContent();
 
@@ -31,16 +55,36 @@ namespace BetterFindObject {
         auto select = m_scrollContentMenu->getChildByIndex(0);
         select->setVisible(false);
 
-        fields->foundObjectsLabel = ui::label()
+        fields->foundObjectsLabel = ui::label("0/0", Font::Default)
+            .id("found-objects-label"_spr)
             .pos(select)
-            .scaleHeightToFit(ui::sh(select))
+            .scaleHeightToFit(ui::sh(select) * (2.0f/3.0f))
             .parent(m_scrollContentMenu);
+
+        auto idNameInput = static_cast<IDNameInput*>(m_idNameInputs->objectForKey(51));
+
+        idNameInput->m_textInput->setVisible(false);
+
+        fields->input = ui::input(ui::ssize(idNameInput->m_background), "1,2,3...", [this, idNameInput] (const std::string& str) {
+            m_fields->updatingOriginal = true;
+            idNameInput->m_textInput->setString(str);
+            idNameInput->textChanged(idNameInput->m_textInput);
+            m_fields->updatingOriginal = false;
+        })
+            .id("input"_spr)
+            .pos(idNameInput->m_background)
+            .fontScale(0.4f)
+            .parent(m_mainLayer);
+
+        fields->input->getBGSprite()->setOpacity(0);
     }
+
     void FindObjectPopup::onFieldEnter() {
         if (!BetterFindObject::enabled()) {
             return GD::FindObjectPopup::onFieldEnter();
         }
     }
+
     void FindObjectPopup::onFindStep(cocos2d::CCObject* sender) {
         if (!BetterFindObject::enabled()) {
             return GD::FindObjectPopup::onFindStep(sender);
@@ -66,6 +110,7 @@ namespace BetterFindObject {
             }
         }
     }
+
     void FindObjectPopup::onOptions(cocos2d::CCObject* sender) {
         if (!BetterFindObject::enabled()) {
             return GD::FindObjectPopup::onOptions(sender);
