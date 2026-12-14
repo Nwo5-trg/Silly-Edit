@@ -220,6 +220,7 @@ some hackier features that some ppl may or may not like
 
 - clicking an object while other objects are selected, deselects all other than the object clicked
 - clicking on empty space deselects all objects
+- bypass editor window size
 - double click object to edit object (shift double click to edit group)
 
 #### Silly Keybinds

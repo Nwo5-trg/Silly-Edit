@@ -3,10 +3,12 @@
 #include <Geode/modify/EditorWindowPopup.hpp>
 #include <Geode/modify/FindObjectPopup.hpp>
 #include <feature/include.hpp>
-#include "utils.hpp"
+#include <utils/include.hpp>
 
 namespace BetterFindObject {
-    class $feature(BetterFindObject) {} feature;
+    class $feature(BetterFindObject) {
+        void onSettingChanged(std::string, GenericSetting*) override;
+    } feature;
 
     class $feature_modify(EditorWindowPopup) {
         bool initWindow(EditorUI* editorUI, float width, float height, int windowID, int unused);
@@ -14,16 +16,26 @@ namespace BetterFindObject {
 
     class $feature_modify(FindObjectPopup) {
         struct Fields {
-            FindMode mode = FindMode::Normal;
             cocos2d::CCLabelBMFont* title = nullptr;
             geode::TextInput* input = nullptr;
             geode::Label* foundObjectsLabel = nullptr;
+            geode::Toggler* findTargetToggle = nullptr;
+            std::vector<geode::Toggler*> modeToggles;
+
             int foundObjectIndex;
             std::vector<std::vector<GameObject*>> foundObjects;
+
+            nwo5::editor::trigger::InputType type = nwo5::editor::trigger::InputType::Group;
+
             bool updatingOriginal = false;
         };
 
-        void updateSearch();
+        static constexpr float TOGGLER_SIZE = 15.0f;
+        static constexpr float LABEL_GAP = 2.5f;
+        static constexpr cocos2d::CCSize LABEL_BOX{35.0f, 12.5f};
+
+        void updateSearch(bool show);
+        void showCurrentIndex();
 
         static void onModify(auto& self) {
             (void)self.setHookPriority("FindObjectPopup::onFieldEnter", geode::Priority::Replace);
@@ -43,8 +55,8 @@ namespace BetterFindObject {
     inline Setting<bool> logicalAnd{
         "Logical And", feature, false, "when providing multiple ids, treat it as all ids need to match instead of any (only rly useful in find group mode)"
     };
-    inline Setting<std::string> searchMode{
-        "Search Mode", feature, "All", {"All", "Primary", "Secondary", "All Targets", "Primary Input", "Secondary Input", "All Inputs"}, "u can read a bit more abt these if u look at https://github.com/Nwo5-trg/Nwo5-Silly-API/blob/main/include/editor/trigger.hpp"
+    inline Setting<std::string> targetSearchMode{
+        "Target Search Mode", feature, "All", {"All", "Primary", "Secondary", "All Targets", "Primary Input", "Secondary Input", "All Inputs"}, "u can read a bit more abt these if u look at https://github.com/Nwo5-trg/Nwo5-Silly-API/blob/main/include/editor/trigger.hpp"
     };
     inline Setting<bool> includeCurrentSelection{
         "Include Current Selection", feature, false, "whether to *not* deselect current selection before searching"

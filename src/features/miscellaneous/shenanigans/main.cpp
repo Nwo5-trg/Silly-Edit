@@ -9,6 +9,15 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace Shenanigans {
+    void EditorUI::toggleWindow(int windowID) {
+        GD::EditorUI::toggleWindow(windowID);
+
+        if (auto popup = CCDirector::get()->getRunningScene()->getChildByType<EditorWindowPopup>(-1); popup && popup->m_resizeMode == 2) {
+            popup->m_minScale = 0.1f;
+            popup->m_maxScale = 2.5f;
+        }
+    }
+
     void EditorUI::constrainGameLayerPosition(float x, float y) {
         if (Shenanigans::enabled() && Shenanigans::noConstrainPosition && !m_editorLayer->m_initializing) {
             GD::EditorUI::constrainGameLayerPosition(std::numeric_limits<float>::lowest(), std::numeric_limits<float>::max());

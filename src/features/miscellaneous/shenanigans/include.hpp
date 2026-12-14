@@ -26,6 +26,7 @@ namespace Shenanigans {
             bool canDoubleClick = false;
         };
 
+        void toggleWindow(int windowID);
         void constrainGameLayerPosition(float x, float y);
     };
 
@@ -42,6 +43,9 @@ namespace Shenanigans {
     };
     inline Setting<bool> noConstrainPosition{
         "No Constrain Position", feature, false, "use at ur own risk idk if this is a good hacky workaround uwu"
+    };
+    inline Setting<bool> bypassEditorWindowScale{
+        "Bypass Editor Window Scale", feature, false, "allow editor windows to be scaled larger and smaller than normal"
     };
     inline Setting<bool> doubleClickEdit{
         "Double Click Edit", feature, false, "double click on an object to edit object (tracks click time from mouse down,s but only shows popup on mouse up as to not conflict with always single select, double clicks are within 0.5 seconds of eachother)"
