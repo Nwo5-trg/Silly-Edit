@@ -5,7 +5,6 @@
 #undef MY_MOD_ID
 #define MY_MOD_ID "nwo5.sillyedit"
 
-
 namespace nwo5::sillyedit {
     /// toggle a feature
     /// @param feature feature id exactly as appears in registry, features listed in src/feature/registry.hpp

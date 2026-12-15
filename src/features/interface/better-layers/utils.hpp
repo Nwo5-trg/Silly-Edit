@@ -48,12 +48,13 @@ namespace BetterLayers {
         static constexpr float INPUT_SIZE = 60.0f;
         static constexpr float LABEL_HEIGHT = 25.0f;
         static constexpr float BUTTON_SIZE = 30.0f;
+        static constexpr float DELETE_BUTTON_SIZE = 20.0f;
 
         static constexpr float GAP = 15.0f;
         static constexpr float PADDING = 15.0f;
 
-        static constexpr float WIDTH = 375.0f;
-        static constexpr float HEIGHT = 120.0f;
+        static constexpr float WIDTH = 275.0f;
+        static constexpr float HEIGHT = 250.0f;
 
         bool init(LayerSettings* settings);
 
@@ -69,9 +70,10 @@ namespace BetterLayers {
 
         static constexpr float INPUT_SIZE = 50.0f;
         static constexpr float LABEL_HEIGHT = 25.0f;
-        static constexpr float BUTTON_SIZE = 25.0f;
+        static constexpr float DELETE_BUTTON_SIZE = 20.0f;
 
         static constexpr float GAP = 15.0f;
+        static constexpr float PADDING = 15.0f;
 
         static constexpr float WIDTH = 375.0f;
         static constexpr float HEIGHT = 200.0f;

@@ -10,7 +10,7 @@
 - duration and rate sliders/inputs in easing preview
 - file path settings button
 - make group label shenanigans atleast support p1/p2/c for advanced follow
-- add the custom filters system in whatever way i eventually decide
+- add the custom filters feature in whatever way i eventually decide
 - create gradient with selection button (or if nothings selected create a square of objects)
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
@@ -19,6 +19,7 @@
 - option to center move controls in better edit menu and also option to split them in half across the left and right side
 
 # things i can do whenever
+- comma separated lists for group/mayb color filters (button in the popup to switch or/and)
 - mayb make hide stuff position zoom/link controls sanely and also let u change the order of editor buttons
 - better event listener system wtv that entails
 - add icons to context menu

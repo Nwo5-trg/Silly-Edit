@@ -323,7 +323,6 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
                 ui::label("Block", Font::Default)
                     .id("block-type-label"_spr)
                     .fitBox(LABEL_BOX, 0.35f)
-                    .layoutBreakLine()
             )
             .parent(m_mainLayer);
 

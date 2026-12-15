@@ -34,7 +34,7 @@ namespace BetterFindObject {
         static constexpr float HEIGHT = 150.0f;
         static constexpr float TOGGLER_SIZE = 20.0f;
         static constexpr float LABEL_GAP = 5.0;
-        static constexpr cocos2d::CCSize LABEL_BOX {50.0f, 17.5f};
+        static constexpr cocos2d::CCSize LABEL_BOX {40.0f, 17.5f};
         static constexpr float VANILLA_OFFSET = 15.0f;
         static constexpr float PADDING = 15.0f;
 
