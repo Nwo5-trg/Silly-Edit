@@ -64,8 +64,8 @@ static bool filterObject(GameObject* obj, BetterFindObject::SearchMode searchMod
 namespace BetterFindObject {
     bool EditorWindowPopup::initWindow(EditorUI* editorUI, float width, float height, int windowID, int unused) {
         if (BetterFindObject::enabled() && typeinfo_cast<GD::FindObjectPopup*>(this)) {
-            width = 275.0f;
-            height = 125.0f;
+            width = FindObjectPopup::WIDTH;
+            height = FindObjectPopup::HEIGHT;
         }
 
         return GD::EditorWindowPopup::initWindow(editorUI, width, height, windowID, unused);
@@ -113,6 +113,8 @@ namespace BetterFindObject {
 
         if (!found->count()) {
             fields->foundObjectsLabel->setText("0/0");
+            // highkey abusing this function but lol it works and is technically safe
+            this->onFindStep();
 
             return;
         }
@@ -162,21 +164,25 @@ namespace BetterFindObject {
 
     void FindObjectPopup::updateLabel() {
         auto fields = m_fields.self();
-        const std::string selectionFilterText{(BetterFindObject::useSelectionAsFilter && editor::selection::count()) ? " In Selection" : ""};
         const std::string targetText{fields->findTargetToggle->isToggled() ? " Target" : ""};
+        const std::string selectionFilterText{(BetterFindObject::useSelectionAsFilter && editor::selection::count()) ? " In Selection" : ""};
 
         switch (fields->type) {
             case nwo5::editor::trigger::InputType::Group: {
-                fields->title->setString(fmt::format("Find{}{} Group ID", selectionFilterText, targetText).c_str());
+                fields->title->setString(fmt::format("Find{} Group ID{}", targetText, selectionFilterText).c_str());
             break; }
             case nwo5::editor::trigger::InputType::Item: {
-                fields->title->setString(fmt::format("Find{}{} Item ID", selectionFilterText, targetText).c_str());
+                fields->title->setString(fmt::format("Find{} Item ID{}", targetText, selectionFilterText).c_str());
             break; }
             case nwo5::editor::trigger::InputType::Collision: {
-                fields->title->setString(fmt::format("Find{}{} Collision ID", selectionFilterText, targetText).c_str());
+                fields->title->setString(fmt::format("Find{} Block ID{}", targetText, selectionFilterText).c_str());
             break; }
             default: break;
         }
+
+        Setup(fields->title)
+            .scaleHeightToFit(15.0f)
+            .limitScaleWidthToFit(175.0f);
     }
 
 
@@ -200,13 +206,10 @@ namespace BetterFindObject {
 
         auto fields = m_fields.self();
 
-        fields->title = Setup(m_mainLayer->getChildByType<CCLabelBMFont>())
-            .moveY(VANILLA_OFFSET);
-
         Setup(m_scrollContentMenu->getChildByTag(1))
-            .move(LABEL_RIGHT_WIDTH, VANILLA_OFFSET);
+            .move(30.0f, VANILLA_OFFSET);
         Setup(m_scrollContentMenu->getChildByTag(2))
-            .move(-LABEL_RIGHT_WIDTH, VANILLA_OFFSET);
+            .move(-30.0f, VANILLA_OFFSET);
 
         for (auto c : m_buttonMenu->getChildrenExt()) {
             if (c->getTag() == 51) {
@@ -230,6 +233,10 @@ namespace BetterFindObject {
         Setup(idNameInput->m_background)
             .moveY(VANILLA_OFFSET);
 
+        fields->title = Setup(idNameInput->m_label)
+            .anchor(Anchor::Top)
+            .pos(ui::top(m_background, -PADDING / 2));
+
         fields->input = ui::input(ui::ssize(idNameInput->m_background), "1,2,3...", [this, idNameInput] (const std::string& str) {
             m_fields->updatingOriginal = true;
             idNameInput->m_textInput->setString(str);
@@ -249,30 +256,18 @@ namespace BetterFindObject {
 
         auto optionsButton = m_buttonMenu->getChildByTag(-1);
 
-        ui::buttonFrame(resources::frame::HELP, [] (auto) {
-            FLAlertLayer::create(
-                "Help", R"(Togglers on the <cp>right</c> determine group type, block id is collision id
+        Setup(InfoAlertButton::create(
+            "Help", R"(Togglers on the <cp>right</c> determine group type, block id is collision id
 <cf>Find target</c> toggle finds triggers <co>targeting</c> the group, instead of objects <cy>containing</c> the group
 Do note that <cr>counter labels and collision blocks</c>  count as "having" their group, not targeting it)",
-                "OK"
-            )->show();
-        })
+            1.0f
+        ))
             .id("help-button"_spr)
             .scaleToFit(15.0f)
-            .pos(ui::left(optionsButton, 10.0f))
+            .pos(optionsButton)
             .parent(m_buttonMenu);
 
-        ui::button(
-            ui::buttonBG("Find"),
-            [this] (auto) {
-                this->updateSearch();
-            }
-        )
-            .id("find-button"_spr)
-            .anchor(Anchor::Bottom)
-            .scaleHeightToFit(20.0f)
-            .pos(ui::bottom(m_background, -7.5f))
-            .parent(m_mainLayer);
+        optionsButton->setPosition(ui::left(optionsButton, 10.0f));
 
         auto groupToggle = ui::togglerBase([this] (Toggler* toggler, bool toggled) {
             if (toggled) {
@@ -310,22 +305,25 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
             .crossOverflow()
         )
             .id("type-menu"_spr)
-            .width(TOGGLER_SIZE + LABEL_GAP + LABEL_RIGHT_WIDTH)
+            .width(TOGGLER_SIZE + LABEL_GAP + LABEL_BOX.width)
             .anchor(Anchor::BottomRight)
-            .pos(ui::bottomRight(m_background, -7.5))
+            .pos(ui::bottomRight(m_background, -PADDING / 2))
             .children(
                 groupToggle,
                 ui::label("Group", Font::Default)
                     .id("group-type-label"_spr)
-                    .fitBox({LABEL_RIGHT_WIDTH, LABEL_HEIGHT}, 1.0f),
+                    .fitBox(LABEL_BOX, 0.35f)
+                    .layoutBreakLine(),
                 itemToggle,
                 ui::label("Item", Font::Default)
                     .id("item-type-label"_spr)
-                    .fitBox({LABEL_RIGHT_WIDTH, LABEL_HEIGHT}, 1.0f),
+                    .fitBox(LABEL_BOX, 0.35f)
+                    .layoutBreakLine(),
                 blockToggle,
                 ui::label("Block", Font::Default)
                     .id("block-type-label"_spr)
-                    .fitBox({LABEL_RIGHT_WIDTH, LABEL_HEIGHT}, 1.0f)
+                    .fitBox(LABEL_BOX, 0.35f)
+                    .layoutBreakLine()
             )
             .parent(m_mainLayer);
 
@@ -339,7 +337,20 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
             .id("find-target-toggler"_spr)
             .scaleToFit(TOGGLER_SIZE);
 
-        ui::menu(ui::row()
+        auto findButton = *ui::button(
+            ui::buttonBG("Find")
+                .padding(Padding::symmetric(8.0f, 4.0f)),
+            [this] (auto) {
+                this->updateSearch();
+            }
+        )
+            .id("find-button"_spr)
+            .anchor(Anchor::Bottom)
+            .scaleHeightToFit(20.0f)
+            .pos(ui::bottom(m_background, -PADDING / 2))
+            .parent(m_mainLayer);
+
+        auto togglesMenu = *ui::menu(ui::row()
             .alignment(AxisAlignment::Start)
             .gap(LABEL_GAP)
             .autoScale(false)
@@ -347,9 +358,9 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
             .crossOverflow()
         )
             .id("toggles-menu"_spr)
-            .width(TOGGLER_SIZE + LABEL_GAP + LABEL_LEFT_WIDTH)
+            .width(TOGGLER_SIZE + LABEL_GAP + LABEL_BOX.width)
             .anchor(Anchor::BottomLeft)
-            .pos(ui::bottomLeft(m_background, -7.5f))
+            .pos(ui::bottomLeft(m_background, -PADDING / 2))
             .children(
                 ui::togglerBase([this] (auto, bool toggled) {
                     GameManager::get()->setGameVariable(GameVar::FindObjectApplyFilters, toggled);
@@ -361,15 +372,32 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
                     .id("apply-filters-toggle"_spr)
                     .scaleToFit(TOGGLER_SIZE)
                     .toggle(GameManager::get()->getGameVariable(GameVar::FindObjectApplyFilters)),
-                ui::label("Apply Filters", Font::Default)
+                ui::label("Apply\nFilters", Font::Default)
                     .id("apply-filters-label"_spr)
-                    .fitBox({LABEL_LEFT_WIDTH, LABEL_HEIGHT}, 1.0f),
+                    .fitBox(LABEL_BOX, 1.0f)
+                    .layoutBreakLine(),
                 fields->findTargetToggle,
-                ui::label("Find Target", Font::Default)
+                ui::label("Find\nTarget", Font::Default)
                     .id("find-target-label"_spr)
-                    .fitBox({LABEL_LEFT_WIDTH, LABEL_HEIGHT}, 1.0f)
+                    .fitBox(LABEL_BOX, 1.0f)
+                    .layoutBreakLine()
             )
             .parent(m_mainLayer);
+
+        auto deselectAllButtonSprite = *ui::buttonBG("Deselect", Font::Gold, "GJ_button_04.png")
+            .absoluteSize(ui::w(togglesMenu), TOGGLER_SIZE)
+            .padding(Padding::symmetric(8.0f, 4.0f));
+            deselectAllButtonSprite->getBG()->setScaleMultiplier(findButton->getDisplayNode()->getScale());
+
+        *ui::button(
+            deselectAllButtonSprite,
+            [] (auto) {
+                selection::clear(true);
+                editor::update();
+            }
+        )
+            .id("deselect-all-button"_spr)
+            .parent(togglesMenu);
 
         this->updateLabel();
 
@@ -386,7 +414,7 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
             return GD::FindObjectPopup::onFieldEnter();
         }
 
-        this->onFindStep(misc::CCTag::create(2));
+        this->onFindStep();
     }
 
     void FindObjectPopup::onFindStep(cocos2d::CCObject* sender) {

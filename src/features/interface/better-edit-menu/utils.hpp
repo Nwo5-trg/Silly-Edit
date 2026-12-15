@@ -40,7 +40,7 @@ namespace BetterEditMenu {
         static constexpr cocos2d::CCSize ROTATION_INPUT_SIZE{ROTATION_SHORTCUT_SIZE * 2 + ROTATION_SHORTCUT_GAP, ROTATION_SHORTCUT_SIZE};
 
         static constexpr float BUTTONS_SCROLL_MAX_WIDTH_PERCENT= 0.75f;
-        static constexpr float BUTTONS_SCROLL_BUTTON_SIZE = 24.0f;
+        static constexpr float BUTTONS_SCROLL_BUTTON_SIZE = 20.0f;
         static constexpr float BUTTONS_SCROLL_OVERSHOOT = 10.0f;
         static constexpr float BUTTONS_SCROLL_ARROW_SIZE = 20.0f;
         static constexpr float BUTTONS_SCROLL_ARROW_GAP = 7.5f;

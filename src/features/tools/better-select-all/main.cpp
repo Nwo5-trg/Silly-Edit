@@ -21,6 +21,11 @@ namespace BetterSelectAll {
     void Feature::onEditor() {
         auto self = editor::ui();
 
+        feature.registerKeybind<"open-popup">([] (bool down, bool repeat) {
+            if (down && !repeat) {
+                BetterSelectAllPopup::create()->show();
+            }
+        });
         feature.registerKeybind<"select-all-key">([] (bool down, bool repeat) {
             if (down && !repeat) {
                 selection::add(

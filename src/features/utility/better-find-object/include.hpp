@@ -30,12 +30,13 @@ namespace BetterFindObject {
             bool updatingOriginal = false;
         };
 
+        static constexpr float WIDTH = 275.0f;
+        static constexpr float HEIGHT = 150.0f;
         static constexpr float TOGGLER_SIZE = 20.0f;
         static constexpr float LABEL_GAP = 5.0;
-        static constexpr float LABEL_HEIGHT = 12.5f;
-        static constexpr float LABEL_LEFT_WIDTH = 50.0f;
-        static constexpr float LABEL_RIGHT_WIDTH = 30.0f;
+        static constexpr cocos2d::CCSize LABEL_BOX {50.0f, 17.5f};
         static constexpr float VANILLA_OFFSET = 15.0f;
+        static constexpr float PADDING = 15.0f;
 
         void updateSearch();
         void showCurrentIndex();
@@ -51,7 +52,7 @@ namespace BetterFindObject {
         void valueDidChange(int property, float value);
         void onBuildWindowContent();
         void onFieldEnter();
-        void onFindStep(cocos2d::CCObject* sender);
+        void onFindStep(cocos2d::CCObject* sender = misc::CCTag::create(2));
         void onOptions(cocos2d::CCObject* sender);
     };
 
