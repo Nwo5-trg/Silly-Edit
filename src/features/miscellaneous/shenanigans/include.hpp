@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Geode/modify/EditorWindowPopup.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <feature/include.hpp>
 
@@ -12,6 +13,10 @@ namespace Shenanigans {
         void onEditor() override;
         void onSettingChanged(std::string name, GenericSetting*) override;
     } feature;
+
+    class $feature_modify(EditorWindowPopup) {
+        bool initWindow(EditorUI* editorUI, float width, float height, int windowID, int unused);
+    };
 
     class $feature_modify(EditorUI) {
         struct Fields {
@@ -26,7 +31,6 @@ namespace Shenanigans {
             bool canDoubleClick = false;
         };
 
-        void toggleWindow(int windowID);
         void constrainGameLayerPosition(float x, float y);
     };
 

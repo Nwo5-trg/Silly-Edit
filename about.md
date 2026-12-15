@@ -119,6 +119,8 @@ and also
 - more consistent textures for death markers in view tab (ty alpha)
 
 #### Better Edit Menu
+> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>works fine with tinker but if you wanna use this you maybe disable betteredit move menu</c>
+
 > ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>open to feedback, design might not be final</c>
 
 my take on the edit menu

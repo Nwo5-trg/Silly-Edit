@@ -8,6 +8,11 @@
 
 namespace BetterEditMenu {
     class $feature(BetterEditMenu) {
+        void setup() override {
+            m_data.incompatMessage = "works fine with tinker but if you wanna use this you maybe disable betteredit move menu";
+            m_data.incompatMods = TINKER_EDIT_ID;
+        }
+        
         void onToggled(bool enabled) override;
         void onUIUpdated(float) override;
         void onSettingChanged(std::string name, GenericSetting*) override;

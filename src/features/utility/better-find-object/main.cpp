@@ -6,7 +6,7 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 static bool filterObject(GameObject* obj, BetterFindObject::SearchMode searchMode, trigger::InputType type, bool findTarget, int id) {
-    if (id) {
+    if (!id) {
         return false;
     }
 
@@ -64,8 +64,8 @@ static bool filterObject(GameObject* obj, BetterFindObject::SearchMode searchMod
 namespace BetterFindObject {
     bool EditorWindowPopup::initWindow(EditorUI* editorUI, float width, float height, int windowID, int unused) {
         if (BetterFindObject::enabled() && typeinfo_cast<GD::FindObjectPopup*>(this)) {
-            width = 300.0f;
-            height = 100.0f;
+            width = 275.0f;
+            height = 125.0f;
         }
 
         return GD::EditorWindowPopup::initWindow(editorUI, width, height, windowID, unused);
@@ -75,7 +75,7 @@ namespace BetterFindObject {
 
 
 
-    void FindObjectPopup::updateSearch(bool show) {
+    void FindObjectPopup::updateSearch() {
         auto fields = m_fields.self();
 
         const auto split = string::splitView(fields->input->getString(), ",");
@@ -85,22 +85,22 @@ namespace BetterFindObject {
             });
 
         const auto searchMode = BetterFindObject::getSearchMode(BetterFindObject::targetSearchMode);
-        const bool selectionFilter = BetterFindObject::useSelectionAsFilter && editor::selection::count();
-        auto objs = selectionFilter ? editor::selection::get() : editor::layer()->m_objects;
+        auto objs = (BetterFindObject::useSelectionAsFilter && editor::selection::count()) ? editor::selection::get() : editor::layer()->m_objects;
+        const auto filter = GameManager::get()->getGameVariable(GameVar::FindObjectApplyFilters);
 
         auto found = CCArray::create();
 
         for (auto obj : CCArrayExt<GameObject*>(objs)) {
             if (BetterFindObject::logicalAnd) {
                 if (!std::ranges::all_of(groups, [&] (int id) {
-                    return filterObject(obj, searchMode, fields->type, fields->findTargetToggle->isToggled(), id); 
+                    return (filter ? editor::ui()->canSelectObject(obj) : true) && filterObject(obj, searchMode, fields->type, fields->findTargetToggle->isToggled(), id); 
                 })) {
                     continue;
                 }
             }
             else {
                 if (!std::ranges::any_of(groups, [&] (int id) {
-                    return filterObject(obj, searchMode, fields->type, fields->findTargetToggle->isToggled(), id); 
+                    return (filter ? editor::ui()->canSelectObject(obj) : true) && filterObject(obj, searchMode, fields->type, fields->findTargetToggle->isToggled(), id); 
                 })) {
                     continue;
                 }
@@ -112,19 +112,15 @@ namespace BetterFindObject {
         fields->foundObjects.clear();
 
         if (!found->count()) {
+            fields->foundObjectsLabel->setText("0/0");
+
             return;
         }
 
         object::cluster(fields->foundObjects, found, BetterFindObject::clustering);
 
-        if (show) {
-            fields->foundObjectIndex = 1;
-            showCurrentIndex();
-        }
-        else {
-            fields->foundObjectIndex = -1;
-            fields->foundObjectsLabel->setText(fmt::format("0/{}", fields->foundObjects.size()));
-        }
+        fields->foundObjectIndex = 1;
+        this->showCurrentIndex();
     }
 
     void FindObjectPopup::showCurrentIndex() {
@@ -132,9 +128,7 @@ namespace BetterFindObject {
 
         fields->foundObjectsLabel->setText(fmt::format("{}/{}", fields->foundObjectIndex + 1, fields->foundObjects.size()));
 
-        const bool selectionFilter = BetterFindObject::useSelectionAsFilter && editor::selection::count();
-
-        if (BetterFindObject::includeCurrentSelection && !selectionFilter) {
+        if (BetterFindObject::includeCurrentSelection && (!BetterFindObject::useSelectionAsFilter || editor::selection::empty())) {
             editor::selection::add(fields->foundObjects[fields->foundObjectIndex], true);
         }
         else {
@@ -146,6 +140,43 @@ namespace BetterFindObject {
         }
 
         editor::update();
+    }
+
+    void FindObjectPopup::setType(trigger::InputType type, Toggler* toggler) {
+        auto fields = m_fields.self();
+
+        fields->type = type;
+
+        for (auto c : fields->typeToggles) {
+            c->setToggled(false);
+        }
+
+        toggler->setToggled(true);
+
+        this->updateLabel();
+
+        if (BetterFindObject::liveUpdateSearch) {
+            this->updateSearch();
+        }
+    }
+
+    void FindObjectPopup::updateLabel() {
+        auto fields = m_fields.self();
+        const std::string selectionFilterText{(BetterFindObject::useSelectionAsFilter && editor::selection::count()) ? " In Selection" : ""};
+        const std::string targetText{fields->findTargetToggle->isToggled() ? " Target" : ""};
+
+        switch (fields->type) {
+            case nwo5::editor::trigger::InputType::Group: {
+                fields->title->setString(fmt::format("Find{}{} Group ID", selectionFilterText, targetText).c_str());
+            break; }
+            case nwo5::editor::trigger::InputType::Item: {
+                fields->title->setString(fmt::format("Find{}{} Item ID", selectionFilterText, targetText).c_str());
+            break; }
+            case nwo5::editor::trigger::InputType::Collision: {
+                fields->title->setString(fmt::format("Find{}{} Collision ID", selectionFilterText, targetText).c_str());
+            break; }
+            default: break;
+        }
     }
 
 
@@ -169,13 +200,23 @@ namespace BetterFindObject {
 
         auto fields = m_fields.self();
 
-        fields->title = m_mainLayer->getChildByType<CCLabelBMFont>();
+        fields->title = Setup(m_mainLayer->getChildByType<CCLabelBMFont>())
+            .moveY(VANILLA_OFFSET);
 
-        Setup(m_scrollContentMenu->getChildByTag(1)).moveX(30.0f);
-        Setup(m_scrollContentMenu->getChildByTag(2)).moveX(-30.0f);
+        Setup(m_scrollContentMenu->getChildByTag(1))
+            .move(LABEL_RIGHT_WIDTH, VANILLA_OFFSET);
+        Setup(m_scrollContentMenu->getChildByTag(2))
+            .move(-LABEL_RIGHT_WIDTH, VANILLA_OFFSET);
 
-        auto select = m_scrollContentMenu->getChildByIndex(0);
-        select->setVisible(false);
+        for (auto c : m_buttonMenu->getChildrenExt()) {
+            if (c->getTag() == 51) {
+                c->setPositionY(ui::y(c) + VANILLA_OFFSET);
+            }
+        }
+
+        auto select = *Setup(m_scrollContentMenu->getChildByIndex(0))
+            .moveY(VANILLA_OFFSET)
+            .hide();
 
         fields->foundObjectsLabel = ui::label("0/0", Font::Default)
             .id("found-objects-label"_spr)
@@ -186,6 +227,8 @@ namespace BetterFindObject {
         auto idNameInput = static_cast<IDNameInput*>(m_idNameInputs->objectForKey(51));
 
         idNameInput->m_textInput->setVisible(false);
+        Setup(idNameInput->m_background)
+            .moveY(VANILLA_OFFSET);
 
         fields->input = ui::input(ui::ssize(idNameInput->m_background), "1,2,3...", [this, idNameInput] (const std::string& str) {
             m_fields->updatingOriginal = true;
@@ -193,7 +236,9 @@ namespace BetterFindObject {
             idNameInput->updateAutocomplete();
             m_fields->updatingOriginal = false;
 
-            this->updateSearch(false);
+            if (BetterFindObject::liveUpdateSearch) {
+                this->updateSearch();
+            }
         })
             .id("input"_spr)
             .pos(idNameInput->m_background)
@@ -206,16 +251,134 @@ namespace BetterFindObject {
 
         ui::buttonFrame(resources::frame::HELP, [] (auto) {
             FLAlertLayer::create(
-                "Help", R"(Togglers on the right determine group type, block id is collision id
-Find target toggle finds triggers targeting the group, instead of objects containing the group
-Do note that counter labels and collision blocks count as "having" their group, not targeting it)",
-                "Ok"
+                "Help", R"(Togglers on the <cp>right</c> determine group type, block id is collision id
+<cf>Find target</c> toggle finds triggers <co>targeting</c> the group, instead of objects <cy>containing</c> the group
+Do note that <cr>counter labels and collision blocks</c>  count as "having" their group, not targeting it)",
+                "OK"
             )->show();
         })
             .id("help-button"_spr)
-            .scaleToFit(ui::sw(optionsButton))
-            .pos(ui::left(optionsButton, 5.0f + ui::sw(optionsButton) / 2))
+            .scaleToFit(15.0f)
+            .pos(ui::left(optionsButton, 10.0f))
             .parent(m_buttonMenu);
+
+        ui::button(
+            ui::buttonBG("Find"),
+            [this] (auto) {
+                this->updateSearch();
+            }
+        )
+            .id("find-button"_spr)
+            .anchor(Anchor::Bottom)
+            .scaleHeightToFit(20.0f)
+            .pos(ui::bottom(m_background, -7.5f))
+            .parent(m_mainLayer);
+
+        auto groupToggle = ui::togglerBase([this] (Toggler* toggler, bool toggled) {
+            if (toggled) {
+                this->setType(trigger::InputType::Group, toggler);
+            }
+        })
+            .id("group-type-toggler"_spr)
+            .toggle(true)
+            .scaleToFit(TOGGLER_SIZE);
+        fields->typeToggles.push_back(groupToggle);
+
+        auto itemToggle = ui::togglerBase([this] (Toggler* toggler, bool toggled) {
+            if (toggled) {
+                this->setType(trigger::InputType::Item, toggler);
+            }
+        })
+            .id("item-type-toggler"_spr)
+            .scaleToFit(TOGGLER_SIZE);
+        fields->typeToggles.push_back(itemToggle);
+
+        auto blockToggle = ui::togglerBase([this] (Toggler* toggler, bool toggled) {
+            if (toggled) {
+                this->setType(trigger::InputType::Collision, toggler);
+            }
+        })
+            .id("block-type-toggler"_spr)
+            .scaleToFit(TOGGLER_SIZE);
+        fields->typeToggles.push_back(blockToggle);
+
+        ui::menu(ui::row()
+            .alignment(AxisAlignment::Start)
+            .gap(LABEL_GAP)
+            .autoScale(false)
+            .crossAlignment(AxisAlignment::End)
+            .crossOverflow()
+        )
+            .id("type-menu"_spr)
+            .width(TOGGLER_SIZE + LABEL_GAP + LABEL_RIGHT_WIDTH)
+            .anchor(Anchor::BottomRight)
+            .pos(ui::bottomRight(m_background, -7.5))
+            .children(
+                groupToggle,
+                ui::label("Group", Font::Default)
+                    .id("group-type-label"_spr)
+                    .fitBox({LABEL_RIGHT_WIDTH, LABEL_HEIGHT}, 1.0f),
+                itemToggle,
+                ui::label("Item", Font::Default)
+                    .id("item-type-label"_spr)
+                    .fitBox({LABEL_RIGHT_WIDTH, LABEL_HEIGHT}, 1.0f),
+                blockToggle,
+                ui::label("Block", Font::Default)
+                    .id("block-type-label"_spr)
+                    .fitBox({LABEL_RIGHT_WIDTH, LABEL_HEIGHT}, 1.0f)
+            )
+            .parent(m_mainLayer);
+
+        fields->findTargetToggle = ui::togglerBase([this] (auto, bool toggled) {
+            this->updateLabel();
+
+            if (BetterFindObject::liveUpdateSearch) {
+                this->updateSearch();
+            }
+        })
+            .id("find-target-toggler"_spr)
+            .scaleToFit(TOGGLER_SIZE);
+
+        ui::menu(ui::row()
+            .alignment(AxisAlignment::Start)
+            .gap(LABEL_GAP)
+            .autoScale(false)
+            .crossAlignment(AxisAlignment::Start)
+            .crossOverflow()
+        )
+            .id("toggles-menu"_spr)
+            .width(TOGGLER_SIZE + LABEL_GAP + LABEL_LEFT_WIDTH)
+            .anchor(Anchor::BottomLeft)
+            .pos(ui::bottomLeft(m_background, -7.5f))
+            .children(
+                ui::togglerBase([this] (auto, bool toggled) {
+                    GameManager::get()->setGameVariable(GameVar::FindObjectApplyFilters, toggled);
+
+                    if (BetterFindObject::liveUpdateSearch) {
+                        this->updateSearch();
+                    }
+                })
+                    .id("apply-filters-toggle"_spr)
+                    .scaleToFit(TOGGLER_SIZE)
+                    .toggle(GameManager::get()->getGameVariable(GameVar::FindObjectApplyFilters)),
+                ui::label("Apply Filters", Font::Default)
+                    .id("apply-filters-label"_spr)
+                    .fitBox({LABEL_LEFT_WIDTH, LABEL_HEIGHT}, 1.0f),
+                fields->findTargetToggle,
+                ui::label("Find Target", Font::Default)
+                    .id("find-target-label"_spr)
+                    .fitBox({LABEL_LEFT_WIDTH, LABEL_HEIGHT}, 1.0f)
+            )
+            .parent(m_mainLayer);
+
+        this->updateLabel();
+
+        this->addEventListener(ObjectsSelectedEvent(), [this] (auto) {
+            this->updateLabel();
+        });
+        this->addEventListener(ObjectsDeselectedEvent(), [this] (auto) {
+            this->updateLabel();
+        });
     }
 
     void FindObjectPopup::onFieldEnter() {
@@ -272,7 +435,7 @@ Do note that counter labels and collision blocks count as "having" their group, 
         }
 
         if (auto popup = static_cast<BetterFindObject::FindObjectPopup*>(CCDirector::get()->getRunningScene()->getChildByType<GD::FindObjectPopup>())) {
-            popup->updateSearch(true);
+            popup->updateSearch();
         }
     }
 }

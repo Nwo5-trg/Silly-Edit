@@ -9,14 +9,18 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace Shenanigans {
-    void EditorUI::toggleWindow(int windowID) {
-        GD::EditorUI::toggleWindow(windowID);
-
-        if (auto popup = CCDirector::get()->getRunningScene()->getChildByType<EditorWindowPopup>(-1); popup && popup->m_resizeMode == 2) {
-            popup->m_minScale = 0.1f;
-            popup->m_maxScale = 2.5f;
+    bool EditorWindowPopup::initWindow(GD::EditorUI* editorUI, float width, float height, int windowID, int unused) {
+        if (Shenanigans::enabled() && Shenanigans::bypassEditorWindowScale && !m_isEmotePicker && m_resizeMode == 2) {
+            m_minScale = 0.2f;
+            m_maxScale = 2.0f;
         }
+
+        return GD::EditorWindowPopup::initWindow(editorUI, width, height, windowID, unused);
     }
+
+
+
+
 
     void EditorUI::constrainGameLayerPosition(float x, float y) {
         if (Shenanigans::enabled() && Shenanigans::noConstrainPosition && !m_editorLayer->m_initializing) {

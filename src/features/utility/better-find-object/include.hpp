@@ -20,7 +20,7 @@ namespace BetterFindObject {
             geode::TextInput* input = nullptr;
             geode::Label* foundObjectsLabel = nullptr;
             geode::Toggler* findTargetToggle = nullptr;
-            std::vector<geode::Toggler*> modeToggles;
+            std::vector<geode::Toggler*> typeToggles;
 
             int foundObjectIndex;
             std::vector<std::vector<GameObject*>> foundObjects;
@@ -30,12 +30,17 @@ namespace BetterFindObject {
             bool updatingOriginal = false;
         };
 
-        static constexpr float TOGGLER_SIZE = 15.0f;
-        static constexpr float LABEL_GAP = 2.5f;
-        static constexpr cocos2d::CCSize LABEL_BOX{35.0f, 12.5f};
+        static constexpr float TOGGLER_SIZE = 20.0f;
+        static constexpr float LABEL_GAP = 5.0;
+        static constexpr float LABEL_HEIGHT = 12.5f;
+        static constexpr float LABEL_LEFT_WIDTH = 50.0f;
+        static constexpr float LABEL_RIGHT_WIDTH = 30.0f;
+        static constexpr float VANILLA_OFFSET = 15.0f;
 
-        void updateSearch(bool show);
+        void updateSearch();
         void showCurrentIndex();
+        void setType(nwo5::editor::trigger::InputType type, geode::Toggler* toggler);
+        void updateLabel();
 
         static void onModify(auto& self) {
             (void)self.setHookPriority("FindObjectPopup::onFieldEnter", geode::Priority::Replace);
@@ -72,5 +77,8 @@ namespace BetterFindObject {
     };
     inline Setting<float> zoomLimit{
         "Camera Zoom Limit", feature, 0.25f, {0.0f, std::nullopt}, "how far the camera can zoom out if move to selection is enabled"
+    };
+    inline Setting<bool> liveUpdateSearch{
+        "Live Update Search", feature, false, "update search as your typing, will prolly be slow on high object levels"
     };
 }
