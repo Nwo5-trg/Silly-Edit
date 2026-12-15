@@ -46,7 +46,7 @@ when fill is triggered, the following conditions are checked, and objects are fi
 - if all selected objects are the same id, area will be flood filled at the center of the selection, copying the first object selected's properties
 
 #### Zoom Input
-> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>might overlap with tinker grid controls at low zoom levels</c>
+> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>overlaps with tinker animated alerts, u might have to disable those</c>
 
 have your current zoom displayed at the top of the screen, and also input whatever zoom you want
 
@@ -93,7 +93,7 @@ scale input, but also some other cool stuff like scale/positioning customization
 above inputs there are **scale shortcuts** that scale objects to some preset number
 
 #### Editor Position Bar
-> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>might overlap with tinker grid controls at low zoom levels</c>
+> ![⚠️](frame:geode.loader/info-warning.png?scale=0.5) <cs>overlaps with tinker animated alerts, u might have to disable those</c>
 
 show thumbnails of editor positions that you can click to go to
 

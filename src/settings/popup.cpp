@@ -82,34 +82,32 @@ namespace sillyedit::settings {
                     static_cast<ButtonSprite*>(resetButton->getDisplayNode())->setOpacity(0);
                 }
 
-                struct SettingNode {
-                    CCNode* self = nullptr;
-                    Toggler* toggler = nullptr;
-                    Label* label = nullptr;
-                };
-                std::vector<SettingNode> titleNodes;
+                // geode should expose setting nodes fr
+                std::vector<SettingNodeV3*> titleNodes;
                 
-                for (auto child : content->getChildrenExt()) {
-                    if (auto toggler = *Query(child).byID<Toggler>("collapse-toggler")) {
-                        if (auto label = *Query(child).byID("name-menu").byID<Label>("setting-name-label"); label && label->getFont()->getFontFile() == Font::Gold) {
-                            titleNodes.emplace_back(child, toggler, label);
+                for (auto node : content->getChildrenExt()) {
+                    if (auto settingNode = typeinfo_cast<SettingNodeV3*>(node)) {
+                        if (!settingNode->getSetting()->getKey().contains('-')) {
+                            titleNodes.push_back(settingNode);
                         }
                     }
                 }
 
                 for (const auto& node : titleNodes) {
-                    const auto feature = node.label->getString();
+                    node->setContentHeight(0.0f);
 
-                    node.self->setContentHeight(0.0f);
-                    for (auto child : node.self->getChildrenExt()) {
-                        child->setVisible(false);
+                    for (auto node : node->getChildrenExt()) {
+                        node->setVisible(false);
                     }
 
-                    if (selectedFeature != feature) {
-                        node.toggler->activate();
-                    }
+                    if (auto toggler = node->getButtonMenu()->getChildByType<Toggler>()) {
+                        if (selectedFeature != node->getSetting()->getName()) {
+                            log::error("rwar");
+                            toggler->activate();
+                        }
 
-                    node.toggler->setVisible(false);
+                        toggler->setVisible(false);
+                    }
                 }
         })
             .id("keybinds-button"_spr)
@@ -756,7 +754,7 @@ namespace sillyedit::settings {
             .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE);
         m_closeButton->setContentWidth(ui::sw(m_closeButton->getDisplayNode()));
 
-        m_closeButton->updateLayout();
+        m_closeButton->getParent()->updateLayout();
 
         Setup(static_cast<ButtonBackgroundSprite*>(m_keybindsButton->getDisplayNode()))
             .font(m_theme.secondaryFont)

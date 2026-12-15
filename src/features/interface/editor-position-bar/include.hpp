@@ -10,7 +10,7 @@ namespace EditorPositionBar {
         void setup() override {
             m_data.condition = SettingCondition::DesktopOnly;
             m_data.incompatMods = TINKER_EDIT_ID;
-            m_data.incompatMessage = "might overlap with tinker grid controls at low zoom levels";
+            m_data.incompatMessage = "overlaps with tinker animated alerts, u might have to disable those";
         }
 
         void onUpdate() override;

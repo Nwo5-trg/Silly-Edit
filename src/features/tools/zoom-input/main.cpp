@@ -112,12 +112,13 @@ namespace ZoomInput {
         auto positionBarMenu = self->getChildByID("position-bar-menu"_spr);
 
         const auto scale = self->m_positionSlider->getScale();
-        const auto pos = (positionBarMenu && positionBarMenu->getChildrenCount())
-            ? ui::bottom(positionBarMenu)
-            : ui::bottom(self->m_positionSlider);
 
         Setup(fields->zoomContainer)
             .scale(scale * ZoomInput::scale)
-            .pos(pos.x, pos.y + (ZoomInput::offset * scale)); 
+            .pos(
+                (positionBarMenu && positionBarMenu->getChildrenCount())
+                    ? ui::bottom(positionBarMenu, -ZoomInput::offset * scale)
+                    : ui::bottom(self->m_positionSlider, -ZoomInput::offset * scale)
+            ); 
     }
 }

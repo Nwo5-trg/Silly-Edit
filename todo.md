@@ -16,6 +16,7 @@
 - make keybind stuff use my new sillyapi settingcache system
 - add view tab buttons for trigger indicators
 - instead of whatever ui bullshit i do in for settings popup search be more like robtop and have the arrows on both sides of the 0/0 label
+- rework better select all ui
 - option to center move controls in better edit menu and also option to split them in half across the left and right side
 
 # things i can do whenever

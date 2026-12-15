@@ -113,7 +113,7 @@ namespace EditorPositionBar {
         const auto scale = self->m_positionSlider->getScale();
         Setup(fields->positionBarMenu)
             .scale(scale * EditorPositionBar::scale)
-            .pos(ui::bottom(self->m_positionSlider, EditorPositionBar::offset * scale)); 
+            .pos(ui::bottom(self->m_positionSlider, -EditorPositionBar::offset * scale)); 
     }
 
     void Feature::onToggled(bool enabled) {
