@@ -5,7 +5,7 @@
 using sillyedit::features::FeatureEnum;
 
 namespace sillyedit::settings {
-    static auto GEODE_CONCAT(categoryDecl, __COUNTER__) = SettingsManager::get()->registerCategory(FeatureEnum::General, "settings-logo.png"_spr, "Global settings for all of sillyedit");
+    inline auto GEODE_CONCAT(categoryDecl, __COUNTER__) = SettingsManager::get()->registerCategory(FeatureEnum::General, "settings-logo.png"_spr, "Global settings for all of sillyedit");
 
     inline Setting<bool> showSettingsButton{
         "Show Settings Button", FeatureEnum::General, true, SettingReload::Pause, "show settings button in editor pause menu"
