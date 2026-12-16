@@ -41,8 +41,6 @@ namespace BetterLayers {
 
             bool canDestroyUndo = false;
             bool updateLockButton = true;
-
-            ~Fields();
         };
 
         void updateLayerMenu();

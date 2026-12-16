@@ -12,12 +12,11 @@ namespace BetterLayers {
         std::optional<unsigned char> m_defaultOpacity;
         std::array<LayerState, std::numeric_limits<short>::max() + 1> m_layerMap;
 
-        void importSettings();
-
     public:
         LayerSettings();
         ~LayerSettings();
 
+        void importSettings();
         void exportSettings();
 
         bool layerHasState(short layer) const;

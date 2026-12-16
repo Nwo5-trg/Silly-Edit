@@ -27,12 +27,12 @@ namespace IconTweaks {
                     continue;
                 }
 
-                // we're js gonna trust u ery pr from a year ago
                 for (int i = 0; i < 2; i++) {
                     auto tab = *Query(self->m_tabsMenu)
+                        .byID("alphalaneous.editortab_api/main-menu")
                         .byID(name)
                         .byType<CCMenuItemSpriteExtra>(i)
-                        .byType<CCSprite>();
+                        .byType<CCNodeRGBA>();
                 
                     if (!tab) {
                         continue;

@@ -49,66 +49,65 @@ namespace sillyedit::settings {
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Is it \"sillyedit\" or \"SillyEdit\" (idk !)"));
 
         m_keybindsButton = ui::button(ui::buttonBG("Open Keybinds"), [this] (auto) {
-                auto popup = geode::openSettingsPopup(Mod::get(), sillyedit::settings::popupTheme != "Geode");
+            auto popup = geode::openSettingsPopup(Mod::get(), sillyedit::settings::popupTheme != "Geode");
 
-                if (!popup) {
-                    return;
-                }
+            if (!popup) {
+                return;
+            }
 
-                auto content = popup->getChildByIDRecursive("content-layer");
-                auto input = popup->getChildByIDRecursive("search-input");
-                auto label = popup->m_mainLayer->getChildByType<Label>();
+            auto content = popup->getChildByIDRecursive("content-layer");
+            auto input = popup->getChildByIDRecursive("search-input");
+            auto label = popup->m_mainLayer->getChildByType<Label>();
 
-                if (!content || !input || !label) {
-                    return;
-                }
+            if (!content || !input || !label) {
+                return;
+            }
 
-                const auto selectedFeature = m_settingsMap[m_selectedFeature].category->name;
+            const auto selectedFeature = m_settingsMap[m_selectedFeature].category->name;
 
-                static_cast<TextInput*>(input)->setPlaceholder("Search Keybinds...");
+            static_cast<TextInput*>(input)->setPlaceholder("Search Keybinds...");
 
-                if (selectedFeature == "General") {
-                    label->setString("Keybinds");
+            if (selectedFeature == "General") {
+                label->setString("Keybinds");
 
-                    return;
-                }
+                return;
+            }
 
-                label->setString(fmt::format("{} Keybinds", selectedFeature).c_str());
+            label->setString(fmt::format("{} Keybinds", selectedFeature).c_str());
 
-                if (auto resetButton = *Query(popup->m_mainLayer).byID<Button>("reset-settings-button")) {
-                    Setup(resetButton)
-                        .size(CCSizeZero)
-                        .hide();
-                    static_cast<ButtonSprite*>(resetButton->getDisplayNode())->setOpacity(0);
-                }
+            if (auto resetButton = *Query(popup->m_mainLayer).byID<Button>("reset-settings-button")) {
+                Setup(resetButton)
+                    .size(CCSizeZero)
+                    .hide();
+                static_cast<ButtonSprite*>(resetButton->getDisplayNode())->setOpacity(0);
+            }
 
-                // geode should expose setting nodes fr
-                std::vector<SettingNodeV3*> titleNodes;
-                
-                for (auto node : content->getChildrenExt()) {
-                    if (auto settingNode = typeinfo_cast<SettingNodeV3*>(node)) {
-                        if (!settingNode->getSetting()->getKey().contains('-')) {
-                            titleNodes.push_back(settingNode);
-                        }
+            // geode should expose setting nodes fr
+            std::vector<SettingNodeV3*> titleNodes;
+            
+            for (auto node : content->getChildrenExt()) {
+                if (auto settingNode = typeinfo_cast<SettingNodeV3*>(node)) {
+                    if (!settingNode->getSetting()->getKey().contains('-')) {
+                        titleNodes.push_back(settingNode);
                     }
                 }
+            }
 
-                for (const auto& node : titleNodes) {
-                    node->setContentHeight(0.0f);
+            for (const auto& node : titleNodes) {
+                node->setContentHeight(0.0f);
 
-                    for (auto node : node->getChildrenExt()) {
-                        node->setVisible(false);
-                    }
-
-                    if (auto toggler = node->getButtonMenu()->getChildByType<Toggler>()) {
-                        if (selectedFeature != node->getSetting()->getName()) {
-                            log::error("rwar");
-                            toggler->activate();
-                        }
-
-                        toggler->setVisible(false);
-                    }
+                for (auto node : node->getChildrenExt()) {
+                    node->setVisible(false);
                 }
+
+                if (auto toggler = node->getButtonMenu()->getChildByType<Toggler>()) {
+                    if (selectedFeature != node->getSetting()->getName()) {
+                        toggler->activate();
+                    }
+
+                    toggler->setVisible(false);
+                }
+            }
         })
             .id("keybinds-button"_spr)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Open keybinds"))
@@ -117,7 +116,7 @@ namespace sillyedit::settings {
         m_resetAllButton = ui::button(ui::buttonBG("Reset All"), [this] (auto) {
                 geode::createQuickPopup(
                     "Reset All",
-                    "are u sureeeee u wanna reset all settings, no taksies backsies",
+                    "are u sureeeee u wanna reset all settings (for this feature), no taksies backsies",
                     "Nvm", "Yes !",
                     [this] (FLAlertLayer*, bool btn2) {
                         if (!btn2) {
@@ -280,6 +279,7 @@ namespace sillyedit::settings {
         );
 
         for (auto& category : SettingsManager::get()->categories()) {
+            geode::log::error("{}, {}, {}, {}", category.initialized, category.order, category.logo, category.name);
             auto name = category.name;
 
             if (const auto pos = name.find("Title"); pos != std::string::npos) {
@@ -302,6 +302,7 @@ namespace sillyedit::settings {
                     .children(
                         label
                     )
+                    .order(category.order)
                     .parent(m_featuresScroll);
 
                 m_titles.push_back(label);
@@ -341,7 +342,7 @@ namespace sillyedit::settings {
                 this->updateCurrentFeature();
             });
                 
-            ui::menu(ui::row()
+            ui::dummy(ui::row()
                 .alignment(AxisAlignment::Center)
                 .gap(FEATURE_LABEL_ICON_GAP)
                 .autoScale(false)
@@ -360,6 +361,7 @@ namespace sillyedit::settings {
                         .userFlag(entry.validOnPlatform() ? "" : "unavailable-on-platform"_spr)
                         .userObject("nwo5.silly-api/tooltip", TooltipInfo::create(category.description))
                 )
+                .order(category.order)
                 .parent(m_featuresScroll);
 
             entry.featureButton = featureButton;

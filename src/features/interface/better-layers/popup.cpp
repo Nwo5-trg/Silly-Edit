@@ -30,8 +30,8 @@ namespace BetterLayers {
             }
         })
             .id("opacity-input"_spr)
-            .filter(CommonFilter::Uint)
-            .maxCharCount(3);
+            .filter(CommonFilter::UFloat)
+            .maxCharCount(5);
 
         if (m_settings->getLayerOpacity(m_layer).has_value()) {
             m_opacityInput->setString(fmt::to_string(m_settings->getLayerOpacity(m_layer).value()));
@@ -95,6 +95,10 @@ namespace BetterLayers {
                 .padding(Padding::symmetric(8.0f, 4.0f)),
             [this] (auto) {
                 m_closeBtn->activate();
+
+                if (auto ptr = sillyedit::shared::getLayerSettingsPtr()) {
+                    ptr->exportSettings();
+                }
             }
         )
             .layoutAnchor(geode::Anchor::Bottom).layoutAnchorOffsetY(PADDING / 2)
@@ -144,9 +148,9 @@ namespace BetterLayers {
                 }
             }
         })
-            .filter(CommonFilter::Uint)
-            .maxCharCount(3)
-            .id("default-opacity-input"_spr);
+            .id("default-opacity-input"_spr)
+            .filter(CommonFilter::UFloat)
+            .maxCharCount(5);
 
         if (m_settings->getDefaultOpacity().has_value()) {
             m_defaultOpacityInput->setString(fmt::to_string(m_settings->getDefaultOpacity().value()));
@@ -213,6 +217,10 @@ namespace BetterLayers {
                 .padding(Padding::symmetric(8.0f, 4.0f)),
             [this] (auto) {
                 m_closeBtn->activate();
+                
+                if (auto ptr = sillyedit::shared::getLayerSettingsPtr()) {
+                    ptr->exportSettings();
+                }
             }
         )
             .layoutAnchor(geode::Anchor::Bottom).layoutAnchorOffsetY(PADDING / 2)

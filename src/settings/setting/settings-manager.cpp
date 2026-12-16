@@ -12,7 +12,7 @@ namespace sillyedit::settings {
             }
 
             it->initialized = true;
-            it->order = category;
+            it->order = category.order;
             it->name = category;
             it->logo = logo;
             it->description = description;
@@ -20,8 +20,6 @@ namespace sillyedit::settings {
         else {
             m_categories.emplace_back(true, category, category, logo, description);
         }
-
-        std::ranges::sort(m_categories, [] (const auto& a, const auto& b) { return a.order < b.order; });
 
         return category;
     };
@@ -33,8 +31,6 @@ namespace sillyedit::settings {
         }
         else {
             m_categories.emplace_back(false, 0, category).settings.push_back(setting);
-
-            std::ranges::sort(m_categories, [] (const auto& a, const auto& b) { return a.order < b.order; });
         }
     }
     void SettingsManager::unregisterSetting(GenericSetting* setting) {

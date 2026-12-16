@@ -5,13 +5,9 @@ using namespace geode::prelude;
 
 namespace BetterLayers {
     LayerSettings::LayerSettings() {
-        importSettings();
-
         sillyedit::shared::getLayerSettingsPtr() = this;
-    };
+    }
     LayerSettings::~LayerSettings() {
-        exportSettings();
-
         sillyedit::shared::getLayerSettingsPtr() = nullptr;
     }
 

@@ -4,10 +4,6 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace BetterLayers {
-    EditorUI::Fields::~Fields() {
-        sillyedit::shared::getLayerSettingsPtr() = nullptr;
-    }
-
     void EditorUI::updateLayerMenu() {
         auto fields = m_fields.self();
 
@@ -164,6 +160,7 @@ namespace BetterLayers {
 
     void Feature::onEditor() {
         auto self = editor::ui<BetterLayers::EditorUI>();
+        auto fields = self->m_fields.self();
 
         self->m_editorLayer->m_currentLayer = self->m_editorLayer->m_level->m_lastBuildGroupID;
     }
@@ -191,7 +188,6 @@ namespace BetterLayers {
             fields->layerSettingsButton = nullptr;
             fields->lockLayerButton = nullptr;
             fields->settings = nullptr;
-            sillyedit::shared::getLayerSettingsPtr() = nullptr;
 
             auto oldLayerMenu = self->m_currentLayerLabel->getParent();
 
@@ -212,6 +208,7 @@ namespace BetterLayers {
 
         // will i make this a ccobject managed obj in the future, mayb if i remember
         fields->settings = std::make_unique<LayerSettings>();
+        fields->settings->importSettings();
 
         fields->layerSettingsButton = ui::buttonFrame(resources::frame::OPTIONS_BUTTON, [self] (auto) {
             if (editor::currentLayer() == editor::constants::ALL_LAYERS) {
