@@ -2,10 +2,9 @@
 - make modifertype setting buttons their own thing that let u pick multiple modifiers
 - finish trigger ui feature
 - make a startpos disabled extra in group label shenanigans
-- make paste button clickable with copy obj strings if u have an obj string in ur clipboard
-- add option to copy obj strings to interpret a single integer string as object id thats placed in center
 - add compat feature in core that lets you open ui scale/better trail settings
 - a btn to copy particle string to clipboard
+- add listeners for features for mouse events and keyboard inputs
 - make sure everything disables in the best way possible
 - duration and rate sliders/inputs in easing preview
 - file path settings button

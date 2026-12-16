@@ -12,17 +12,20 @@ namespace CopyObjectStrings {
             m_data.incompatMessage = "disables tinkers hooks >w<";
         }
 
+        void onEditor() override;
         void onToggled(bool enabled) override;
     } feature;
 
     class $feature_modify(EditorUI) {
-        static void disableHooksCuzFuckYou();
+        void updatePasteButton();
 
+        void updateButtons();
+        void onPaste(cocos2d::CCObject* sender);
         void doCopyObjects(bool withColor);
         void doPasteObjects(bool withColor);
     };
 
-    class $setting_category("copy-object-strings-logo.png"_spr, "Copy obj strings and paste from your clipboard");
+    class $setting_category("copy-object-strings-logo.png"_spr, "Copy obj strings and paste from your clipboard, here be dragons im not responsible for crashes");
 
     inline Setting<bool> copy{
         "Copy", feature, true
@@ -41,5 +44,8 @@ namespace CopyObjectStrings {
     };
     inline Setting<bool> pasteNotification{
         "Paste Notification", feature, true
+    };
+    inline Setting<bool> intPaste{
+        "Int Paste", feature, false, "allow single integers as a valid obj string (treated as obj id)"
     };
 }

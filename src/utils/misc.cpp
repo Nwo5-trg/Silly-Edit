@@ -8,18 +8,6 @@ namespace sillyedit::utils {
         return {sillyedit::settings::sayoDeviceSensitivity, sillyedit::settings::sayoDeviceScreenBrightness};
     }
 
-    bool isProbablierObjectString(std::string_view str) {
-        if (str.find_first_of("1234567890") != 0) {
-            return false;
-        }
-
-        if (str.ends_with(',') || str.ends_with('.') || misc::stringCount(str, ',') < 5) {
-            return false;
-        }
-
-        return true;
-    }
-
     bool triggerHasBodyOffset(int id) {
         switch (id) {
             case 22: [[fallthrough]];

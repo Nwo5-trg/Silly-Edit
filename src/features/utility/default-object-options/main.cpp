@@ -46,6 +46,37 @@ namespace DefaultObjectOptions {
             trigger->m_duration = 0.5f;
             trigger->m_legacyHSV = true;
         }
+
+        if (obj->m_objectID == ObjectID::KeyframeAnimationTrigger) {
+            auto trigger = static_cast<KeyframeAnimTriggerObject*>(obj);
+
+            trigger->m_timeMod = 1.0f;
+            trigger->m_positionXMod = 1.0f;
+            trigger->m_positionYMod = 1.0f;
+            trigger->m_rotationMod = 1.0f;
+            trigger->m_scaleXMod = 1.0f;
+            trigger->m_scaleYMod = 1.0f;
+        }
+
+        if (obj->m_objectID == ObjectID::KeyframePoint) {
+            auto trigger = static_cast<KeyframeGameObject*>(obj);
+
+            trigger->m_keyframeGroup = 0;
+            trigger->m_keyframeIndex = 0;
+            trigger->m_referenceOnly = false;
+            trigger->m_proximity = false;
+            trigger->m_curve = false;
+            trigger->m_closeLoop = false;
+            trigger->m_timeMode = 0;
+            trigger->m_unk760 = 0.0f;
+            trigger->m_spawnDelay = 0.0f;
+            trigger->m_previewArt = false;
+            trigger->m_keyframeActive = false;
+            trigger->m_autoLayer = false;
+            trigger->m_direction = 0;
+            trigger->m_revolutions = 0;
+            trigger->m_lineOpacity = 1.0f;
+        }
         
         return obj;
     }

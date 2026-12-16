@@ -21,8 +21,6 @@ namespace sillyedit::utils {
         return nwo5::utils::getChroma<T, U>(speed, offset, saturation);
     }
 
-    bool isProbablierObjectString(std::string_view str);
-
     bool triggerHasBodyOffset(int id);
 
     GEODE_INLINE constexpr float pointDistanceSQFast(float x1, float x2, float y1, float y2) {

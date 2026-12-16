@@ -68,7 +68,7 @@ namespace sillyedit::settings {
             static_cast<TextInput*>(input)->setPlaceholder("Search Keybinds...");
 
             if (selectedFeature == "General") {
-                label->setString("Keybinds");
+                label->setString("All Keybinds");
 
                 return;
             }
@@ -381,7 +381,6 @@ namespace sillyedit::settings {
             this->onClose(m_closeBtn);
         })
             .id("close-button"_spr)
-            .layoutAnchor(geode::Anchor::BottomRight).layoutAnchorOffset(-POPUP_OFFSET - PADDING / 2, POPUP_OFFSET + PADDING / 2)
             .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("I should add commiting settings icl"));
 

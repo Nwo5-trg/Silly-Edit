@@ -20,7 +20,7 @@ namespace PlaceObjectPreview {
         if (m_isPaused || m_editorLayer->m_playbackMode != PlaybackMode::Not) {
             return sillyedit::shared::removePreviewObject();
         }
-        if (m_selectedObjectIndex <= 0 || m_selectedMode != 2) {
+        if (m_selectedObjectIndex <= 0 || m_selectedObjectIndex == ObjectID::GoldCoin || m_selectedMode != 2) {
             return sillyedit::shared::removePreviewObject();
         }
         if (m_selectedObjectIndex == ObjectID::UserCoin && m_editorLayer->m_coinCount.value() >= 3) {
@@ -95,6 +95,12 @@ namespace PlaceObjectPreview {
 
                 orange->setPositionOverride(obj->getRealPosition() + CCPoint{-10.0f, 100.0f});
             }
+        }
+
+        if (obj->m_objectID == ObjectID::KeyframePoint) {
+            auto trigger = static_cast<KeyframeGameObject*>(obj);
+
+            trigger->m_keyframeIndex = 0;
         }
     }
 

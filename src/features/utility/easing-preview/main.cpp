@@ -16,7 +16,7 @@ static Button* setupEasingPopupButton(CCLabelBMFont* label, SetupTriggerPopup* p
         .callbackSelect([label, scale = label->getScale()] (Button*) {
             label->stopAllActions();
             label->runAction(CCEaseBounceOut::create(
-                CCScaleTo::create(0.4f, scale * 1.26f)
+                CCScaleTo::create(0.3f, scale * 1.26f)
             ));
         })
         .callbackUnselect([label, scale = label->getScale()] (Button*) {

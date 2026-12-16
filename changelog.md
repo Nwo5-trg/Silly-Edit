@@ -1,10 +1,24 @@
+## v0.2.0-beta.2
+**Added**
+
+- some qol to copy paste obj strings
+
+**Fixed**
+
+- changelog straight up just lying
+- mayb fixed smth with preview object
+- keyframes with default object options
+
+**Changed**
+
+- visual tweaks to context menu (pls let lmk how to make it look better i still think it looks like shit)
+
 ## v0.2.0-beta.1 (fuck semver fr)
 2.2091 support
 
 **Added**
 
 - mobile support again
-- trigger indicators buttons to view tab
 - trigger id search
 - some dependencies
 - keybind info to contributing.md
