@@ -34,7 +34,7 @@ namespace BetterLayers {
             .maxCharCount(5);
 
         if (m_settings->getLayerOpacity(m_layer).has_value()) {
-            m_opacityInput->setString(fmt::to_string(m_settings->getLayerOpacity(m_layer).value()));
+            m_opacityInput->setString(misc::formatFloat(static_cast<float>(m_settings->getLayerOpacity(m_layer).value()) / 255, 2));
         }
 
         Setup(ui::menu(ui::row()
@@ -141,7 +141,7 @@ namespace BetterLayers {
             else {
                 const auto num = std::clamp(utils::numFromString<float>(str).unwrapOrDefault(), 0.0f, 1.0f);
 
-                m_settings->setDefaultOpacity(num);
+                m_settings->setDefaultOpacity(static_cast<unsigned char>(std::round(num * 255)));
 
                 if (num == 1.0f) {
                     m_defaultOpacityInput->setString("1");
@@ -153,7 +153,7 @@ namespace BetterLayers {
             .maxCharCount(5);
 
         if (m_settings->getDefaultOpacity().has_value()) {
-            m_defaultOpacityInput->setString(fmt::to_string(m_settings->getDefaultOpacity().value()));
+            m_defaultOpacityInput->setString(misc::formatFloat(static_cast<float>(m_settings->getDefaultOpacity().value()) / 255), 2);
         }
 
         m_focusedLayerInput = ui::input(INPUT_SIZE, "None", [this] (const std::string& str) {

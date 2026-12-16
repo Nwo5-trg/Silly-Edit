@@ -65,11 +65,11 @@ namespace BetterLayers {
     inline Setting<bool> unselectableHiddenLayers{
         "Unselectable Hidden Layers", feature, true
     };
-    inline Setting<int> layerOpacity{
-        "Layer Opacity", feature, 50, {0, 255}, "from 0-255"
+    inline Setting<OpacityType> layerOpacity{
+        "Layer Opacity", feature, 50
     };
-    inline Setting<int> unfocusedLayerOpacity{
-        "Unfocused Layer Opacity", feature, 25, {0, 255}, "from 0-255"
+    inline Setting<OpacityType> unfocusedLayerOpacity{
+        "Unfocused Layer Opacity", feature, 25
     };
     inline Setting<bool> unselectableUnfocusedLayers{
         "Unselectable Unfocused Layers", feature, false

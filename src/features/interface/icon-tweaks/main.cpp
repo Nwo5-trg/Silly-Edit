@@ -22,17 +22,13 @@ namespace IconTweaks {
                 {"trigger-tab", IconTweaks::triggerTabMode}, {"custom-tab", IconTweaks::customTabMode}
             };
 
-            for (const auto& [name, mode] : tabs) {
-                if (mode == "Default") {
-                    continue;
-                }
+            if (auto menu = self->m_tabsMenu->getChildByID("alphalaneous.editortab_api/main-menu")) {
+                for (const auto& [name, mode] : tabs) {
+                    if (mode == "Default") {
+                        continue;
+                    }
 
-                for (int i = 0; i < 2; i++) {
-                    auto tab = *Query(self->m_tabsMenu)
-                        .byID("alphalaneous.editortab_api/main-menu")
-                        .byID(name)
-                        .byType<CCMenuItemSpriteExtra>(i)
-                        .byType<CCNodeRGBA>();
+                    auto tab = typeinfo_cast<alpha::editor_tabs::TabToggler*>(menu->getChildByID(name));
                 
                     if (!tab) {
                         continue;
@@ -45,21 +41,16 @@ namespace IconTweaks {
                     if (!spr || !cocos::isSpriteName(spr, texture.c_str())) {
                         continue;
                     }
-                    
-                    auto originalIcon = tab->getChildByType<CCNodeRGBA>();
 
-                    if (!originalIcon) {
-                        continue;
-                    }
+                    tab->setIcon(
+                        Setup(spr)
+                            .id("{}"_spr, name)
+                            .scale(0.5f)
+                            .opacity(150)
+                    );
 
-                    originalIcon->setVisible(false);
-
-                    Setup(spr)
-                        .id("{}"_spr, name)
-                        .scale(0.5f)
-                        .opacity(150)
-                        .pos(originalIcon)
-                        .parent(tab);
+                    // set icons js isnt positioning so
+                    Setup(spr).center().moveY(-1.0f);
                 }
             }
         }

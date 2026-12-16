@@ -359,8 +359,8 @@ namespace sillyedit::settings {
         m_slider->getBar()->setOpacity(setting->get());
         m_slider->getGroove()->setOpacity(setting->get() ? setting->get() : 255);
         m_slider->getGroove()->setColor(setting->get() ? *Col::White : Col::DarkGray);
-
-        m_opacityLabel->setText(fmt::to_string(setting->get()));
+        
+        m_opacityLabel->setText(nwo5::utils::formatFloat(m_slider->getPercent() * 100.0f, 0));
     }
     SE_SETUP_SETTING_BUTTON_CREATE(OpacitySettingButton)
 

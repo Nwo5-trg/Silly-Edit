@@ -47,7 +47,7 @@ namespace PlaceObjectPreview {
 
     class $setting_category("place-object-preview-logo.png"_spr, "Show a ghost of the object ur about to place !");
 
-    inline Setting<int> opacity{
-        "Preview Opacity", feature, 75, {0, 255}
+    inline Setting<OpacityType> opacity{
+        "Preview Opacity", feature, 75
     };
 }

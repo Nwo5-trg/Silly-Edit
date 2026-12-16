@@ -279,7 +279,6 @@ namespace sillyedit::settings {
         );
 
         for (auto& category : SettingsManager::get()->categories()) {
-            geode::log::error("{}, {}, {}, {}", category.initialized, category.order, category.logo, category.name);
             auto name = category.name;
 
             if (const auto pos = name.find("Title"); pos != std::string::npos) {

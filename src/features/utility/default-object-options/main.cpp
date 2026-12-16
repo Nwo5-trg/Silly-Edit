@@ -58,7 +58,9 @@ namespace DefaultObjectOptions {
         auto self = editor::layer<DefaultObjectOptions::LevelEditorLayer>();
         auto fields = self->m_fields.self();
         
-        DefaultObjectOptions::parseOptions(fields->options);
+        if (DefaultObjectOptions::useJSON) {
+            DefaultObjectOptions::parseOptions(fields->options);
+        }
 
         fields->options.updateSimpleOptionsString(
             DefaultObjectOptions::dontFade,

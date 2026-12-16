@@ -45,8 +45,8 @@ namespace SelectionUtils {
     inline Setting<bool> snapIndicator{
         "Snap Indicator", feature, true, "previews where the snap object will snap to"
     };
-    inline Setting<int> snapIndicatorFill{
-        "Snap Indicator Fill", feature, 63, {0, 255}, "opacity of snap indicator fill"
+    inline Setting<OpacityType> snapIndicatorFill{
+        "Snap Indicator Fill", feature, 63, "opacity of snap indicator fill"
     };
     inline Setting<float> snapIndicatorThickness{
         "Snap Indicator Thickness", feature, 2.5f, {0.0f, std::nullopt}
@@ -57,8 +57,8 @@ namespace SelectionUtils {
     inline Setting<float> selectionRectThickness{
         "Selection Rect Thickness", feature, 1.0f, {0.1, std::nullopt} 
     };
-    inline Setting<int> selectionRectFill{
-        "Selection Rect Fill", feature, 0, {0, 255}, "selection rect fill opacity, 0-255"
+    inline Setting<OpacityType> selectionRectFill{
+        "Selection Rect Fill", feature, 0, "selection rect fill opacity, 0-255"
     };
     inline Setting<bool> chroma{
         "Chroma", feature, false

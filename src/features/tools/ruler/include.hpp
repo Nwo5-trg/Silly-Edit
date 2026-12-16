@@ -46,8 +46,8 @@ namespace Ruler {
     inline Setting<float> padding{
         "Padding", feature, 0.0f
     };
-    inline Setting<int> fillOpacity{
-        "Fill Opacity", feature, 0, {0, 255}
+    inline Setting<OpacityType> fillOpacity{
+        "Fill Opacity", feature, 0
     };
     inline Setting<float> labelSize{
         "Label Scale", feature, 1.25f, {0.0f, std::nullopt}

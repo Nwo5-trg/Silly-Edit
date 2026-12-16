@@ -34,6 +34,3 @@
 - mayb a better system for "if key down" other than a listener + fields
 - font builder with custom objects (prolly not)
 - instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
-
-- fix icon tweaks
-- fix feature icons not feature icon-ing on windows
