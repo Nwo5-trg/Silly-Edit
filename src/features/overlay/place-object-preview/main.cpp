@@ -96,12 +96,6 @@ namespace PlaceObjectPreview {
                 orange->setPositionOverride(obj->getRealPosition() + CCPoint{-10.0f, 100.0f});
             }
         }
-
-        if (obj->m_objectID == ObjectID::KeyframePoint) {
-            auto trigger = static_cast<KeyframeGameObject*>(obj);
-
-            trigger->m_keyframeIndex = 0;
-        }
     }
 
 

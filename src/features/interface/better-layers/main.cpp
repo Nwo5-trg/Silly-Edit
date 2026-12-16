@@ -295,10 +295,10 @@ namespace BetterLayers {
         oldLayerMenu->setVisible(false);
 
         if (auto layerLockButton = *Query(self).byID("lock-layer-menu").byID("lock-layer-button")) {
-            layerLockButton->setVisible(true);
+            layerLockButton->setVisible(false);
         }
         if (auto sprite = *Query(self).byID<CCSprite>("layed-locked-sprite")) {
-            sprite->m_bDontDraw = false;
+            sprite->m_bDontDraw = true;
         }
 
         fields->newLayerMenu = ui::menu(ui::row()

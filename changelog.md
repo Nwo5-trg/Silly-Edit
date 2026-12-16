@@ -1,3 +1,9 @@
+## v0.2.0-beta.3
+**Fixed**
+
+- crash disabling better editor menu with dpad enabled
+- better layers layer locking visuals
+
 ## v0.2.0-beta.2
 **Added**
 

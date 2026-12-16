@@ -14,7 +14,7 @@ namespace BetterEditMenu {
 
         auto out = CCArray::create();
 
-        for (auto button : CCArrayExt<CCNode*>(alpha::editor_tabs::getTab("edit")->getNode()->getItems())) {
+        for (auto button : CCArrayExt<CCNode*>(alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->getAllItems())) {
             if (BetterEditMenu::noDefaultMoveButtons) {
                 static StringSet map{
                     "move-up-small-button", 
@@ -97,11 +97,13 @@ namespace BetterEditMenu {
 
             fields->editMenuTab = alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->createTab("better-edit-menu"_spr, tabNode, ui::sprite("settings-logo.png"_spr), -1000);
             
+            auto editTab = alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit");
+
             self->addEventListener("update-tab-size-event"_spr, alpha::editor_tabs::Tab::UpdateTabSizeEvent(fields->editMenuTab), [self] (alpha::editor_tabs::EditorTab*, const cocos2d::CCSize&) {
                 self->recreateEditButtons();
             });
 
-            self->addEventListener("tab-loaded_event"_spr, alpha::editor_tabs::Tab::TabLoadedEvent(alpha::editor_tabs::getTab("edit")), [self] (alpha::editor_tabs::EditorTab*) {
+            self->addEventListener("tab-loaded_event"_spr, alpha::editor_tabs::Tab::TabLoadedEvent(editTab), [self] (alpha::editor_tabs::EditorTab*) {
                 self->recreateEditButtons();
             });
 
@@ -115,13 +117,14 @@ namespace BetterEditMenu {
                 self->recreateEditButtons();
             });
 
-            auto editTab = alpha::editor_tabs::getTab("edit");
             fields->editTabHidden = editTab->isHidden();
             editTab->setHidden(true);
 
             sillyedit::utils::listenToSetting<bool>(self, "tinker-edit-tab"_spr, TINKER_EDIT_ID, "RedesignedEditTab-enabled", [self] (bool on) {
                 self->recreateEditButtons();
             }, Priority::Late);
+
+            self->recreateEditButtons();
         }
         else if (fields->editMenu) {
             alpha::editor_tabs::forceEditButtonWidth(std::nullopt);
@@ -131,7 +134,7 @@ namespace BetterEditMenu {
             self->removeEventListener("tab-loaded_event"_spr);
             self->removeEventListener("tinker-edit-tab"_spr);
 
-            alpha::editor_tabs::getTab("edit")->setHidden(fields->editTabHidden);
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->setHidden(fields->editTabHidden);
 
             fields->editMenu->removeMeAndCleanup();
             fields->editMenu = nullptr;
@@ -139,8 +142,6 @@ namespace BetterEditMenu {
             fields->editMenuTab->removeSelf();
             fields->editMenuTab = nullptr;
         }
-        
-        editor::updateEditorTabButtons();
     }
 
     void Feature::onUIUpdated(float) {
@@ -155,8 +156,6 @@ namespace BetterEditMenu {
     void Feature::onSettingChanged(std::string name, GenericSetting*) {
         auto self = editor::ui<BetterEditMenu::EditorUI>();
         auto fields = self->m_fields.self();
-
-        editor::updateEditorTabButtons();
 
         if (auto editMenu = self->m_fields->editMenu) {            
             if (name.contains("Move")) {
