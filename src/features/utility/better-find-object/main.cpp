@@ -460,6 +460,11 @@ Do note that <cr>counter labels and collision blocks</c>  count as "having" thei
 
 
 
+    void Feature::onToggled(bool) {
+        if (auto popup = CCDirector::get()->getRunningScene()->getChildByType<GD::FindObjectPopup>()) {
+            popup->onClose(nullptr);
+        }
+    }
     void Feature::onSettingChanged(std::string, GenericSetting*) {
         if (!BetterFindObject::enabled()) {
             return;

@@ -7,6 +7,7 @@
 
 namespace BetterFindObject {
     class $feature(BetterFindObject) {
+        void onToggled(bool) override;
         void onSettingChanged(std::string, GenericSetting*) override;
     } feature;
 
