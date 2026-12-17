@@ -1,12 +1,18 @@
+## v0.2.0-beta.5
+**Fixed**
+
+- crash disabling better layers fr fr (hopefully)
+- better find object on disabling properly
+
 ## v0.2.0-beta.4
 **Fixed**
 
-- crash disabling layers (hopefully)
+- crash disabling better layers (hopefully)
 - crash disabling editor time
 
 **Internal**
 
-- refactored better layers making it far less hacky (prolly cleared ur save data oops)
+- refactored better layers making it far less hacky ~~(prolly cleared ur save data oops)~~
 
 ## v0.2.0-beta.3
 **Fixed**

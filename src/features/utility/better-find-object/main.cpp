@@ -204,6 +204,10 @@ namespace BetterFindObject {
     void FindObjectPopup::onBuildWindowContent() {
         GD::FindObjectPopup::onBuildWindowContent();
 
+        if (!BetterFindObject::enabled()) {
+            return;
+        }
+
         auto fields = m_fields.self();
 
         Setup(m_scrollContentMenu->getChildByTag(1))

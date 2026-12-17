@@ -41,7 +41,7 @@ namespace BetterLayers {
 
         fields->newLayerMenu->updateLayout();
 
-        if (auto oldLayerMenu = m_currentLayerLabel->getParent()) {
+        if (auto oldLayerMenu = this->getChildByID("layer-menu")) {
             Setup(fields->newLayerMenu)
                 .scale(oldLayerMenu)
                 .anchor(Anchor::Right)
@@ -176,11 +176,10 @@ namespace BetterLayers {
             fields->layerSettingsButton = nullptr;
             fields->lockLayerButton = nullptr;
 
-            auto oldLayerMenu = self->m_currentLayerLabel->getParent();
-
-            // lowk no clue y this just works with showUI but ill take it
-            oldLayerMenu->setVisible(true);
-
+            if (auto oldLayerMenu = self->getChildByID("layer-menu")) {
+                // lowk no clue y this just works with showUI but ill take it
+                oldLayerMenu->setVisible(true);
+            }
             if (auto layerLockButton = *Query(self).byID("lock-layer-menu").byID("lock-layer-button")) {
                 layerLockButton->setVisible(true);
             }
@@ -276,10 +275,9 @@ namespace BetterLayers {
             .id("next-free-layer-button"_spr)
             .scaleToFit(LAYER_EXTRA_BUTTON_SIZE);
 
-        auto oldLayerMenu = self->m_currentLayerLabel->getParent();
-
-        oldLayerMenu->setVisible(false);
-
+        if (auto oldLayerMenu = self->getChildByID("layer-menu")) {
+            oldLayerMenu->setVisible(false);
+        }
         if (auto layerLockButton = *Query(self).byID("lock-layer-menu").byID("lock-layer-button")) {
             layerLockButton->setVisible(false);
         }
