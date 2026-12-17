@@ -1,3 +1,13 @@
+## v0.2.0-beta.4
+**Fixed**
+
+- crash disabling layers (hopefully)
+- crash disabling editor time
+
+**Internal**
+
+- refactored better layers making it far less hacky (prolly cleared ur save data oops)
+
 ## v0.2.0-beta.3
 **Fixed**
 

@@ -12,6 +12,7 @@ namespace EditorTime {
         if (!enabled) {
             if (fields->timeLabel) {
                 fields->timeLabel->removeMeAndCleanup();
+                fields->timeLabel = nullptr;
             }
 
             return;

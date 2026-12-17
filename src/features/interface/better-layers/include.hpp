@@ -37,8 +37,6 @@ namespace BetterLayers {
             geode::Button* layerSettingsButton = nullptr;
             geode::Toggler* lockLayerButton = nullptr;
             
-            std::unique_ptr<BetterLayers::LayerSettings> settings = nullptr;
-
             bool canDestroyUndo = false;
             bool updateLockButton = true;
         };

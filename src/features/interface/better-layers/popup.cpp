@@ -4,25 +4,23 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace BetterLayers {
-    bool EditLayerPopup::init(LayerSettings* settings) {
+    bool EditLayerPopup::init() {
         if (!Popup::init(WIDTH, HEIGHT)) {
             return false;
         }
 
         this->setTitle(fmt::format("Edit Layer {}", editor::currentLayer()));
 
-        m_settings = settings;
-
         m_layer = editor::currentLayer();
 
         m_opacityInput = ui::input(INPUT_SIZE, "1", [this] (const std::string& str) {
             if (str.empty()) {
-                m_settings->unsetLayerOpacity(m_layer);
+                LayerSettings::get()->unsetLayerOpacity(m_layer);
             }
             else {
                 const auto num = std::clamp(utils::numFromString<float>(str).unwrapOrDefault(), 0.0f, 1.0f);
 
-                m_settings->setLayerOpacity(m_layer, static_cast<unsigned char>(std::round(num * 255)));
+                LayerSettings::get()->setLayerOpacity(m_layer, static_cast<unsigned char>(std::round(num * 255)));
 
                 if (num == 1.0f) {
                     m_opacityInput->setString("1");
@@ -33,8 +31,8 @@ namespace BetterLayers {
             .filter(CommonFilter::UFloat)
             .maxCharCount(5);
 
-        if (m_settings->getLayerOpacity(m_layer).has_value()) {
-            m_opacityInput->setString(misc::formatFloat(static_cast<float>(m_settings->getLayerOpacity(m_layer).value()) / 255, 2));
+        if (LayerSettings::get()->getLayerOpacity(m_layer).has_value()) {
+            m_opacityInput->setString(misc::formatFloat(static_cast<float>(LayerSettings::get()->getLayerOpacity(m_layer).value()) / 255, 2));
         }
 
         Setup(ui::menu(ui::row()
@@ -63,28 +61,28 @@ namespace BetterLayers {
                     .id("opacity-label"_spr)
                     .scaleHeightToFit(LABEL_HEIGHT),
                 ui::togglerBase([this] (auto, bool toggled) {
-                    m_settings->setLayerHidden(m_layer, toggled);
+                    LayerSettings::get()->setLayerHidden(m_layer, toggled);
                 })
                     .id("hide-layer-toggle"_spr)
                     .scaleToFit(BUTTON_SIZE)
                     .pos(WIDTH - PADDING - BUTTON_SIZE / 2, HEIGHT / 2)
-                    .toggle(m_settings->isLayerHidden(m_layer))
+                    .toggle(LayerSettings::get()->isLayerHidden(m_layer))
                     .layoutBreakLine(),
                 ui::label("Focused:", Font::Default)
                     .id("opacity-label"_spr)
                     .scaleHeightToFit(LABEL_HEIGHT),
                 ui::togglerFrame(resources::frame::GRAY_STAR, resources::frame::STAR, [this] (auto, bool toggled) {
-                    if (m_settings->getFocusedLayer() == m_layer) {
-                        m_settings->unsetFocusedLayer();
+                    if (LayerSettings::get()->getFocusedLayer() == m_layer) {
+                        LayerSettings::get()->unsetFocusedLayer();
                     }
                     else {
-                        m_settings->setFocusedLayer(m_layer);
+                        LayerSettings::get()->setFocusedLayer(m_layer);
                     }
                 })
                     .id("focus-layer-toggle"_spr)
                     .scaleToFit(BUTTON_SIZE)
                     .pos(PADDING + BUTTON_SIZE / 2, HEIGHT / 2)
-                    .toggle(m_settings->getFocusedLayer().has_value() && m_settings->getFocusedLayer().value() == m_layer)
+                    .toggle(LayerSettings::get()->getFocusedLayer().has_value() && LayerSettings::get()->getFocusedLayer().value() == m_layer)
             )
             .parent(m_mainLayer);
 
@@ -96,9 +94,7 @@ namespace BetterLayers {
             [this] (auto) {
                 m_closeBtn->activate();
 
-                if (auto ptr = sillyedit::shared::getLayerSettingsPtr()) {
-                    ptr->exportSettings();
-                }
+                LayerSettings::get()->exportSettings();
             }
         )
             .layoutAnchor(geode::Anchor::Bottom).layoutAnchorOffsetY(PADDING / 2)
@@ -107,10 +103,10 @@ namespace BetterLayers {
         return true;
     }
 
-    EditLayerPopup* EditLayerPopup::create(LayerSettings* settings) {
+    EditLayerPopup* EditLayerPopup::create() {
         auto ret = new EditLayerPopup;
 
-        if (!ret->init(settings)) {
+        if (!ret->init()) {
             delete ret;
 
             return nullptr;
@@ -125,23 +121,21 @@ namespace BetterLayers {
 
     
 
-    bool EditAllLayersPopup::init(LayerSettings* settings) {
+    bool EditAllLayersPopup::init() {
         if (!Popup::init(WIDTH, HEIGHT)) {
             return false;
         }
 
         this->setTitle("Edit Level Layers");
 
-        m_settings = settings;
-
         m_defaultOpacityInput = ui::input(INPUT_SIZE, misc::formatFloat(static_cast<float>(BetterLayers::layerOpacity.getDefault()) / 255, 2), [this] (const std::string& str) {
             if (str.empty()) {
-                m_settings->unsetDefaultOpacity();
+                LayerSettings::get()->unsetDefaultOpacity();
             }
             else {
                 const auto num = std::clamp(utils::numFromString<float>(str).unwrapOrDefault(), 0.0f, 1.0f);
 
-                m_settings->setDefaultOpacity(static_cast<unsigned char>(std::round(num * 255)));
+                LayerSettings::get()->setDefaultOpacity(static_cast<unsigned char>(std::round(num * 255)));
 
                 if (num == 1.0f) {
                     m_defaultOpacityInput->setString("1");
@@ -152,18 +146,18 @@ namespace BetterLayers {
             .filter(CommonFilter::UFloat)
             .maxCharCount(5);
 
-        if (m_settings->getDefaultOpacity().has_value()) {
-            m_defaultOpacityInput->setString(misc::formatFloat(static_cast<float>(m_settings->getDefaultOpacity().value()) / 255), 2);
+        if (LayerSettings::get()->getDefaultOpacity().has_value()) {
+            m_defaultOpacityInput->setString(misc::formatFloat(static_cast<float>(LayerSettings::get()->getDefaultOpacity().value()) / 255), 2);
         }
 
         m_focusedLayerInput = ui::input(INPUT_SIZE, "None", [this] (const std::string& str) {
             if (str.empty()) {
-                m_settings->unsetFocusedLayer();
+                LayerSettings::get()->unsetFocusedLayer();
             }
             else {
                 const auto num = std::clamp(utils::numFromString<int>(str).unwrapOrDefault(), 0, editor::constants::MAX_LAYERS);
 
-                m_settings->setFocusedLayer(num);
+                LayerSettings::get()->setFocusedLayer(num);
 
                 if (num == editor::constants::MAX_LAYERS) {
                     m_focusedLayerInput->setString("9999");
@@ -174,8 +168,8 @@ namespace BetterLayers {
             .filter(CommonFilter::Uint)
             .maxCharCount(4);
 
-        if (m_settings->getFocusedLayer().has_value()) {
-            m_focusedLayerInput->setString(fmt::to_string(m_settings->getFocusedLayer().value()));
+        if (LayerSettings::get()->getFocusedLayer().has_value()) {
+            m_focusedLayerInput->setString(fmt::to_string(LayerSettings::get()->getFocusedLayer().value()));
         }
 
         Setup(ui::menu(ui::row()
@@ -218,9 +212,7 @@ namespace BetterLayers {
             [this] (auto) {
                 m_closeBtn->activate();
                 
-                if (auto ptr = sillyedit::shared::getLayerSettingsPtr()) {
-                    ptr->exportSettings();
-                }
+                LayerSettings::get()->exportSettings();
             }
         )
             .layoutAnchor(geode::Anchor::Bottom).layoutAnchorOffsetY(PADDING / 2)
@@ -229,10 +221,10 @@ namespace BetterLayers {
         return true;
     }
 
-    EditAllLayersPopup* EditAllLayersPopup::create(LayerSettings* settings) {
+    EditAllLayersPopup* EditAllLayersPopup::create() {
         auto ret = new EditAllLayersPopup;
 
-        if (!ret->init(settings)) {
+        if (!ret->init()) {
             delete ret;
 
             return nullptr;

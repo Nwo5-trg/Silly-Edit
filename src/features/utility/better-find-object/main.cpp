@@ -131,10 +131,10 @@ namespace BetterFindObject {
         fields->foundObjectsLabel->setText(fmt::format("{}/{}", fields->foundObjectIndex + 1, fields->foundObjects.size()));
 
         if (BetterFindObject::includeCurrentSelection && (!BetterFindObject::useSelectionAsFilter || editor::selection::empty())) {
-            editor::selection::add(fields->foundObjects[fields->foundObjectIndex], true);
+            selection::add(fields->foundObjects[fields->foundObjectIndex], true);
         }
         else {
-            editor::selection::set(fields->foundObjects[fields->foundObjectIndex], true);
+            selection::set(fields->foundObjects[fields->foundObjectIndex], true);
         }
 
         if (BetterFindObject::moveCameraToSelection) {

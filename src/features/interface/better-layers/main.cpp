@@ -85,23 +85,17 @@ namespace BetterLayers {
         if (!object || !GD::EditorUI::canSelectObject(object)) {
             return false;
         }
-
-        auto settings = sillyedit::shared::getLayerSettingsPtr();
-
-        if (!settings) {
-            return true;
-        }
-
+        
         bool canSelect = true;
 
         if (BetterLayers::unselectableUnfocusedLayers || BetterLayers::unselectableHiddenLayers) {
             if (BetterLayers::unselectableUnfocusedLayers) {
-                if (auto res = settings->getFocusedLayer(); res.has_value() && object->m_editorLayer != res.value() && object->m_editorLayer2 != res.value()) {
+                if (auto res = LayerSettings::get()->getFocusedLayer(); res.has_value() && object->m_editorLayer != res.value() && object->m_editorLayer2 != res.value()) {
                     canSelect = false;
                 }
             }
             if (BetterLayers::unselectableHiddenLayers) {
-                canSelect = !settings->isLayerHidden(object->m_editorLayer) && !settings->isLayerHidden(object->m_editorLayer2);
+                canSelect = !LayerSettings::get()->isLayerHidden(object->m_editorLayer) && !LayerSettings::get()->isLayerHidden(object->m_editorLayer2);
             }
         }
 
@@ -117,12 +111,6 @@ namespace BetterLayers {
             return GD::EditorUI::selectObjects(objects, ignoreFilter);
         }
         
-        auto settings = sillyedit::shared::getLayerSettingsPtr();
-
-        if (!settings) {
-            return GD::EditorUI::selectObjects(objects, ignoreFilter);
-        }
-
         auto validObjs = CCArray::create();
 
         for (auto obj : CCArrayExt<GameObject*>(objects)) {
@@ -131,12 +119,12 @@ namespace BetterLayers {
             }
             
             if (BetterLayers::unselectableUnfocusedLayers) {
-                if (auto res = settings->getFocusedLayer(); res.has_value() && obj->m_editorLayer != res.value() && obj->m_editorLayer2 != res.value()) {
+                if (auto res = LayerSettings::get()->getFocusedLayer(); res.has_value() && obj->m_editorLayer != res.value() && obj->m_editorLayer2 != res.value()) {
                     continue;
                 }
             }
             if (BetterLayers::unselectableHiddenLayers) {
-                if (settings->isLayerHidden(obj->m_editorLayer) || settings->isLayerHidden(obj->m_editorLayer2)) {
+                if (LayerSettings::get()->isLayerHidden(obj->m_editorLayer) || LayerSettings::get()->isLayerHidden(obj->m_editorLayer2)) {
                     continue;
                 }
             }
@@ -187,7 +175,6 @@ namespace BetterLayers {
             fields->allLayersButton = nullptr;
             fields->layerSettingsButton = nullptr;
             fields->lockLayerButton = nullptr;
-            fields->settings = nullptr;
 
             auto oldLayerMenu = self->m_currentLayerLabel->getParent();
 
@@ -207,15 +194,14 @@ namespace BetterLayers {
         }
 
         // will i make this a ccobject managed obj in the future, mayb if i remember
-        fields->settings = std::make_unique<LayerSettings>();
-        fields->settings->importSettings();
+        LayerSettings::get()->importSettings();
 
         fields->layerSettingsButton = ui::buttonFrame(resources::frame::OPTIONS_BUTTON, [self] (auto) {
             if (editor::currentLayer() == editor::constants::ALL_LAYERS) {
-                EditAllLayersPopup::create(self->m_fields->settings.get())->show();
+                EditAllLayersPopup::create()->show();
             }
             else {
-                EditLayerPopup::create(self->m_fields->settings.get())->show();
+                EditLayerPopup::create()->show();
             }
         })
             .id("layer-settings-button"_spr)

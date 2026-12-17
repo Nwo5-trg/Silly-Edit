@@ -4,11 +4,9 @@
 using namespace geode::prelude;
 
 namespace BetterLayers {
-    LayerSettings::LayerSettings() {
-        sillyedit::shared::getLayerSettingsPtr() = this;
-    }
-    LayerSettings::~LayerSettings() {
-        sillyedit::shared::getLayerSettingsPtr() = nullptr;
+    LayerSettings* LayerSettings::get() {
+        static LayerSettings inst;
+        return &inst;
     }
 
     void LayerSettings::importSettings() {
@@ -151,5 +149,11 @@ namespace BetterLayers {
         }
 
         return static_cast<unsigned char>(std::clamp(opacity, 0.0f, 255.0f));
+    }
+}
+
+namespace sillyedit::shared {
+    unsigned char betterLayersOpacityForObject(unsigned char unmodifiedOpacity, GameObject* obj) {
+        return BetterLayers::LayerSettings::get()->opacityForObject(unmodifiedOpacity, obj);
     }
 }

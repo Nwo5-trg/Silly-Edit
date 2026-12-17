@@ -6,16 +6,14 @@ namespace BetterLayers {
         bool hidden = false;
     };
 
-    class LayerSettings final{
-    private:
+    class LayerSettings final {
+    protected:
         std::optional<short> m_focusedLayer;
         std::optional<unsigned char> m_defaultOpacity;
         std::array<LayerState, std::numeric_limits<short>::max() + 1> m_layerMap;
 
     public:
-        LayerSettings();
-        ~LayerSettings();
-
+        static LayerSettings* get();
         void importSettings();
         void exportSettings();
 
@@ -41,7 +39,6 @@ namespace BetterLayers {
     class EditLayerPopup final : public geode::Popup {
     private:
         short m_layer;
-        LayerSettings* m_settings = nullptr;;
         geode::TextInput* m_opacityInput = nullptr;
 
         static constexpr float INPUT_SIZE = 60.0f;
@@ -55,15 +52,14 @@ namespace BetterLayers {
         static constexpr float WIDTH = 275.0f;
         static constexpr float HEIGHT = 250.0f;
 
-        bool init(LayerSettings* settings);
+        bool init();
 
     public:
-        static EditLayerPopup* create(LayerSettings* settings);
+        static EditLayerPopup* create();
     };
 
     class EditAllLayersPopup final : public geode::Popup {
     private:
-        LayerSettings* m_settings = nullptr;
         geode::TextInput* m_defaultOpacityInput = nullptr;
         geode::TextInput* m_focusedLayerInput = nullptr;
 
@@ -77,9 +73,9 @@ namespace BetterLayers {
         static constexpr float WIDTH = 375.0f;
         static constexpr float HEIGHT = 200.0f;
 
-        bool init(LayerSettings* settings);
+        bool init();
 
     public:
-        static EditAllLayersPopup* create(LayerSettings* settings);
+        static EditAllLayersPopup* create();
     };
 }

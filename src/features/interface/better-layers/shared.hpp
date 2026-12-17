@@ -3,8 +3,5 @@
 #include "include.hpp"
 
 namespace sillyedit::shared {
-    inline auto& getLayerSettingsPtr() {
-        static BetterLayers::LayerSettings* val = nullptr;
-        return val;
-    }
+    unsigned char betterLayersOpacityForObject(unsigned char unmodifiedOpacity, GameObject* obj);
 }
