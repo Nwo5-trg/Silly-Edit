@@ -179,6 +179,15 @@ namespace BetterLayers {
             if (auto oldLayerMenu = self->getChildByID("layer-menu")) {
                 // lowk no clue y this just works with showUI but ill take it
                 oldLayerMenu->setVisible(true);
+
+                self->updateGroupIDLabel();
+                self->updateGroupIDBtn2();
+
+                if (sillyedit::utils::isTinkerLoaded()) {
+                    if (auto nextFreeButton = oldLayerMenu->getChildByID("next-free-layer-button")) {
+                        nextFreeButton->setVisible(false);
+                    }
+                }
             }
             if (auto layerLockButton = *Query(self).byID("lock-layer-menu").byID("lock-layer-button")) {
                 layerLockButton->setVisible(true);
@@ -186,8 +195,6 @@ namespace BetterLayers {
             if (auto sprite = *Query(self).byID<CCSprite>("layed-locked-sprite")) {
                 sprite->m_bDontDraw = false;
             }
-
-            self->updateGroupIDBtn2();
 
             return;
         }

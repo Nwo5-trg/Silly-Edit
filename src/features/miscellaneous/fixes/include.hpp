@@ -16,6 +16,13 @@ namespace Fixes {
     } feature;
 
     class $feature_modify(EditorUI) {
+        static void onModify(auto& self) {
+            (void)self.setHookPriority("EditorUI::onUpdateDeleteFilter", geode::Priority::Replace);
+            (void)self.setHookPriority("EditorUI::updateDeleteButtons", geode::Priority::Replace);
+        }
+
+        void onUpdateDeleteFilter(cocos2d::CCObject* sender);
+        void updateDeleteButtons();
         void selectObject(GameObject* object, bool ignoreFilter);
         void keyDown(cocos2d::enumKeyCodes key, double timestamp);
     };
@@ -46,5 +53,8 @@ namespace Fixes {
     };
     inline Setting<bool> allowShiftChangeModes{
         "Allow Shift Change Modes", feature, true, "allow you to hold shift while clicking 1, 2, and 3 to change modes (i might b the only one who gets any use out of this but wtv)"
+    };
+    inline Setting<bool> sameIDCustomFilter{
+        "Same ID Custom Filter", feature, true, "still allow updating custom filters if multiple objects of the same id are selected"
     };
 }

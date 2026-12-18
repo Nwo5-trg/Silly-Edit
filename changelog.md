@@ -1,3 +1,17 @@
+## v0.2.0-beta.6
+**Added**
+
+- some new feature logos that are hand drawn :3
+
+**Fixed**
+
+- mayb a crash with better find object
+- made disabling better layers a lil nicer with tinker
+
+**Internal**
+
+- added more krita files to repo
+
 ## v0.2.0-beta.5
 **Fixed**
 
