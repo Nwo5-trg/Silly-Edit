@@ -1,3 +1,8 @@
+## v0.2.0-beta.7
+**Fixed**
+
+- small step fix lol
+
 ## v0.2.0-beta.6
 **Added**
 

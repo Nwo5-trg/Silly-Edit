@@ -185,6 +185,9 @@ namespace Fixes {
     void SetupMoveCommandPopup::valueDidChange(int tag, float value) {
         if (Fixes::enabled() && Fixes::dontClearSmallStep && tag == 393) {
             m_smallStep = value;
+            this->updateValue(28, this->getValue(28));
+            this->updateValue(29, this->getValue(29));
+            this->updateValue(396, this->getValue(396));
 
             return;
         }
