@@ -137,6 +137,10 @@ namespace Fixes {
                 toggleMode(m_deleteModeBtn);
                 return;
             }
+            if (key == enumKeyCodes::KEY_Four) {
+                toggleMode(m_viewModeBtn);
+                return;
+            }
         }
 
         GD::EditorUI::keyDown(key, timestamp);
@@ -172,5 +176,19 @@ namespace Fixes {
         }
 
         GD::PlayerObject::collidedWithSlopeInternal(dt, object, forced);
+    }
+
+
+
+
+
+    void SetupMoveCommandPopup::valueDidChange(int tag, float value) {
+        if (Fixes::enabled() && Fixes::dontClearSmallStep && tag == 393) {
+            m_smallStep = value;
+
+            return;
+        }
+
+        GD::SetupMoveCommandPopup::valueDidChange(tag, value);
     }
 }

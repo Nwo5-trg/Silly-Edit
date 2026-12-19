@@ -3,7 +3,7 @@
 #include <Geode/modify/EditorUI.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayerObject.hpp>
-#include <Geode/modify/EditorPauseLayer.hpp>
+#include <Geode/modify/SetupMoveCommandPopup.hpp>
 #include <feature/include.hpp>
 #include <utils/include.hpp>
 
@@ -40,6 +40,11 @@ namespace Fixes {
         void collidedWithSlopeInternal(float dt, GameObject* object, bool forced);
     };
     
+
+    class $feature_modify(SetupMoveCommandPopup) {
+        void valueDidChange(int tag, float value);
+    };
+
     class $setting_category("fixes-logo.png"_spr, "Misc fixes to some aspects of the editor");
 
     inline Setting<bool> fixAreaCorruption{
@@ -56,5 +61,8 @@ namespace Fixes {
     };
     inline Setting<bool> sameIDCustomFilter{
         "Same ID Custom Filter", feature, true, "still allow updating custom filters if multiple objects of the same id are selected"
+    };
+    inline Setting<bool> dontClearSmallStep{
+        "Dont Clear Small Step", feature, true
     };
 }

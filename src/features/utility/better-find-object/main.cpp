@@ -85,7 +85,7 @@ namespace BetterFindObject {
             });
 
         const auto searchMode = BetterFindObject::getSearchMode(BetterFindObject::targetSearchMode);
-        auto objs = (BetterFindObject::useSelectionAsFilter && editor::selection::count()) ? editor::selection::get() : editor::layer()->m_objects;
+        auto objs = (BetterFindObject::useSelectionAsFilter && selection::count()) ? selection::get() : editor::objectArray();
         const auto filter = GameManager::get()->getGameVariable(GameVar::FindObjectApplyFilters);
 
         auto found = CCArray::create();
@@ -121,7 +121,7 @@ namespace BetterFindObject {
 
         object::cluster(fields->foundObjects, found, BetterFindObject::clustering);
 
-        fields->foundObjectIndex = 1;
+        fields->foundObjectIndex = 0;
         this->showCurrentIndex();
     }
 

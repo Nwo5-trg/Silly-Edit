@@ -18,7 +18,7 @@
     "tags": ["editor", "bugfix", "customization", "enhancement", "interface", "utility", "offline"],
     "dependencies": {
         "geode.node-ids": ">=1.24.1",
-        "nwo5.silly-api": ">=3.4.1",
+        "nwo5.silly-api": ">=3.4.2",
         "alphalaneous.editortab_api": ">=v3.0.3",
         "alphalaneous.alphas-ui-pack": ">=v1.5.0-beta.3",
         "alphalaneous.level-storage-api": ">=v1.1.0-beta.1",
@@ -29,7 +29,7 @@
             "required": false
         },
         "nwo5.humanslop-editor-windows": {
-            "version": ">=1.0.0",
+            "version": ">=1.0.3",
             "required": false
         },
         "nwo5.text-object-fix": {
@@ -208,6 +208,34 @@
             "name": "Restart Playtest",
             "category": "editor",
             "default": "Ctrl+R",
+            "enable-if": "Silly-Keybinds-Enabled"
+        },
+        "Silly Keybinds-previous-z-layer": {
+            "type": "keybind",
+            "name": "Previous Z Layer",
+            "category": "editor",
+            "default": "Shift+Left",
+            "enable-if": "Silly-Keybinds-Enabled"
+        },
+        "Silly Keybinds-next-z-layer": {
+            "type": "keybind",
+            "name": "Next Z Layer",
+            "category": "editor",
+            "default": "Shift+Right",
+            "enable-if": "Silly-Keybinds-Enabled"
+        },
+        "Silly Keybinds-previous-editor-layer": {
+            "type": "keybind",
+            "name": "Previous Editor Layer",
+            "category": "editor",
+            "default": "Alt+Left",
+            "enable-if": "Silly-Keybinds-Enabled"
+        },
+        "Silly Keybinds-next-editor-layer": {
+            "type": "keybind",
+            "name": "Next Editor Layer",
+            "category": "editor",
+            "default": "Alt+Right",
             "enable-if": "Silly-Keybinds-Enabled"
         }
     }

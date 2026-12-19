@@ -2,10 +2,13 @@
 **Added**
 
 - some new feature logos that are hand drawn :3
+- small step clearing inputs fix
+- change z layer/editor layer keybind
 
 **Fixed**
 
 - mayb a crash with better find object
+- shift change modes not working with view tab
 - made disabling better layers a lil nicer with tinker
 
 **Internal**

@@ -55,5 +55,53 @@ namespace SillyKeybinds {
             editor::ui()->m_playtestStopBtn->activate();
             editor::ui()->m_playtestBtn->activate();
         });
+
+        feature.registerKeybind<"previous-z-layer">([self] (bool down, bool) {
+            if (!down || selection::empty()) {
+                return;
+            }
+
+            for (auto obj : selection::getExt()) {
+                object::setZOrder(obj, object::zOrder(obj) - 1);
+            }
+
+            editor::update();
+        });
+        
+        feature.registerKeybind<"next-z-layer">([self] (bool down, bool) {
+            if (!down || selection::empty()) {
+                return;
+            }
+
+            for (auto obj : selection::getExt()) {
+                object::setZOrder(obj, object::zOrder(obj) + 1);
+            }
+
+            editor::update();
+        });
+
+        feature.registerKeybind<"previous-editor-layer">([self] (bool down, bool) {
+            if (!down || selection::empty()) {
+                return;
+            }
+
+            for (auto obj : selection::getExt()) {
+                object::setLayer(obj, std::max(object::layer(obj) - 1, 0));
+            }
+
+            editor::update();
+        });
+        
+        feature.registerKeybind<"next-editor-layer">([self] (bool down, bool) {
+            if (!down || selection::empty()) {
+                return;
+            }
+
+            for (auto obj : selection::getExt()) {
+                object::setLayer(obj, std::min(object::layer(obj) + 1, editor::constants::MAX_LAYERS));
+            }
+
+            editor::update();
+        });
     }
 }
