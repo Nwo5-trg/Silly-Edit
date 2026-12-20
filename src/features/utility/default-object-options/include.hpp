@@ -11,10 +11,6 @@ namespace DefaultObjectOptions {
     } feature;
 
     class $feature_modify(LevelEditorLayer) {
-        struct Fields {
-            ObjectOptions options;
-        };
-
         static void onModify(auto& self) {
             (void)self.setHookPriorityPost("LevelEditorLayer::createObject", geode::Priority::Replace);
         }

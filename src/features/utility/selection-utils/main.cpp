@@ -12,25 +12,13 @@ namespace SelectionUtils {
         return m_snapObjectExists ? m_snapObject : nullptr;
     }
 
-    CCPoint EditorUI::getSnappedPos(GameObject* obj) {
-        const auto id = object::id(obj);
-        const auto offset = offsetForKey(id);
-        const auto pos = obj->getRealPosition() - offset;
-        const auto gridSize = SelectionUtils::gridSize * (object::size(obj) / 30.0f);
-
-        return CCPoint{
-            std::round(pos.x / gridSize) * gridSize,
-            std::round(pos.y / gridSize) * gridSize
-        } + offset;
-    }
-
     void EditorUI::snapSelection(GameObject* snapObj) {
         if (!snapObj) {
             return;
         }
         
         object::move(
-            selection::get(), this->getSnappedPos(snapObj), false, snapObj->getRealPosition()
+            selection::get(), editor::snappedPos(snapObj, SelectionUtils::gridSize), false, snapObj->getRealPosition()
         );
         
         editor::update();
@@ -170,8 +158,8 @@ namespace SelectionUtils {
                 return;
             }
 
-            const auto pos = self->getSnappedPos(obj);
-            const auto scale = ui::ssize(obj) / 2.0f;
+            const auto pos = editor::snappedPos(obj, SelectionUtils::gridSize);
+            const auto scale = (SelectionUtils::snapIndicatorUseGridSize ? CCSize{SelectionUtils::gridSize, SelectionUtils::gridSize} : ui::ssize(obj)) / 2;
             const auto theta = kmDegreesToRadians(-obj->getRotation());
 
             const CCPoint v[] = {

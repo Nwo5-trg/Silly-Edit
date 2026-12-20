@@ -401,7 +401,7 @@ namespace BetterEditMenu {
 
         Setup(this)
             .size(
-                (ui::x(rightLine) - ui::sw(rightLine) / 2) - (ui::x(leftLine) + ui::sw(leftLine) / 2),
+                ui::left(rightLine).x - ui::right(rightLine).x,
                 ui::sh(bg)
             );
 
@@ -415,11 +415,6 @@ namespace BetterEditMenu {
 
         this->updateLayout();
         this->updateArrowButtons();
-    }
-
-    // i was getting a weird bug where it would just show whenever i paused the game no matter what tab i was on so wtv, its dumb but it works
-    void EditMenu::setVisible(bool visible) {
-        CCNode::setVisible(visible && alpha::editor_tabs::getCurrentTabID() == "edit");
     }
 
     EditMenu* EditMenu::create() {

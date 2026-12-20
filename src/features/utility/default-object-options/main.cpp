@@ -8,18 +8,16 @@ namespace DefaultObjectOptions {
             return GD::LevelEditorLayer::createObject(key, position, noUndo);
         }
 
-        const auto& options = m_fields->options;
-
         auto objectString = fmt::format(
-            "1,{},2,{},3,{}{}", key, position.x, position.y + editor::constants::OBJECT_STRING_POSITION_OFFSET.y, options.getSimpleOptionsString()
+            "1,{},2,{},3,{}{}", key, position.x, position.y + editor::constants::OBJECT_STRING_POSITION_OFFSET.y, ObjectOptions::get()->getSimpleOptionsString()
         );
         
         if (DefaultObjectOptions::useJSON) {
-            if (options.defaultExists()) {
-                objectString.append(options.getDefaultOptionsString());
+            if (ObjectOptions::get()->defaultExists()) {
+                objectString.append(ObjectOptions::get()->getDefaultOptionsString());
             }
-            if (options.idHasOptions(key)) {
-                objectString.append(options.getOptionsStringForID(key));
+            if (ObjectOptions::get()->idHasOptions(key)) {
+                objectString.append(ObjectOptions::get()->getOptionsStringForID(key));
             }
         }
 
@@ -87,13 +85,12 @@ namespace DefaultObjectOptions {
 
     void Feature::onEditor() {
         auto self = editor::layer<DefaultObjectOptions::LevelEditorLayer>();
-        auto fields = self->m_fields.self();
-        
+
         if (DefaultObjectOptions::useJSON) {
-            DefaultObjectOptions::parseOptions(fields->options);
+            ObjectOptions::get()->load();
         }
 
-        fields->options.updateSimpleOptionsString(
+        ObjectOptions::get()->updateSimpleOptionsString(
             DefaultObjectOptions::dontFade,
             DefaultObjectOptions::dontEnter,
             DefaultObjectOptions::noGlow
@@ -101,17 +98,15 @@ namespace DefaultObjectOptions {
     }
 
     void Feature::onSettingChanged(std::string name, GenericSetting*) {
-        auto self = editor::layer<DefaultObjectOptions::LevelEditorLayer>();
-
         if (name == "Dont Fade" || name == "Dont Enter" || name == "No Glow") {
-            self->m_fields->options.updateSimpleOptionsString(
+            ObjectOptions::get()->updateSimpleOptionsString(
                 DefaultObjectOptions::dontFade,
                 DefaultObjectOptions::dontEnter,
                 DefaultObjectOptions::noGlow
             );
         }
         else if (name == "Use JSON") {
-            DefaultObjectOptions::parseOptions(self->m_fields->options);
+            ObjectOptions::get()->load();
         }
     }
 }

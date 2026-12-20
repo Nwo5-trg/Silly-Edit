@@ -44,7 +44,7 @@ class $modify(GameObject) {
             opacity = sillyedit::shared::hideWithPlaytestOpacityForObject(opacity, this);
         }
         else if (state != SetOpacityHookState::Playtesting && BetterLayers::enabled()) {
-            opacity = sillyedit::shared::betterLayersOpacityForObject(opacity, this);
+            opacity = BetterLayers::LayerSettings::get()->opacityForObject(opacity, this);
         }
 
         GameObject::setOpacity(opacity);

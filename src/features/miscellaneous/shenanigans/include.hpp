@@ -2,6 +2,7 @@
 
 #include <Geode/modify/EditorWindowPopup.hpp>
 #include <Geode/modify/EditorUI.hpp>
+#include <Geode/modify/CustomizeObjectLayer.hpp>
 #include <feature/include.hpp>
 
 namespace Shenanigans {
@@ -34,6 +35,10 @@ namespace Shenanigans {
         void constrainGameLayerPosition(float x, float y);
     };
 
+    class $feature_modify(CustomizeObjectLayer) {
+        bool init(GameObject* object, cocos2d::CCArray* objects);
+    };
+
     class $setting_category("shenanigans-logo.png"_spr, "some hackier features that some ppl may or may not like");
 
     inline Setting<bool> alwaysSingleSelect{
@@ -59,5 +64,8 @@ namespace Shenanigans {
     };
     inline Setting<bool> doubleClickEditGroup{
         "Double Click Edit Group", feature, false, "insted of double click editing object, it edits group, and the modifier does the opposite"
+    };
+    inline Setting<bool> autoEditText{
+        "Auto Edit Text", feature, false, "go to the text menu when clicking edit object on text"
     };
 }

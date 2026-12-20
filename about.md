@@ -177,6 +177,9 @@ hold `shift` and scroll your mouse over a trigger to change its target group
 
 hold `shift+ctrl` to change center group instead
 
+#### Scribble
+draw on the editor :3
+
 ### Overlay
 #### Trigger Indicators
 > ![ℹ️](frame:GJ_infoIcon_001.png?scale=0.5) <cl>might be laggy on high object labels, *dont complain*</c>

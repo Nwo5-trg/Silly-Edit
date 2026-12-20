@@ -10,7 +10,6 @@ namespace DefaultObjectOptions {
 
         std::string m_simpleOptionsString;
 
-    public:
         static constexpr size_t DEFAULT_OPTION_ID = 0;
 
         template<typename T>
@@ -31,6 +30,11 @@ namespace DefaultObjectOptions {
         }
         void addOption(int id, std::string_view customString);
 
+        void reset();
+
+    public:
+        static ObjectOptions* get();
+
         bool idHasOptions(int id) const;
         // starts with ,
         std::string getOptionsStringForID(int id) const;
@@ -43,8 +47,6 @@ namespace DefaultObjectOptions {
         // starts with ,
         std::string getSimpleOptionsString() const;
 
-        void reset();
+        void load();
     };
-
-    void parseOptions(ObjectOptions& objectOptions);
 }

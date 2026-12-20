@@ -49,7 +49,7 @@ namespace SelectionUtils {
         "Snap Indicator Fill", feature, 63, "opacity of snap indicator fill"
     };
     inline Setting<float> snapIndicatorThickness{
-        "Snap Indicator Thickness", feature, 2.5f, {0.0f, std::nullopt}
+        "Snap Indicator Thickness", feature, 1.0f, {0.0f, std::nullopt}
     };
     inline Setting<cocos2d::ccColor3B> selectedObjectColor{
         "Selected Object Color", feature, cocos2d::ccc3(0, 255, 0), "color selected objects (and selection rect) will be changed to"
@@ -59,6 +59,9 @@ namespace SelectionUtils {
     };
     inline Setting<OpacityType> selectionRectFill{
         "Selection Rect Fill", feature, 0, "selection rect fill opacity, 0-255"
+    };
+    inline Setting<bool> snapIndicatorUseGridSize{
+        "Snap Indicator Use Grid Size", feature, false, "instead of using an objects visual size, use the grid size for the snap indicator rect"
     };
     inline Setting<bool> chroma{
         "Chroma", feature, false

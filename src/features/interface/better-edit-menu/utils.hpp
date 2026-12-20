@@ -57,8 +57,6 @@ namespace BetterEditMenu {
         
         void position();
 
-        void setVisible(bool visible);
-
         static EditMenu* create();
     };
 }

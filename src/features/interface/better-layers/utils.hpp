@@ -12,6 +12,8 @@ namespace BetterLayers {
         std::optional<unsigned char> m_defaultOpacity;
         std::array<LayerState, std::numeric_limits<short>::max() + 1> m_layerMap;
 
+        void reset();
+
     public:
         static LayerSettings* get();
         void importSettings();

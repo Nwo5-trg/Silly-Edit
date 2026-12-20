@@ -1,3 +1,18 @@
+## v0.2.0-beta.9
+**Added**
+
+- scribble !
+- auto edit text to shenanigans
+
+**Fixed**
+
+- prolly optimized better layers a bit
+- selection utils grid size
+
+**Internal**
+
+- cleaned up better edit menu and default object options code a lil bit
+
 ## v0.2.0-beta.8
 **Changed**
 

@@ -35,6 +35,24 @@ namespace Shenanigans {
 
 
 
+    bool CustomizeObjectLayer::init(GameObject* object, cocos2d::CCArray* objects) {
+        if (!GD::CustomizeObjectLayer::init(object, objects)) {
+            return false;
+        }
+
+        this->addOnEnterCallback([this] {
+            if (Shenanigans::enabled() && Shenanigans::autoEditText && this->m_textButton) {
+                this->m_textButton->activate();
+            }
+        });
+
+        return true;
+    }
+
+
+
+
+
     void Feature::onEditor() {
         auto self = editor::ui<Shenanigans::EditorUI>();
         auto fields = self->m_fields.self();

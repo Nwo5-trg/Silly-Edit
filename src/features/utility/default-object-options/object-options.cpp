@@ -2,13 +2,24 @@
 
 using namespace geode::prelude;
 
-namespace DefaultObjectOptions {
+namespace DefaultObjectOptions {    
     void ObjectOptions::addOption(int id, std::string_view customString) {
         m_options[id].append(fmt::format(",{}", customString));
 
         if (!id) {
             m_defaultOption = true;
         }
+    }
+
+    void ObjectOptions::reset() {
+        m_options.fill("");
+        m_simpleOptionsString.clear();
+        m_defaultOption = false;
+    }
+
+    ObjectOptions* ObjectOptions::get() {
+        static ObjectOptions inst;
+        return &inst;
     }
 
     bool ObjectOptions::idHasOptions(int id) const {
@@ -41,11 +52,5 @@ namespace DefaultObjectOptions {
     }
     std::string ObjectOptions::getSimpleOptionsString() const {
         return m_simpleOptionsString;
-    }
-
-    void ObjectOptions::reset() {
-        m_options.fill("");
-        m_simpleOptionsString.clear();
-        m_defaultOption = false;
     }
 }

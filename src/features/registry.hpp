@@ -16,6 +16,7 @@
         FEATURE(ZoomInput) \
         FEATURE(ContextMenu) \
         FEATURE(BetterSelectAll) \
+        FEATURE(Scribble) \
     TITLE(Interface) \
         FEATURE(BetterScale) \
         FEATURE(EditorPositionBar) \

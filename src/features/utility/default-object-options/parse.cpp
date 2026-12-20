@@ -27,8 +27,8 @@ static int stringToPropKey(const std::string& string) {
 }
 
 namespace DefaultObjectOptions {
-    void parseOptions(ObjectOptions& objectOptions) {
-        objectOptions.reset();
+    void ObjectOptions::load() {
+        this->reset();
 
         const auto path = (Mod::get()->getConfigDir() / DefaultObjectOptions::path.get()).string();
     
@@ -98,7 +98,7 @@ namespace DefaultObjectOptions {
                     case 99: [[fallthrough]];
                     case 444: {
                         if (value.isBool()) {
-                            objectOptions.addOption(id, key, value.asBool().unwrap());
+                            this->addOption(id, key, value.asBool().unwrap());
                         }
                     break; }
                     case 21: [[fallthrough]];
@@ -117,7 +117,7 @@ namespace DefaultObjectOptions {
                     case 343: [[fallthrough]];
                     case 446: {
                         if (value.isNumber()) {
-                            objectOptions.addOption(id, key, value.asInt().unwrap());
+                            this->addOption(id, key, value.asInt().unwrap());
                         }
                     break; }
                     case 2: [[fallthrough]];
@@ -130,7 +130,7 @@ namespace DefaultObjectOptions {
                     case 132: [[fallthrough]];
                     case 54: {
                         if (value.isNumber()) {
-                            objectOptions.addOption(id, key, value.asDouble().unwrap());
+                            this->addOption(id, key, value.asDouble().unwrap());
                         }
                     break; }
                     case 19: [[fallthrough]];
@@ -140,12 +140,12 @@ namespace DefaultObjectOptions {
                     case 274: [[fallthrough]];
                     case 534: {
                         if (value.isString()) {
-                            objectOptions.addOption(id, key, value.asString().unwrap());
+                            this->addOption(id, key, value.asString().unwrap());
                         }
                     break; }
                     default: {
                         if (value.isString()) {
-                            objectOptions.addOption(id, value.asString().unwrap());
+                            this->addOption(id, value.asString().unwrap());
                         }
                     break; }
                 }
