@@ -199,7 +199,6 @@ namespace BetterLayers {
             return;
         }
 
-        // will i make this a ccobject managed obj in the future, mayb if i remember
         LayerSettings::get()->importSettings();
 
         fields->layerSettingsButton = ui::buttonFrame(resources::frame::OPTIONS_BUTTON, [self] (auto) {

@@ -8,6 +8,7 @@
 namespace Scribble {
     class $feature(Scribble) {
         void onEditor() override;
+        void onUpdate() override;
         void onUIUpdated(float) override;
         void onToggled(bool enabled) override;
     } feature;
@@ -16,6 +17,7 @@ namespace Scribble {
         struct Fields {
             ScribbleMenu* scribbleMenu = nullptr;
             alpha::editor_tabs::Tab* scribbleTab = nullptr;
+            bool scribbleTouch = false;
         };
     };
 

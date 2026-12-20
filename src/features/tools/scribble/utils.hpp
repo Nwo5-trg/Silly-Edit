@@ -115,6 +115,6 @@ namespace Scribble {
         void commitErase(cocos2d::CCPoint point);
         void commitPixelErase(cocos2d::CCPoint point);
 
-        void draw(nwo5::nodes::SillyDrawNode* draw);
+        void draw();
     };
 }

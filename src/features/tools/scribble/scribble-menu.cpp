@@ -30,7 +30,7 @@ namespace Scribble {
 
         Setup(this)
             .size(
-                ui::left(rightLine).x - ui::right(rightLine).x,
+                ui::left(rightLine).x - ui::right(leftLine).x,
                 ui::sh(bg)
             );
 

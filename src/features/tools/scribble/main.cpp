@@ -1,4 +1,5 @@
 #include <alphalaneous.editor-touch-api/EditorTouch.hpp>
+#include <alphalaneous.editor-touch-api/Events.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -9,13 +10,81 @@ namespace Scribble {
     void Feature::onEditor() {
         auto self = editor::ui<Scribble::EditorUI>();
 
-        self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
-            if (!Scribble::enabled() || alpha::editor_tabs::getCurrentTabID() != "scribble"_spr) {
-                return ListenerResult::Propagate;
+        self->addEventListener(alpha::editor_touch::events::MoveCamera(), [] (cocos2d::CCTouch*&) {
+            if (Scribble::enabled() && alpha::editor_tabs::getCurrentTabID() == "scribble"_spr) {
+                return ListenerResult::Stop;
             }
 
-            return ListenerResult::Stop;
+            return ListenerResult::Propagate;
         }, Priority::Early);
+
+        self->addEventListener(alpha::editor_touch::TouchBegin(), [self] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
+            if (!Scribble::enabled() || alpha::editor_tabs::getCurrentTabID() != "scribble"_spr) {
+                return;
+            }
+
+            self->m_fields->scribbleTouch = true;
+            self->showUI(false);
+
+            if (misc::modifierDown(KeyboardModifier::Shift)) {
+                ScribbleManager::get()->commitErase(editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch));
+            }
+            else if (misc::modifierDown(KeyboardModifier::Alt)) {
+                ScribbleManager::get()->commitPixelErase(editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch));
+            }
+            else {
+                ScribbleManager::get()->startStroke(editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch));
+            }
+        });
+
+        self->addEventListener(alpha::editor_touch::TouchMoved(), [self] (alpha::dispatcher::Touch* touch) {
+            if (!Scribble::enabled() || alpha::editor_tabs::getCurrentTabID() != "scribble"_spr) {
+                if (self->m_fields->scribbleTouch) {
+                    self->showUI(true);
+
+                    return;
+                }
+            }
+
+            if (misc::modifierDown(KeyboardModifier::Shift)) {
+                ScribbleManager::get()->commitErase(editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch));
+            }
+            else if (misc::modifierDown(KeyboardModifier::Alt)) {
+                ScribbleManager::get()->commitPixelErase(editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch));
+            }
+            else {
+                ScribbleManager::get()->commitStroke(editor::layer()->m_objectLayer->convertTouchToNodeSpace(touch));
+            }
+        }, Priority::Early);
+
+        self->addEventListener(alpha::editor_touch::TouchEnded(), [self] (alpha::dispatcher::Touch* touch) {
+            if (self->m_fields->scribbleTouch) {
+                self->showUI(true);
+
+                return;
+            }
+
+            if (!Scribble::enabled() || alpha::editor_tabs::getCurrentTabID() != "scribble"_spr) {
+                return;
+            }
+
+            // do shit
+        });
+    }
+
+    void Feature::onUpdate() {
+        if (Scribble::enabled()) {
+            ScribbleManager::get()->draw();
+        }
+    }
+
+    void Feature::onUIUpdated(float) {
+        auto self = editor::ui<Scribble::EditorUI>();
+        auto fields = self->m_fields.self();
+
+        if (fields->scribbleMenu) {
+            fields->scribbleMenu->position();
+        }
     }
 
     void Feature::onToggled(bool enabled) {
@@ -23,6 +92,8 @@ namespace Scribble {
         auto fields = self->m_fields.self();
 
         if (enabled) {
+            ScribbleManager::get()->importSettings();
+
             auto tabNode = alpha::editor_tabs::EditorTab::create();
 
             fields->scribbleMenu = Setup(ScribbleMenu::create())
@@ -38,15 +109,6 @@ namespace Scribble {
 
             fields->scribbleTab->removeSelf();
             fields->scribbleTab = nullptr;
-        }
-    }
-
-    void Feature::onUIUpdated(float) {
-        auto self = editor::ui<Scribble::EditorUI>();
-        auto fields = self->m_fields.self();
-
-        if (fields->scribbleMenu) {
-            fields->scribbleMenu->position();
         }
     }
 }

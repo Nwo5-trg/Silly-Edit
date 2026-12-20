@@ -92,7 +92,9 @@ namespace sillyedit::utils {
             (m_fields->hiddenLayer = this->createLayer("hidden-layer"_spr, 0))->setVisible(false);
 
             m_fields->gridDraw[DrawNode::Default] = this->createDrawNode("grid-draw"_spr, m_fields->gridLayer);
+            m_fields->gridDraw[DrawNode::Scribble] = this->createDrawNode("scribble-draw"_spr, m_fields->gridLayer);
             m_fields->overlayDraw[DrawNode::Default] = this->createDrawNode("overlay-draw"_spr, m_fields->overlayLayer);
+            m_fields->overlayDraw[DrawNode::Scribble] = this->createDrawNode("scribble-draw"_spr, m_fields->overlayLayer);
         
             return true;
         }

@@ -6,7 +6,8 @@ using namespace nwo5::editor::prelude;
 
 namespace sillyedit::utils {
     enum class DrawNode {
-        Default
+        Default,
+        Scribble
     };
     enum class ChromaNode {
         Default = 0,

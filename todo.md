@@ -14,11 +14,10 @@
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
 - add view tab buttons for trigger indicators
-- instead of whatever ui bullshit i do in for settings popup search be more like robtop and have the arrows on both sides of the 0/0 label
 - rework better select all ui
 - in default object options and better layers instead of string parsing bullshit just save the arrays in json cuz u can do that no shit are you fucking stupid ?????
 - option to center move controls in better edit menu and also option to split them in half across the left and right side
-- refactor default object options like better layers
+- make trigger indicators a singleton like everything else
 
 # things i can do whenever
 - comma separated lists for group/mayb color filters (button in the popup to switch or/and)

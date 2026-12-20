@@ -8,7 +8,7 @@ namespace Scribble {
         m_rects.clear();
 
         m_color = ElementColor{Col::Pink};
-        m_thickness = 1.0f;
+        m_thickness = 5.0f;
     }
     
     ScribbleManager* ScribbleManager::get() {
@@ -99,7 +99,9 @@ namespace Scribble {
         std::erase_if(m_strokes, [] (const auto& stroke) { return stroke.points.empty(); });
     }
 
-    void ScribbleManager::draw(SillyDrawNode* draw) {
+    void ScribbleManager::draw() {
+        auto draw = sillyedit::utils::getOverlayDraw(sillyedit::utils::DrawNode::Scribble);
+        
         const auto size = ccMax(editor::size(false) * 1.5f) > 1000.0f ? editor::size(false) * 1.5f : CCSize{1000.0f, 1000.0f};
         const CCRect viewport{editor::center(false) - size / 2, size};
 
