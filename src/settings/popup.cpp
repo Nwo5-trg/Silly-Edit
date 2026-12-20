@@ -389,6 +389,17 @@ namespace sillyedit::settings {
             .stretchToFit(1.0f, FLOATING_MENU_BUTTON_SIZE)
             .hide();
 
+        m_searchInput = ui::input(SEARCH_INPUT_SIZE, "Query...", [this] (const std::string& str) {
+            m_searchIndex = 0;
+            m_currentSearch = str;
+            
+            this->updateCurrentSearch();
+        }, Font::Default)
+            .id("search-input"_spr)
+            .fontScale(0.45f)
+            .hide();
+
+
         auto searchCycleDownButton = *ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
             if (--m_searchIndex < 0) {
                 m_searchIndex = m_currentSearchMatches - 1;
@@ -397,10 +408,15 @@ namespace sillyedit::settings {
             this->updateCurrentSearch();
         })
             .id("search-cycle-down-button"_spr)
-            .rotation(-90.0f)
+            .flipX()
             .scaleWidthToFit(SEARCH_CYCLE_BUTTON_SIZE)
             .hide()
             .layoutPrevGap(SEARCH_CYCLE_BUTTON_GAP);
+
+        m_searchIndexLabel = ui::label("0/0", Font::Gold)
+            .id("search-index-label"_spr)
+            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
+            .hide();
 
         auto searchCycleUpButton = *ui::buttonFrame(resources::frame::BLUE_ARROW, [this] (auto) {
             if (++m_searchIndex >= m_currentSearchMatches) {
@@ -410,30 +426,15 @@ namespace sillyedit::settings {
             this->updateCurrentSearch();
         })
             .id("search-cycle-up-button"_spr)
-            .rotation(90.0f)
             .scaleWidthToFit(SEARCH_CYCLE_BUTTON_SIZE)
-            .hide();
-
-        m_searchInput = ui::input(SEARCH_INPUT_SIZE, "Query...", [this] (const std::string& str) {
-            m_searchIndex = 0;
-            m_currentSearch = str;
-            
-            this->updateCurrentSearch();
-        }, Font::Default)
-            .id("search-input"_spr)
-            .hide();
-
-        m_searchIndexLabel = ui::label("0/0", Font::Gold)
-            .id("search-index-label"_spr)
-            .scaleHeightToFit(FLOATING_MENU_BUTTON_SIZE)
             .hide();
 
         m_searchNodes = {
             searchSpacer,
-            searchCycleDownButton,
-            searchCycleUpButton,
             m_searchInput,
-            m_searchIndexLabel
+            searchCycleDownButton,
+            m_searchIndexLabel,
+            searchCycleUpButton,
         };
 
         m_floatingMenuBackground = Setup(CCLayerColor::create())
@@ -485,10 +486,10 @@ namespace sillyedit::settings {
                             .scaleToFit(FLOATING_MENU_BUTTON_SIZE)
                             .userObject("nwo5.silly-api/tooltip", TooltipInfo::create("Toogle search settings")),
                         searchSpacer,
-                        searchCycleDownButton,
-                        searchCycleUpButton,
                         m_searchInput,
-                        m_searchIndexLabel
+                        searchCycleDownButton,
+                        m_searchIndexLabel,
+                        searchCycleUpButton
                     )
             )
             .parent(m_mainLayer);
@@ -607,7 +608,7 @@ namespace sillyedit::settings {
         m_currentSearchMatches = 0;
         
         if (m_currentSearch.empty()) {
-            this->updateCurrentFeature();
+            this->updateSettingLabels(false);
 
             m_searchIndexLabel->setText("0/0");
 

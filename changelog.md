@@ -1,7 +1,14 @@
 ## v0.2.0-beta.8
+**Changed**
+
+- settings popup search ui a bit
+
 **Fixed**
 
 - trigger indicators only selected
+- hide stuff not toggling properly
+- features technically not disabling properly in general even tho it hasnt rly caused any problems
+- some visual bugs in settings popup
 
 **Removed**
 

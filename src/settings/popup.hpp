@@ -83,7 +83,7 @@ namespace sillyedit::settings {
         static constexpr float FLOATING_MENU_BUTTON_SIZE = 15.0f;
         static constexpr float FLOATING_MENU_GAP = 10.0f;
 
-        static constexpr cocos2d::CCSize SEARCH_INPUT_SIZE{100.0f, FLOATING_MENU_BUTTON_SIZE};
+        static constexpr cocos2d::CCSize SEARCH_INPUT_SIZE{120.0f, FLOATING_MENU_BUTTON_SIZE};
         static constexpr float SEARCH_GAP = 20.0f;
         static constexpr float SEARCH_CYCLE_BUTTON_SIZE = 10.0f;
         static constexpr float SEARCH_CYCLE_BUTTON_GAP = 5.0f;

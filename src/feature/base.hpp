@@ -32,7 +32,6 @@ namespace sillyedit::features {
         std::unique_ptr<settings::Setting<bool>> m_enabled;
         geode::utils::StringSet m_disabledBy;
         geode::ListenerHandle m_settingListener;
-        geode::ListenerHandle m_enabledListener;
 
         virtual void setup();
 

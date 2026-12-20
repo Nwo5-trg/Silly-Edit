@@ -178,7 +178,7 @@ namespace sillyedit::settings {
             return;
         }
 
-        m_toggler->activate();
+        m_toggler->toggle(true);
     }
     SE_SETUP_SETTING_BUTTON_CREATE(BoolSettingButton)
 

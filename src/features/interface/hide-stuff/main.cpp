@@ -60,7 +60,7 @@ namespace HideStuff {
     void EditorUI::showUI(bool show) {
         GD::EditorUI::showUI(show);
 
-        if (show) {
+        if (show && HideStuff::enabled()) {
             this->toggleHiddenButtons(false);
         }
     }
@@ -72,7 +72,9 @@ namespace HideStuff {
     void Feature::onSettingChanged(std::string, GenericSetting*) {
         auto self = editor::ui<HideStuff::EditorUI>();
 
-        self->toggleHiddenButtons(false);
+        if (HideStuff::enabled()) {
+            self->toggleHiddenButtons(false);
+        }
     }
 
     void Feature::onToggled(bool enabled) {
