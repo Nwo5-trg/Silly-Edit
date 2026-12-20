@@ -101,8 +101,8 @@ namespace TriggerIndicators {
     inline Setting<float> cullMultiplier{
         "Cull Multiplier", feature, 2.5f, {0.1f, 500.0f}, "higher number means slower, but could be useful for not making really long connections disappear"
     };
-    inline Setting<float> cullMultiplierSelectionMod{
-        "Cull Multiplier Selection Mod", feature, 5.0f, {0.1f, 500.0f}, "cull multiplier but specifically for whenever any objects with groups are selected (so u can see incoming connections from further away)"
+    inline Setting<float> cullMultiplierSelection{
+        "Cull Multiplier Selection", feature, 5.0f, {0.1f, 500.0f}, "cull multiplier but specifically for whenever any objects with groups are selected (so u can see incoming connections from further away)"
     };
     inline Setting<float> minimumCullingSize{
         "Minimum Culling Size", feature, 2500.0f, {0.0f, 100000.0f}, "clamp size of viewport to be atleast this, this is so stuff doesnt clip out of existence at really high zooms"

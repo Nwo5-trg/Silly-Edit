@@ -1,3 +1,12 @@
+## v0.2.0-beta.8
+**Fixed**
+
+- trigger indicators only selected
+
+**Removed**
+
+- allow shift change modes cuz rob apparently does that now !
+
 ## v0.2.0-beta.7
 **Fixed**
 

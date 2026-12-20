@@ -260,11 +260,11 @@ namespace TriggerIndicators {
     }
     
     void Drawer::draw() {
-        const auto shouldSelectionCull = !selection::empty() && std::ranges::any_of(selection::getExt(), [] (GameObject* obj) {
+        const auto selectionHasGroups = !selection::empty() && std::ranges::any_of(selection::getExt(), [] (GameObject* obj) {
             return object::hasGroups(obj);
         });
         const auto cullDistance = std::max(
-            ccMax(editor::size(false) / 2) * (shouldSelectionCull ? TriggerIndicators::cullMultiplierSelectionMod.get() : TriggerIndicators::cullMultiplier.get()),
+            ccMax(editor::size(false) / 2) * (selectionHasGroups ? TriggerIndicators::cullMultiplierSelection.get() : TriggerIndicators::cullMultiplier.get()),
             TriggerIndicators::minimumCullingSize.get()
         );
         const auto cullDistanceSQ = cullDistance * cullDistance;
@@ -273,7 +273,7 @@ namespace TriggerIndicators {
         m_state.thickness = TriggerIndicators::thickness / (TriggerIndicators::scaleWithZoom ? editor::zoom() : 1.0f);
 
         for (auto obj : m_triggers) {
-            if (!TriggerIndicators::noCulling && ((TriggerIndicators::onlySelected && !obj->m_isSelected)|| sillyedit::utils::pointDistanceSQFast(center.x, obj->m_positionX, center.y, obj->m_positionY) > cullDistanceSQ)) {
+            if (!TriggerIndicators::noCulling && ((TriggerIndicators::onlySelected && !obj->m_isSelected && !selectionHasGroups) || sillyedit::utils::pointDistanceSQFast(center.x, obj->m_positionX, center.y, obj->m_positionY) > cullDistanceSQ)) {
                 continue;
             }
 

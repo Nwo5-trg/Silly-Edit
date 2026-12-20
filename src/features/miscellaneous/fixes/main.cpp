@@ -123,29 +123,6 @@ namespace Fixes {
         }
     } 
 
-    void EditorUI::keyDown(cocos2d::enumKeyCodes key, double timestamp) {
-        if (Fixes::enabled() && Fixes::allowShiftChangeModes && CCKeyboardDispatcher::get()->getShiftKeyPressed()) {
-            if (key == enumKeyCodes::KEY_One) {
-                toggleMode(m_buildModeBtn);
-                return;
-            }
-            if (key == enumKeyCodes::KEY_Two) {
-                toggleMode(m_editModeBtn);
-                return;
-            }
-            if (key == enumKeyCodes::KEY_Three) {
-                toggleMode(m_deleteModeBtn);
-                return;
-            }
-            if (key == enumKeyCodes::KEY_Four) {
-                toggleMode(m_viewModeBtn);
-                return;
-            }
-        }
-
-        GD::EditorUI::keyDown(key, timestamp);
-    }
-
 
 
 
