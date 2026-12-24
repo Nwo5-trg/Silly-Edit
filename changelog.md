@@ -9,10 +9,12 @@
 - prolly optimized better layers a bit
 - selection utils grid size
 - better find object find target mayb
+- buttons duplicating when disabling flood fill
 
 **Internal**
 
 - cleaned up better edit menu and default object options code a lil bit
+- some c++23 ranges shenanigans (i pwomise it isnt vibecode i js learned i could do this and i think its cool)
 
 ## v0.2.0-beta.8
 **Changed**

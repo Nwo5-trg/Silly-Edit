@@ -21,7 +21,7 @@ static bool isProbablierObjectString(std::string_view str) {
         return false;
     }
 
-    for (size_t i = 0; i < str.size(); i++) {
+    for (int i = 0; i < str.size(); i++) {
         if (i >= 3 || !std::isdigit(static_cast<unsigned char>(str[i]))) {
             return str[i] == ',';
         }

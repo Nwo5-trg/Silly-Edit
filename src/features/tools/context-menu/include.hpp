@@ -22,7 +22,6 @@ namespace CM {
 
         void keyDown(cocos2d::enumKeyCodes key, double timestamp);
         void moveObjectCall(EditCommand command);
-        bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event);
     };
 
     class $setting_category("context-menu-logo.png"_spr, "(WIP) Right click on object(s) for a configurable context menu :3");

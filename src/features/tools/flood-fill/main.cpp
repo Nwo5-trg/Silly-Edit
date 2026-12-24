@@ -181,7 +181,7 @@ namespace FF {
             );
         }
         else {
-            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->removeItemByID("ruler-button"_spr);
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->removeItemByID("quick-fill-button"_spr);
         }
     }
 }

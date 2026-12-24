@@ -122,7 +122,7 @@ namespace sillyedit::settings {
         ui::button(m_colorFill, [this] (auto) {
             this->setupColorPicker();
         })
-            .id("color_button"_spr)
+            .id("color-button"_spr)
             .scaleToFit(INPUT_SIZE.width * (4.0f/5.0f) - INPUT_PADDING)
             .pos(CCPoint{})
             .parent(m_inputMenu);

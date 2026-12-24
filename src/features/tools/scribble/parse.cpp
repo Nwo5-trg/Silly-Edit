@@ -60,8 +60,19 @@ namespace Scribble {
 
         const auto json = alpha::level_storage::getSavedValue<matjson::Value>(editor::layer(), "scribble");
 
+        if (auto res = json.get("id"); res.isOk() && res.unwrap().isExactlyUInt()) {
+            m_id = res.unwrap().asUInt().unwrap();
+        }
         if (auto res = json.get("thickness"); res.isOk() && res.unwrap().isNumber()) {
             m_thickness = res.unwrap().asFloat().unwrap();
+        }
+        if (auto res = json.get("eraser-thickness"); res.isOk() && res.unwrap().isNumber()) {
+            m_eraserThickness = res.unwrap().asFloat().unwrap();
+        }
+        if (auto res = json.get("recent-colors"); res.isOk() && res.unwrap().isArray()) {
+            m_recentColors = std::ranges::to<std::deque>(
+                matjson::Serialize<std::vector<ccColor3B>>::fromJson(res.unwrap()).unwrapOrDefault()
+            );
         }
         if (auto res = json.get("color"); res.isOk() && res.unwrap().isObject()) {
             m_color = matjson::Serialize<Scribble::ElementColor>::fromJson(res.unwrap()).unwrapOrDefault();
@@ -82,6 +93,9 @@ namespace Scribble {
                 }
                 if (auto res = json.get("bounding-box"); res.isOk() && res.unwrap().isArray()) {
                     element.boundingBox = matjson::Serialize<CCRect>::fromJson(res.unwrap()).unwrapOrDefault();
+                }
+                if (auto res = json.get("id"); res.isOk() && res.unwrap().isExactlyUInt()) {
+                    element.id = res.unwrap().asUInt().unwrap();
                 }
                 
                 m_strokes.push_back(element);
@@ -107,6 +121,9 @@ namespace Scribble {
                 if (auto res = json.get("bounding-box"); res.isOk() && res.unwrap().isArray()) {
                     element.boundingBox = matjson::Serialize<CCRect>::fromJson(res.unwrap()).unwrapOrDefault();
                 }
+                if (auto res = json.get("id"); res.isOk() && res.unwrap().isExactlyUInt()) {
+                    element.id = res.unwrap().asUInt().unwrap();
+                }
 
                 m_rects.push_back(element);
             }
@@ -116,7 +133,12 @@ namespace Scribble {
     void ScribbleManager::exportSettings() {
         matjson::Value json;
 
+        json["id"] = m_id;
         json["thickness"] = m_thickness;
+        json["eraser-thickness"] = m_eraserThickness;
+        json["recent-colors"] = matjson::Serialize<std::vector<ccColor3B>>::toJson(
+            std::ranges::to<std::vector>(m_recentColors)
+        );
         json["color"] = matjson::Serialize<Scribble::ElementColor>::toJson(m_color);
         json["strokes"] = m_strokes
             | std::views::transform([] (auto& stroke) {
@@ -126,6 +148,7 @@ namespace Scribble {
                 out["thickness"] = stroke.thickness;
                 out["color"] = matjson::Serialize<Scribble::ElementColor>::toJson(stroke.color);
                 out["bounding-box"] = matjson::Serialize<CCRect>::toJson(stroke.boundingBox);
+                out["id"] = stroke.id;
 
                 return out;
             }) 
@@ -139,6 +162,7 @@ namespace Scribble {
                 out["thickness"] = rect.thickness;
                 out["color"] = matjson::Serialize<Scribble::ElementColor>::toJson(rect.color);
                 out["bounding-box"] = matjson::Serialize<CCRect>::toJson(rect.boundingBox);
+                out["id"] = rect.id;
 
                 return out;
             }) 

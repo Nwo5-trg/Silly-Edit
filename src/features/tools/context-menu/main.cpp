@@ -1,5 +1,6 @@
 #include <alphalaneous.alphas-ui-pack/API.hpp>
 #include <alphalaneous.editor-touch-api/EditorTouch.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
@@ -26,18 +27,6 @@ namespace CM {
         GD::EditorUI::moveObjectCall(command);
     }
 
-    bool EditorUI::ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) {
-        if (!GD::EditorUI::ccTouchBegan(touch, event)) {
-            return false;
-        }
-
-        if (auto menu = m_fields->menu; menu && menu->isVisible()) {
-            menu->hide();
-        }
-
-        return true;
-    }
-
 
 
 
@@ -50,19 +39,19 @@ namespace CM {
             .parent(self);
 
         self->addEventListener(alpha::editor_touch::TouchBegin(), [self, menu] (alpha::editor_touch::TouchAction& ret, alpha::dispatcher::Touch* touch) {
-            if (!CM::enabled() || !menu) {
+            if (!CM::enabled() || !menu || alpha::editor_tabs::getCurrentTabID() == "scribble"_spr) {
                 if (menu) {
                     menu->hide();
                 }
 
                 return;
             }
+
+            menu->hide();
             
             if (touch->getButton() != MouseInputData::Button::Right) {
                 return;
             }
-
-            menu->hide();
 
             const auto mousePos = cocos::getMousePos();
 
