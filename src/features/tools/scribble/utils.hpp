@@ -20,9 +20,8 @@ namespace Scribble {
         cocos2d::CCMenu* m_toolsMenu = nullptr;
         std::vector<geode::Toggler*> m_toolTogglers;
 
-        geode::Button* m_settingsButton = nullptr;
-
         cocos2d::CCMenu* m_undoMenu = nullptr;
+        geode::Button* m_undoButton = nullptr;
 
         cocos2d::CCMenu* m_toolOptionsMenu = nullptr;
         geode::TextInput* m_thicknessInput = nullptr;
@@ -43,9 +42,7 @@ namespace Scribble {
         static constexpr float TOOL_BUTTON_SIZE = 25.0f;
         static constexpr float TOOL_BUTTON_GAP = 2.5f;
 
-        static constexpr float SETTINGS_BUTTON_SIZE = 15.0f;
-
-        static constexpr float UNDO_MENU_BUTTON_SIZE = 25.0f;
+        static constexpr float UNDO_MENU_BUTTON_SIZE = 20.0f;
         static constexpr float UNDO_MENU_GAP = 2.5f;
         
         static constexpr float TOOL_OPTIONS_GAP = 20.0f;
@@ -70,6 +67,7 @@ namespace Scribble {
     public:
         ScribbleTool getCurrentTool() const;
 
+        void updateUndoButton();
         void position();
 
         static ScribbleMenu* create();
@@ -129,11 +127,27 @@ namespace Scribble {
             RectElement(cocos2d::CCPoint start, float thickness, ElementColor color, size_t id)
                 : Element(thickness, color, id), start(start), end(start) {}
 
-            void updateBoundingBox() {                
+            void updateBoundingBox() {
                 const cocos2d::CCPoint min{std::min(start.x, end.x), std::min(start.y, end.y)};
                 const cocos2d::CCPoint max{std::max(start.x, end.x), std::max(start.y, end.y)};
                 
                 boundingBox = cocos2d::CCRect{nwo5::utils::ccSub(min, thickness), nwo5::utils::ccAdd(max - min, thickness)};
+            }
+        };
+
+        struct TextElement : Element {
+            cocos2d::CCPoint position;
+            cocos2d::CCPoint anchor;
+            std::string text;
+
+            TextElement() = default;
+            TextElement(cocos2d::CCPoint position, cocos2d::CCPoint anchor, std::string text, float scale, ElementColor color, size_t id)
+                : Element(scale, color, id), position(position), anchor(anchor), text(std::move(text)) {}
+
+            void updateBoundingBox() {
+                const auto size = geode::cocos::getLabelSize(text, nwo5::ui::Font::Chat) * thickness;
+
+                boundingBox = cocos2d::CCRect{position - cocos2d::CCSize{size.width * anchor.x, size.height / 2}, size};
             }
         };
 
@@ -143,24 +157,34 @@ namespace Scribble {
         struct {
             std::vector<StrokeElement> strokes;
             std::vector<RectElement> rects;
+            std::vector<TextElement> texts;
             std::vector<size_t> createdStrokes;
 
             void clear() {
                 strokes.clear();
                 rects.clear();
+                texts.clear();
                 createdStrokes.clear();
+            }
+            
+            bool empty() const {
+                return strokes.empty() && rects.empty() && texts.empty() && createdStrokes.empty();
             }
         } m_erasedElements;
 
         std::vector<StrokeElement> m_strokes;
         std::vector<RectElement> m_rects;
+        std::vector<TextElement> m_texts;
 
         std::deque<cocos2d::ccColor3B> m_recentColors;
 
         ElementColor m_color{Col::Pink};
         float m_thickness = 5.0f;
         float m_eraserThickness = 15.0f;
-        float m_textScale = 1.0f;
+        float m_textScale = 10.0f;
+        cocos2d::CCPoint m_textAnchor = nwo5::ui::CENTER_ANCHOR;
+
+        static constexpr float TEXT_SCALE_FACTOR = 0.1f;
 
         void reset();
 
@@ -182,10 +206,16 @@ namespace Scribble {
         float getEraserThickness() const;
         void setTextScale(float scale);
         float getTextScale() const;
+        float getDisplayTextScale() const;
+        void setTextAnchor(cocos2d::CCPoint anchor);
+        cocos2d::CCPoint getTextAnchor() const;
+
+        bool overText(cocos2d::CCPoint position) const;
 
         const std::deque<cocos2d::ccColor3B>& getRecentColors() const;
 
         void undoLastAction();
+        bool undoAvailable() const;
         void clearAll();
 
         void startStroke(cocos2d::CCPoint start);
@@ -204,7 +234,40 @@ namespace Scribble {
         void updatePixelErase(cocos2d::CCPoint point);
         void commitPixelErase();
 
+        void startText(cocos2d::CCPoint position);
+        void commitText(cocos2d::CCPoint position, cocos2d::CCPoint anchor, std::string text);
+        void commitEditText(size_t id, cocos2d::CCPoint anchor, std::string text);
+
         void draw();
         void drawStroke(nwo5::nodes::SillyDrawNode* draw, std::span<const cocos2d::CCPoint> points, float thickness, cocos2d::ccColor4F color);
+    };
+
+    class EditTextElementPopup : public geode::Popup {
+    protected:
+        std::optional<size_t> m_id;
+        cocos2d::CCPoint m_position;
+        cocos2d::CCPoint m_anchor;
+
+        geode::TextInput* m_input;
+        std::vector<geode::Toggler*> m_alignmentTogglers;
+
+        static constexpr float WIDTH = 250.0f;
+        static constexpr float HEIGHT = 150.0f;
+        static constexpr float PADDING = 20.0f;
+
+        static constexpr cocos2d::CCSize INPUT_SIZE{WIDTH - 40.0f, 40.0f};
+
+        static constexpr float ALIGNMENT_TOGGLE_SIZE = 25.0f;
+        static constexpr float ALIGNMENT_TOGGLE_GAP = 2.5f;
+
+        void setAlignment(cocos2d::CCPoint anchor, geode::Toggler* toggler);
+
+        bool init(std::optional<size_t> id, cocos2d::CCPoint position, cocos2d::CCPoint anchor, std::string text);
+
+    public:
+        static EditTextElementPopup* create(size_t id, cocos2d::CCPoint anchor, std::string text);
+        static EditTextElementPopup* create(cocos2d::CCPoint position);
+
+        void onClose(cocos2d::CCObject* sender) override;
     };
 }

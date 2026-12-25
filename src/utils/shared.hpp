@@ -1,6 +1,7 @@
 #pragma once
 
 #include <nwo5.silly-api/include.hpp>
+#include "text-draw-layer.hpp"
 
 using namespace nwo5::editor::prelude;
 
@@ -17,8 +18,10 @@ namespace sillyedit::utils {
 
     nwo5::nodes::SillyDrawNode* getGridDraw(DrawNode drawNode = DrawNode::Default);
     cocos2d::CCLayer* getGridLayer();
+    TextDrawLayer* getGridTextLayer();
     nwo5::nodes::SillyDrawNode* getOverlayDraw(DrawNode drawNode = DrawNode::Default);
     cocos2d::CCLayer* getOverlayLayer();
+    TextDrawLayer* getOverlayTextLayer();
     cocos2d::CCLayer* getHiddenLayer();
     
     inline auto& shouldApplyCustomPlacedObjectOptions() {

@@ -23,16 +23,16 @@ namespace sillyedit::utils {
 
     bool triggerHasBodyOffset(int id);
 
-    GEODE_INLINE constexpr float pointDistanceSQFast(float x1, float x2, float y1, float y2) {
+    GEODE_INLINE constexpr float pointDistanceSQFast(float x1, float x2, float y1, float y2) noexcept {
         return (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
     }
 
     // these help *a lot* btw
     inline constexpr auto localTriggerInfoArray = nwo5::editor::trigger::impl::createTriggerInfoArray();
-    GEODE_INLINE inline bool isTriggerFast(GameObject* obj) {
+    GEODE_INLINE inline bool isTriggerFast(GameObject* obj) noexcept {
         return obj->m_classType == GameObjectClassType::Effect && (obj->m_isTrigger || localTriggerInfoArray[std::min(obj->m_objectID, nwo5::editor::constants::MAX_OBJECT_ID)].isTrigger());
     }
-    GEODE_INLINE inline bool canSelectLayerFast(GameObject* obj, int currentLayer) {
+    GEODE_INLINE inline bool canSelectLayerFast(GameObject* obj, int currentLayer) noexcept {
         if (currentLayer == nwo5::editor::constants::ALL_LAYERS) {
             return true;
         }

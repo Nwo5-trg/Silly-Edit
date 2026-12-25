@@ -5,7 +5,12 @@ using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace TriggerIndicators {
-    void Drawer::drawTargets(CCPoint start, bool targetingTrigger) {
+    IndicatorManager* IndicatorManager::get() {
+        static IndicatorManager inst;
+        return &inst;
+    }
+    
+    void IndicatorManager::drawTargets(CCPoint start, bool targetingTrigger) {
         const auto& objs = targetingTrigger ? m_state.triggerTargets : m_state.objectTargets;
         const auto shouldCluster = targetingTrigger ? TriggerIndicators::clusterTriggers.get() : TriggerIndicators::clusterObjects;
         const auto shouldFallback = objs.size() > (targetingTrigger ? TriggerIndicators::triggerClustersMaxThreshold.get() : TriggerIndicators::objectClustersMaxThreshold);
@@ -51,54 +56,54 @@ namespace TriggerIndicators {
         }
     }
 
-    void Drawer::drawToRect(cocos2d::CCPoint start, cocos2d::CCRect rect) {
+    void IndicatorManager::drawToRect(cocos2d::CCPoint start, cocos2d::CCRect rect) {
         rect.origin = ccSub(rect.origin, m_state.thickness);
         rect.size = ccAdd(rect.size, m_state.thickness * 2);
 
         this->drawLine(start, misc::getLineCut(start, rect));
         
         if (m_state.isCenter && TriggerIndicators::dottedCenterLines) {
-            sillyedit::utils::getGridDraw()->drawDashedLine(
+            m_state.gridDraw->drawDashedLine(
                 rect.origin, {rect.origin.x, rect.getMaxY()}, m_state.thickness, m_state.color, TriggerIndicators::dottedSegmentSize, TriggerIndicators::dottedDotSize
             );
-            sillyedit::utils::getGridDraw()->drawDashedLine(
+            m_state.gridDraw->drawDashedLine(
                 {rect.origin.x, rect.getMaxY()}, rect.origin + rect.size, m_state.thickness, m_state.color, TriggerIndicators::dottedSegmentSize, TriggerIndicators::dottedDotSize
             );
-            sillyedit::utils::getGridDraw()->drawDashedLine(
+            m_state.gridDraw->drawDashedLine(
                 rect.origin + rect.size, {rect.getMaxX(), rect.origin.y}, m_state.thickness, m_state.color, TriggerIndicators::dottedSegmentSize, TriggerIndicators::dottedDotSize
             );
-            sillyedit::utils::getGridDraw()->drawDashedLine(
+            m_state.gridDraw->drawDashedLine(
                 {rect.getMaxX(), rect.origin.y}, rect.origin, m_state.thickness, m_state.color, TriggerIndicators::dottedSegmentSize, TriggerIndicators::dottedDotSize
             );
         }
         else {
-            sillyedit::utils::getGridDraw()->drawRect(
+            m_state.gridDraw->drawRect(
                 rect, Col::Clear, m_state.thickness, m_state.color
             );
         }
     }
-    void Drawer::drawLine(cocos2d::CCPoint start, cocos2d::CCPoint end) {
+    void IndicatorManager::drawLine(cocos2d::CCPoint start, cocos2d::CCPoint end) {
         if (m_state.isCenter && TriggerIndicators::dottedCenterLines) {
-            sillyedit::utils::getGridDraw()->drawDashedLine(
+            m_state.gridDraw->drawDashedLine(
                 start, end, m_state.thickness, m_state.color, TriggerIndicators::dottedSegmentSize, TriggerIndicators::dottedDotSize
             );
         }
         else {
             if (TriggerIndicators::drawLines) {
-                sillyedit::utils::getGridDraw()->drawLine(
+                m_state.gridDraw->drawLine(
                     start, end, m_state.thickness, m_state.color
                 );
             }
             else {
-                sillyedit::utils::getGridDraw()->drawSegment(
+                m_state.gridDraw->drawSegment(
                     start, end, m_state.thickness, m_state.color
                 );
             }
         }
     }
 
-    void Drawer::drawInputExtra(CCPoint pos, CCSize scale, float opacity) {
-        auto drawnode = TriggerIndicators::drawExtrasBehind ? sillyedit::utils::getGridDraw() : sillyedit::utils::getOverlayDraw();
+    void IndicatorManager::drawInputExtra(CCPoint pos, CCSize scale, float opacity) {
+        auto drawnode = TriggerIndicators::drawExtrasBehind ? m_state.gridDraw : m_state.overlayDraw;
 
         const auto thickness = TriggerIndicators::thickness * ccMin(scale) * 0.5f;
 
@@ -109,13 +114,13 @@ namespace TriggerIndicators {
             thickness, misc::setOpacity(color_cast<ccColor4F>(TriggerIndicators::extrasOutlineCol.get()), opacity)
         );
     }
-    void Drawer::drawOutputExtra(CCPoint pos, CCSize scale, float opacity) {
+    void IndicatorManager::drawOutputExtra(CCPoint pos, CCSize scale, float opacity) {
         // lol
         if (TriggerIndicators::circleOutputExtras) {
             return drawInputExtra(pos, scale, opacity);
         }
 
-        auto drawnode = TriggerIndicators::drawExtrasBehind ? sillyedit::utils::getGridDraw() : sillyedit::utils::getOverlayDraw();
+        auto drawnode = TriggerIndicators::drawExtrasBehind ? m_state.gridDraw : m_state.overlayDraw;
 
         const auto thickness = TriggerIndicators::thickness * ccMin(scale) * 0.5f;
 
@@ -129,10 +134,10 @@ namespace TriggerIndicators {
         );
     }
 
-    cocos2d::CCPoint Drawer::inputExtraPosFor(GameObject* obj) {
+    cocos2d::CCPoint IndicatorManager::inputExtraPosFor(GameObject* obj) {
         return obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? editor::constants::TRIGGER_BODY_OFFSET : CCPoint{}) - CCPoint{TriggerIndicators::extrasOffset * obj->getScaleX(), 0.0f};
     }
-    std::pair<cocos2d::CCPoint, cocos2d::CCPoint> Drawer::outputExtraPosFor(GameObject* obj, bool hasCenter) {
+    std::pair<cocos2d::CCPoint, cocos2d::CCPoint> IndicatorManager::outputExtraPosFor(GameObject* obj, bool hasCenter) {
         const auto pos = obj->getRealPosition() + (sillyedit::utils::triggerHasBodyOffset(obj->m_objectID) ? editor::constants::TRIGGER_BODY_OFFSET : CCPoint{});
         const auto hw = TriggerIndicators::extrasOffset * obj->getScaleX();
 
@@ -144,13 +149,14 @@ namespace TriggerIndicators {
         }
     }
 
-    void Drawer::updateTargets(int group) {
+    void IndicatorManager::updateTargets(int group) {
         auto objs = editor::objectsWithGroup(group);
 
         const auto triggerPos = m_state.trigger->getRealPosition();
         const auto triggerSelected = m_state.trigger->m_isSelected;
         const auto maxDistanceSQ = TriggerIndicators::maxDistance * TriggerIndicators::maxDistance;
 
+        // maybe dont do this cuz its just stupid and doesnt help with anything
         const auto selectOverrideVal = TriggerIndicators::selectOverride.get();
         const auto onlySelectedVal = TriggerIndicators::onlySelected.get();
         const auto onlyTriggersVal = TriggerIndicators::onlyTriggers.get();
@@ -201,7 +207,7 @@ namespace TriggerIndicators {
         }
     }
 
-    void Drawer::clusterObjects(std::vector<std::vector<GameObject*>>& out, std::span<GameObject* const> objs, float clusterSize) {
+    void IndicatorManager::clusterObjects(std::vector<std::vector<GameObject*>>& out, std::span<GameObject* const> objs, float clusterSize) {
         static std::vector<GameObject*> queue;
         static std::unordered_map<GameObject*, int> map;
         
@@ -241,7 +247,7 @@ namespace TriggerIndicators {
             }
         }
     }
-    CCRect Drawer::getObjectBounds(std::span<GameObject* const> objs, bool addSize) {
+    CCRect IndicatorManager::getObjectBounds(std::span<GameObject* const> objs, bool addSize) {
         CCPoint min = {std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
         CCPoint max = {std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
 
@@ -259,7 +265,7 @@ namespace TriggerIndicators {
         return {min, max - min};
     }
     
-    void Drawer::draw() {
+    void IndicatorManager::draw() {
         const auto selectionHasGroups = !selection::empty() && std::ranges::any_of(selection::getExt(), [] (GameObject* obj) {
             return object::hasGroups(obj);
         });
@@ -270,6 +276,8 @@ namespace TriggerIndicators {
         const auto cullDistanceSQ = cullDistance * cullDistance;
         const auto center = editor::center(false);
 
+        m_state.gridDraw = sillyedit::utils::getGridDraw();
+        m_state.overlayDraw = sillyedit::utils::getOverlayDraw();
         m_state.thickness = TriggerIndicators::thickness / (TriggerIndicators::scaleWithZoom ? editor::zoom() : 1.0f);
 
         for (auto obj : m_triggers) {
@@ -380,7 +388,7 @@ namespace TriggerIndicators {
         }
     }
 
-    void Drawer::updateBlacklist() {
+    void IndicatorManager::updateBlacklist() {
         m_groupBlacklist.fill(false);
 
         for (auto group : string::splitView(TriggerIndicators::groupBlacklist.get(), ",")) {
@@ -410,7 +418,7 @@ namespace TriggerIndicators {
         }
     }
 
-    void Drawer::updateTriggerList() {
+    void IndicatorManager::updateTriggerList() {
         m_triggers.clear();
 
         for (auto obj : CCArrayExt<GameObject*>(editor::objectArray())) {

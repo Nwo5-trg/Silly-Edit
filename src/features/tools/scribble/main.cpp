@@ -7,6 +7,7 @@ using namespace nwo5::ui::prelude;
 using namespace alpha::prelude;
 
 namespace Scribble {
+    // sry alpha but im lazy !!!!!!!!!
     std::string LevelEditorLayer::getLevelString() {
         if (Scribble::enabled()) {
             ScribbleManager::get()->exportSettings();
@@ -21,11 +22,20 @@ namespace Scribble {
 
     bool EditorUI::handleEditorAction(int action, bool down, double timestamp) {
         if (down && action == std::to_underlying(GJActionID::Undo) && alpha::editor_tabs::getCurrentTabID() == "scribble"_spr) {
-            if (m_fields->scribbleTouch) {
-                geode::Notification::create("Can't undo while drawing", NotificationIcon::Info)->show();
+            auto fields = m_fields.self();
+
+            if (fields->scribbleTouch) {
+                geode::Notification::create("Can't undo while drawing !", NotificationIcon::Info)->show();
             }
-            else {
-                ScribbleManager::get()->undoLastAction();
+            else if (fields->scribbleMenu) {
+                if (ScribbleManager::get()->undoAvailable()) {
+                    ScribbleManager::get()->undoLastAction();
+                }
+                else {
+                    geode::Notification::create("No actions to undo !", NotificationIcon::Info)->show();
+                }
+
+                fields->scribbleMenu->updateUndoButton();
             }
 
             return true;
@@ -73,6 +83,10 @@ namespace Scribble {
                     ScribbleManager::get()->startRect(fields->scribbleTouchPos);
                 break; }
                 case ScribbleTool::Text: {
+                    ScribbleManager::get()->startText(fields->scribbleTouchPos);
+
+                    // so camera doesnt hide weirdly before the popup shows
+                    fields->scribbleTouch = false;
                 break; }
             }
         });
@@ -109,8 +123,7 @@ namespace Scribble {
                 case ScribbleTool::Rect: {
                     ScribbleManager::get()->updateRect(fields->scribbleTouchPos);
                 break; }
-                case ScribbleTool::Text: {
-                break; }
+                default: break;
             }
         }, Priority::Early);
 
@@ -141,8 +154,7 @@ namespace Scribble {
                 case ScribbleTool::Rect: {
                     ScribbleManager::get()->commitRect();
                 break; }
-                case ScribbleTool::Text: {
-                break; }
+                default: break;
             }
         };
 
@@ -154,11 +166,22 @@ namespace Scribble {
         auto self = editor::ui<Scribble::EditorUI>();
         auto fields = self->m_fields.self();
 
-        if (!Scribble::enabled()) {
+        if (!Scribble::enabled() || (!Scribble::showInPlaytest && editor::isPlaytesting())) {
             return;
         }
 
         ScribbleManager::get()->draw();
+
+        if (alpha::editor_tabs::getCurrentTabID() != "scribble"_spr || editor::isPlaytesting()) {
+            return;
+        }
+
+        // just easiest solution lol
+        if (fields->scribbleMenu) {
+            fields->scribbleMenu->updateUndoButton();
+        }
+
+        auto draw = sillyedit::utils::getOverlayDraw(sillyedit::utils::DrawNode::Scribble);
 
         const auto pos = fields->scribbleTouch
             ? fields->scribbleTouchPos
@@ -168,17 +191,34 @@ namespace Scribble {
                 #elif
                     CCPoint{};
                 #endif
+
         if (pos != CCPoint{} && fields->scribbleMenu) {
+            const auto tool = fields->scribbleMenu->getCurrentTool();
             const auto thickness = ScribbleManager::get()->getThicknessForTool(fields->scribbleMenu->getCurrentTool());
 
-            if (Scribble::accurateBrushPreview) {
-                sillyedit::utils::getOverlayDraw(sillyedit::utils::DrawNode::Scribble)->drawRect(
+            if (tool == ScribbleTool::Text) {
+                const auto scale = ScribbleManager::get()->getDisplayTextScale();
+                const auto size = cocos::getLabelSize("A", Font::Chat) * scale;
+
+                if (ScribbleManager::get()->overText(pos)) {
+                    draw->drawLine({pos.x, pos.y + size.height / 2}, {pos.x, pos.y - size.height / 2}, scale, Col::Black);
+                    draw->drawLine({pos.x + size.height / 2, pos.y}, {pos.x - size.height / 2, pos.y}, scale, Col::Black);
+                }
+                else {
+                    draw->drawRect(
+                        CCRect{pos - size / 2, size}, Col::Clear,
+                        scale, Col::Black
+                    );
+                }
+            }
+            else if (Scribble::accurateBrushPreview) {
+                draw->drawRect(
                     CCRect{pos - thickness, CCSize{thickness, thickness} * 2}, Col::Clear,
                     1.0f, Col::Black
                 );
             }
             else {
-                sillyedit::utils::getOverlayDraw(sillyedit::utils::DrawNode::Scribble)->drawCircle(
+                draw->drawCircle(
                     pos, thickness, Col::Clear, 32, 1.0f, Col::Black
                 );
             }

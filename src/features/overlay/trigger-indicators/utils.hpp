@@ -3,9 +3,12 @@
 #include <utils/include.hpp>
 
 namespace TriggerIndicators {
-    class Drawer {
+    class IndicatorManager {
     protected:
         struct {
+            nwo5::nodes::SillyDrawNode* gridDraw = nullptr;
+            nwo5::nodes::SillyDrawNode* overlayDraw = nullptr;
+
             cocos2d::ccColor4F color{0.0f, 0.0f, 0.0f, 1.0f};
             float thickness = 0.0f;
             bool isCenter = false;
@@ -37,6 +40,8 @@ namespace TriggerIndicators {
         static cocos2d::CCRect getObjectBounds(std::span<GameObject* const> objs, bool addSize);
         
     public:
+        static IndicatorManager* get();
+
         void draw();
         void updateBlacklist();
         void updateTriggerList();

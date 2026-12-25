@@ -2,12 +2,13 @@
 
 #include <Geode/modify/LevelEditorLayer.hpp>
 #include <feature/include.hpp>
+#include <utils/include.hpp>
 
 namespace TriggerTypeBoxes {
     class $feature(TriggerTypeBoxes) {} feature;
 
     class $feature_modify(LevelEditorLayer) {
-        void drawTriggerTypeBoxes(GameObject* obj);
+        void drawTriggerTypeBoxes(GameObject* obj, nwo5::nodes::SillyDrawNode* draw);
         
         void updateDebugDraw();
     };

@@ -1,6 +1,7 @@
 #include "include.hpp"
 
 using namespace geode::prelude;
+using namespace nwo5::ui::prelude;
 
 namespace Scribble {
     void ScribbleManager::reset() {
@@ -17,6 +18,7 @@ namespace Scribble {
         m_color = ElementColor{Col::Pink};
         m_thickness = 5.0f;
         m_eraserThickness = 15.0f;
+        m_textScale = 10.0f;
     }
     
     ScribbleManager* ScribbleManager::get() {
@@ -27,10 +29,10 @@ namespace Scribble {
     float ScribbleManager::getThicknessForTool(ScribbleTool tool) const {
         switch (tool) {
             case ScribbleTool::Erase: [[fallthrough]];
-            case ScribbleTool::PixelErase: return m_eraserThickness;
+            case ScribbleTool::PixelErase: return this->getEraserThickness();
             case ScribbleTool::Stroke: [[fallthrough]];
-            case ScribbleTool::Rect: return m_thickness;
-            case ScribbleTool::Text: return m_textScale;
+            case ScribbleTool::Rect: return this->getThickness();
+            case ScribbleTool::Text: return this->getTextScale();
         }
     }
 
@@ -77,8 +79,30 @@ namespace Scribble {
     float ScribbleManager::getTextScale() const {
         return m_textScale;
     }
+    float ScribbleManager::getDisplayTextScale() const {
+        return m_textScale * TEXT_SCALE_FACTOR;
+    }
+    void ScribbleManager::setTextAnchor(CCPoint anchor) {
+        m_textAnchor = anchor;
+    }
+    CCPoint ScribbleManager::getTextAnchor() const {
+        return m_textAnchor;
+    }
 
-    const std::deque<cocos2d::ccColor3B>& ScribbleManager::getRecentColors() const {
+    bool ScribbleManager::overText(CCPoint position) const {
+        const auto size = cocos::getLabelSize("A", Font::Chat) * this->getDisplayTextScale();
+        const CCRect bb{position - size / 2, size};
+
+        for (const auto& text : m_texts) {
+            if (text.boundingBox.intersectsRect(bb)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    const std::deque<ccColor3B>& ScribbleManager::getRecentColors() const {
         return m_recentColors;
     }
 
@@ -90,11 +114,16 @@ namespace Scribble {
         m_undoQueue.back()();
         m_undoQueue.pop_back();
     }
+    bool ScribbleManager::undoAvailable() const {
+        return m_undoQueue.size();
+    }
     void ScribbleManager::clearAll() {
         m_erasedElements.strokes = std::move(m_strokes);
         m_strokes.clear();
         m_erasedElements.rects = std::move(m_rects);
         m_rects.clear();
+        m_erasedElements.texts = std::move(m_texts);
+        m_texts.clear();
         
         this->commitErase();
     }
@@ -146,8 +175,6 @@ namespace Scribble {
     }
     
     void ScribbleManager::startErase(CCPoint point) {
-        m_erasedElements.clear();
-
         this->updateErase(point);
     }
     void ScribbleManager::updateErase(CCPoint point) {
@@ -191,22 +218,42 @@ namespace Scribble {
 
             return false;
         });
-    }
-    void ScribbleManager::commitErase() {
-        m_undoQueue.emplace_back([this, elements = m_erasedElements] {
-            for (auto& stroke : elements.strokes) {
-                m_strokes.push_back(stroke);
+
+        std::erase_if(m_texts, [this, point] (const auto& text) {
+            auto bb = text.boundingBox;
+            bb.inflateRect(m_eraserThickness);
+
+            if (!bb.containsPoint(point)) {
+                return false;
             }
 
-            for (auto& rect : elements.rects) {
-                m_rects.push_back(rect);
-            }
+            m_erasedElements.texts.push_back(text);
+
+            return true;
         });
+        
+    }
+    void ScribbleManager::commitErase() {
+        if (!m_erasedElements.empty()) {
+            m_undoQueue.emplace_back([this, elements = m_erasedElements] {
+                for (auto& stroke : elements.strokes) {
+                    m_strokes.push_back(stroke);
+                }
+
+                for (auto& rect : elements.rects) {
+                    m_rects.push_back(rect);
+                }
+
+                for (auto& text : elements.texts) {
+                    m_texts.push_back(text);
+                }
+            });
+        }
+
+        m_erasedElements.clear();
     }
 
     void ScribbleManager::startPixelErase(CCPoint point) {
-        m_erasedElements.clear();
-
         this->updatePixelErase(point);
     }
     void ScribbleManager::updatePixelErase(CCPoint point) {
@@ -269,31 +316,78 @@ namespace Scribble {
         m_strokes.append_range(std::move(createdStrokes));
     }
     void ScribbleManager::commitPixelErase() {
-        m_undoQueue.emplace_back([this, elements = m_erasedElements] {
-            for (auto& stroke : elements.strokes) {
-                if (auto it = std::ranges::find(m_strokes, stroke.id, &StrokeElement::id); it != m_strokes.end()) {
-                    *it = stroke;
+        if (!m_erasedElements.empty()) {
+            m_undoQueue.emplace_back([this, elements = m_erasedElements] {
+                for (auto& stroke : elements.strokes) {
+                    if (auto it = std::ranges::find(m_strokes, stroke.id, &StrokeElement::id); it != m_strokes.end()) {
+                        *it = stroke;
+                    }
+                    else {
+                        m_strokes.push_back(stroke);
+                    }
                 }
-                else {
-                    m_strokes.push_back(stroke);
-                }
-            }
 
-            std::erase_if(m_strokes, [&ids = elements.createdStrokes] (const auto& stroke) {
-                return std::ranges::contains(ids, stroke.id);
+                std::erase_if(m_strokes, [&ids = elements.createdStrokes] (const auto& stroke) {
+                    return std::ranges::contains(ids, stroke.id);
+                });
+            });
+        }
+
+        m_erasedElements.clear();
+    }
+
+    void ScribbleManager::startText(CCPoint position) {
+        const auto size = cocos::getLabelSize("A", Font::Chat) * this->getDisplayTextScale();
+        const CCRect bb{position - size / 2, size};
+
+        for (const auto& text : m_texts) {
+            if (text.boundingBox.intersectsRect(bb)) {
+                EditTextElementPopup::create(text.id, text.anchor, text.text)->show();
+
+                return;
+            }
+        }
+
+        EditTextElementPopup::create(position)->show();
+    }
+    void ScribbleManager::commitText(CCPoint position, cocos2d::CCPoint anchor, std::string text) {
+        auto& createdText = m_texts.emplace_back(position, anchor, std::move(text), this->getDisplayTextScale(), m_color, m_id++);
+        createdText.updateBoundingBox();
+        
+        m_undoQueue.emplace_back([this, id = createdText.id] {
+            std::erase_if(m_texts, [id] (const auto& text) {
+                return text.id == id;
             });
         });
+    }
+    void ScribbleManager::commitEditText(size_t id, cocos2d::CCPoint anchor, std::string text) {
+        auto it = std::ranges::find(m_texts, id, &TextElement::id);
+
+        if (it == m_texts.end()) {
+            return;
+        }
+
+        m_undoQueue.emplace_back([this, text = *it] {
+            if (auto it = std::ranges::find(m_texts, text.id, &TextElement::id); it != m_texts.end()) {
+                *it = text;
+            }
+        });
+
+        (*it).anchor = anchor;
+        (*it).text = std::move(text);
+        (*it).updateBoundingBox();
     }
 
     void ScribbleManager::draw() {
         auto draw = sillyedit::utils::getOverlayDraw(sillyedit::utils::DrawNode::Scribble);
+        auto textLayer = sillyedit::utils::getOverlayTextLayer();
         
         const auto size = ccMax(editor::size(false) * 1.5f) > 1000.0f ? editor::size(false) * 1.5f : CCSize{1000.0f, 1000.0f};
         const CCRect viewport{editor::center(false) - size / 2, size};
 
         for (const auto& stroke : m_strokes) {
             if (!stroke.boundingBox.intersectsRect(viewport)) {
-                return;
+                continue;
             }
 
             if (stroke.color.shadow) {
@@ -313,7 +407,7 @@ namespace Scribble {
 
         for (const auto& rect : m_rects) {
             if (!rect.boundingBox.intersectsRect(viewport)) {
-                return;
+                continue;
             }
             
             if (rect.color.shadow) {
@@ -326,6 +420,17 @@ namespace Scribble {
             }
 
             draw->drawRect(rect.start, rect.end, Col::Clear, rect.thickness, rect.color.chroma ? sillyedit::utils::getChroma() : rect.color.color);
+        }
+
+        for (const auto& text : m_texts) {
+            if (!text.boundingBox.intersectsRect(viewport)) {
+                continue;
+            }
+
+            textLayer->drawText(
+                text.position, text.text, Font::Chat, text.color.chroma ? sillyedit::utils::getChroma() : text.color.color,
+                text.thickness, text.anchor
+            );
         }
     }
     void ScribbleManager::drawStroke(SillyDrawNode* draw, std::span<const CCPoint> points, float thickness, ccColor4F color) {

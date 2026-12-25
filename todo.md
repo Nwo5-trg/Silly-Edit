@@ -17,7 +17,6 @@
 - rework better select all ui
 - in default object options and better layers instead of string parsing bullshit just save the arrays in json cuz u can do that no shit are you fucking stupid ?????
 - option to center move controls in better edit menu and also option to split them in half across the left and right side
-- make trigger indicators a singleton like everything else
 
 # things i can do whenever
 - comma separated lists for group/mayb color filters (button in the popup to switch or/and)

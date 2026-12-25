@@ -45,7 +45,8 @@ namespace Scribble {
                 createToolToggle(ScribbleTool::Erase, "erase"),
                 createToolToggle(ScribbleTool::PixelErase, "pixel-erase"),
                 createToolToggle(ScribbleTool::Stroke, "stroke"),
-                createToolToggle(ScribbleTool::Rect, "rect")
+                createToolToggle(ScribbleTool::Rect, "rect"),
+                createToolToggle(ScribbleTool::Text, "text")
             )
             .parent(this);
 
@@ -94,6 +95,14 @@ namespace Scribble {
             .value(ScribbleManager::get()->getThicknessForTool(m_tool))
             .scaleWidthToFit(THICKNESS_SLIDER_WIDTH);
     
+        m_colorPaletteModeTogle =  ui::circleTogglerFrame("GJ_sRecentIcon_001.png", "GJ_paintBtn_001.png", [this] (auto, bool) {
+            this->updateRecentColorButtons();
+        }, CircleBaseColor::Green, CircleBaseColor::Gray)
+            .id("color-palette-mode-button"_spr)
+            .scaleToFit(COLOR_SHORTCUT_SIZE)
+            .order(1);
+
+
         auto createColorShortcut = [this] (ccColor3B col, ZStringView id) {
             auto button =  ui::buttonFrame("GJ_colorBtn_001.png", [this, col] (auto) {
                 m_colorFill->setColor(col);
@@ -123,12 +132,7 @@ namespace Scribble {
                 createColorShortcut(Col::LightGreen, "green"),
                 createColorShortcut(Col::LightBlue, "blue"),
                 createColorShortcut(Col::Pink, "pink"),
-                ui::circleTogglerFrame("GJ_sRecentIcon_001.png", "GJ_paintBtn_001.png", [this] (auto, bool) {
-                    this->updateRecentColorButtons();
-                }, CircleBaseColor::Green, CircleBaseColor::Gray)
-                    .id("color-pallate-mode-button"_spr)
-                    .scaleToFit(COLOR_SHORTCUT_SIZE)
-                    .order(1)
+                m_colorPaletteModeTogle
             );
 
         for (int i = 0; i < 7; i++) {
@@ -231,20 +235,24 @@ namespace Scribble {
 
         this->setTool(ScribbleTool::Stroke, Query(m_toolsMenu).byID<Toggler>("stroke-button"_spr));
 
+        m_undoButton = ui::buttonFrame(resources::frame::UNDO_BUTTON, [this] (auto) {
+            ScribbleManager::get()->undoLastAction();
+
+            this->updateUndoButton();
+        })
+            .id("undo-button"_spr)
+            .scaleToFit(UNDO_MENU_BUTTON_SIZE);
+
         m_undoMenu = ui::menu(ui::row()
             .alignment(AxisAlignment::Start)
             .autoScale(false)
-            .gap(UNDO_MENU_BUTTON_SIZE)
+            .gap(UNDO_MENU_GAP)
             .grow()
         )
             .id("undo-menu"_spr)
             .layoutAnchor(Anchor::BottomLeft).layoutAnchorOffset(EDGE_PADDING / 2, EDGE_PADDING / 2)
             .children(
-                ui::buttonFrame(resources::frame::UNDO_BUTTON, [] (auto) {
-                    ScribbleManager::get()->undoLastAction();
-                })
-                    .id("undo-button"_spr)
-                    .scaleToFit(UNDO_MENU_BUTTON_SIZE),
+                m_undoButton,
                 ui::buttonFrame(resources::frame::TRASH_BUTTON, [] (auto) {
                     geode::createQuickPopup(
                         "Reset All",
@@ -259,16 +267,16 @@ namespace Scribble {
                     );
                 })
                     .id("clear-all-button"_spr)
+                    .scaleToFit(UNDO_MENU_BUTTON_SIZE),
+                ui::buttonFrame("GJ_optionsBtn02_001.png", [] (auto) {
+                    sillyedit::settings::SettingsPopup::create(feature)->show();
+                })
+                    .id("settings-button"_spr)
                     .scaleToFit(UNDO_MENU_BUTTON_SIZE)
             )
             .parent(this);
 
-        m_settingsButton = ui::buttonFrame("GJ_optionsBtn02_001.png", [] (auto) {
-            sillyedit::settings::SettingsPopup::create(feature)->show();
-        })
-            .id("settings-button"_spr)
-            .layoutAnchor(Anchor::BottomRight).layoutAnchorOffset(-EDGE_PADDING / 2, EDGE_PADDING / 2)
-            .parent(this);
+        this->updateUndoButton();
 
         return true;
     }
@@ -308,6 +316,11 @@ namespace Scribble {
         return m_tool;
     }
 
+    void ScribbleMenu::updateUndoButton() {
+        Setup(m_undoButton)
+            .color(ScribbleManager::get()->undoAvailable() ? *Col::White : Col::Gray)
+            .enabled(ScribbleManager::get()->undoAvailable());
+    }
     void ScribbleMenu::position() {
         auto bg = editor::ui()->getChildByID("background-sprite");
         auto leftLine = editor::ui()->getChildByID("spacer-line-left");
@@ -330,9 +343,6 @@ namespace Scribble {
         Setup(m_undoMenu)
             .scale(scale)
             .updateLayout();
-
-        Setup(m_settingsButton)
-            .scaleToFit(SETTINGS_BUTTON_SIZE * scale);
 
         Setup(this)
             .size(

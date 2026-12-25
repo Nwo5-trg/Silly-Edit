@@ -11,13 +11,7 @@ namespace TriggerIndicators {
         void onToggled(bool enabled) override;
         void onSettingChanged(std::string name, GenericSetting*) override;
     } feature;
-
-    class $feature_modify(LevelEditorLayer) {
-        struct Fields {
-            std::unique_ptr<Drawer> m_drawer = nullptr;
-        };
-    };
-
+    
     class $setting_category("trigger-indicators-logo.png"_spr, "Draw lines to trigger targets");
 
     inline Setting<float> maxDistance{

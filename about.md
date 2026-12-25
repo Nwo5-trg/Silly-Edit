@@ -178,7 +178,18 @@ hold `shift` and scroll your mouse over a trigger to change its target group
 hold `shift+ctrl` to change center group instead
 
 #### Scribble
-draw on the editor :3
+draw on the editor :3 (not a whole ass art program but prolly good enough for most use cases)
+
+tools in order are
+- erase tool: erase whole elements (e.g. strokes, rects, text)
+- pixel erase tool: erase parts of strokes
+- stroke tool: freehand draw pretty much
+- rect tool: outline of rect
+- text tool: create text, click on existing text element to edit
+
+u can undo actions with the button on the bottom left
+
+a preset color palette is under the thickness input, the leftmost button in that menu will show 7 most recent colors instead
 
 ### Overlay
 #### Trigger Indicators

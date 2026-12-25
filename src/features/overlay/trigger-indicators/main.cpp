@@ -5,53 +5,32 @@ using namespace nwo5::ui::prelude;
 
 namespace TriggerIndicators {
     void Feature::onEditor() {
-        auto self = editor::layer<TriggerIndicators::LevelEditorLayer>();
-        auto fields = self->m_fields.self();
+        auto self = editor::layer();
 
-        self->addEventListener(ObjectsChangedEvent(), [self] () {
-            auto fields = self->m_fields.self();
-
-            if (TriggerIndicators::enabled() && fields->m_drawer) {
-                fields->m_drawer->updateTriggerList();
+        self->addEventListener(ObjectsChangedEvent(), [] () {
+            if (TriggerIndicators::enabled()) {
+                IndicatorManager::get()->updateTriggerList();
             }
         });
     }
 
     void Feature::onUpdate() {
-        if (!TriggerIndicators::enabled()) {
-            return;
-        }
-
-        auto self = editor::layer<TriggerIndicators::LevelEditorLayer>();
-        auto fields = self->m_fields.self();
-
-        if (fields->m_drawer) {
-            fields->m_drawer->draw();
+        if (TriggerIndicators::enabled()) {
+            IndicatorManager::get()->draw();
         }
     }
 
     void Feature::onToggled(bool enabled) {
-        auto self = editor::layer<TriggerIndicators::LevelEditorLayer>();
-        auto fields = self->m_fields.self();
-        
-        if (!enabled) {
-            fields->m_drawer = nullptr;
-
-            return;
+        if (enabled) {
+            IndicatorManager::get()->updateBlacklist();
+            IndicatorManager::get()->updateTriggerList();
         }
-        
-        fields->m_drawer = std::make_unique<Drawer>();
-        fields->m_drawer->updateBlacklist();
-        fields->m_drawer->updateTriggerList();
     }
 
     void Feature::onSettingChanged(std::string name, GenericSetting*) {
-        auto self = editor::layer<TriggerIndicators::LevelEditorLayer>();
-        auto fields = self->m_fields.self();
-
-        if (fields->m_drawer) {
-            fields->m_drawer->updateBlacklist();
-            fields->m_drawer->updateTriggerList();
+        if (TriggerIndicators::enabled()) {
+            IndicatorManager::get()->updateBlacklist();
+            IndicatorManager::get()->updateTriggerList();
         }
     }
 }

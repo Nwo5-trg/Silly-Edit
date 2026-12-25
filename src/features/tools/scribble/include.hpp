@@ -34,4 +34,7 @@ namespace Scribble {
     inline Setting<bool> accurateBrushPreview{
         "Accurate Brush Preview", feature, false, "show brush preview as a rect instead of a circle"
     };
+    inline Setting<bool> showInPlaytest{
+        "Show In Playtest", feature, false
+    };
 }

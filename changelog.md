@@ -9,6 +9,7 @@
 - prolly optimized better layers a bit
 - selection utils grid size
 - better find object find target mayb
+- prolly made trigger indicators faster cuz i was doing something dumb before
 - buttons duplicating when disabling flood fill
 
 **Internal**

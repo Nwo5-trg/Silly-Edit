@@ -5,6 +5,7 @@
 #include "compat.hpp"
 #include "shared.hpp"
 #include "misc.hpp"
+#include "text-draw-layer.hpp"
 
 using namespace nwo5::editor::prelude;
 using namespace nwo5::utils::prelude;

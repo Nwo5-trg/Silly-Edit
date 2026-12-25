@@ -1,11 +1,10 @@
-#include <utils/include.hpp>
 #include "include.hpp"
 
 using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
 namespace TriggerTypeBoxes {
-    void LevelEditorLayer::drawTriggerTypeBoxes(GameObject* obj) {
+    void LevelEditorLayer::drawTriggerTypeBoxes(GameObject* obj, nwo5::nodes::SillyDrawNode* draw) {
         if (obj->m_classType != GameObjectClassType::Effect || !obj->isVisible() || obj->m_isDisabled || obj->m_greenDebugDraw || obj->m_objectID == 749) {
             return;
         }
@@ -17,8 +16,6 @@ namespace TriggerTypeBoxes {
         }
 
         auto trigger = static_cast<EffectGameObject*>(obj);
-
-        auto drawnode = TriggerTypeBoxes::drawInfront ? sillyedit::utils::getOverlayDraw() : sillyedit::utils::getGridDraw();
 
         if (trigger->m_isTouchTriggered && TriggerTypeBoxes::touchTriggerIndicators) {
             const auto pos = ccAdd(
@@ -35,7 +32,7 @@ namespace TriggerTypeBoxes {
             );
 
             if (trigger->m_isMultiTriggered && TriggerTypeBoxes::multiTriggerIndicators) {
-                drawnode->drawRect(
+                draw->drawRect(
                     ccSub(pos, TriggerTypeBoxes::touchTriggerSize / 2 + TriggerTypeBoxes::multiTriggerDistance / 2),
                     ccAdd(pos, TriggerTypeBoxes::touchTriggerSize / 2 + TriggerTypeBoxes::multiTriggerDistance / 2), Col::Clear,
                     TriggerTypeBoxes::thickness / (TriggerTypeBoxes::scaleWithZoom ? editor::zoom() : 1.0f),
@@ -45,7 +42,7 @@ namespace TriggerTypeBoxes {
                 );
             }
 
-            drawnode->drawRect(
+            draw->drawRect(
                 ccSub(pos, TriggerTypeBoxes::touchTriggerSize / 2), ccAdd(pos, TriggerTypeBoxes::touchTriggerSize / 2),
                 color_cast<ccColor4F>(misc::setOpacity(
                     col, sillyedit::utils::modifyOpacity(col.a, TriggerTypeBoxes::touchTriggerFill.get())
@@ -71,7 +68,7 @@ namespace TriggerTypeBoxes {
             );
 
             if (trigger->m_isMultiTriggered && TriggerTypeBoxes::multiTriggerIndicators) {
-                drawnode->drawCircle(
+                draw->drawCircle(
                     pos, TriggerTypeBoxes::spawnTriggerSize / 2 + TriggerTypeBoxes::multiTriggerDistance / 2, Col::Clear, 32,
                     TriggerTypeBoxes::thickness / (TriggerTypeBoxes::scaleWithZoom ? editor::zoom() : 1.0f),
                     color_cast<ccColor4F>(misc::setOpacity(
@@ -80,7 +77,7 @@ namespace TriggerTypeBoxes {
                 );
             }
 
-            drawnode->drawCircle(
+            draw->drawCircle(
                 pos, TriggerTypeBoxes::spawnTriggerSize / 2,
                 color_cast<ccColor4F>(misc::setOpacity(
                     col, sillyedit::utils::modifyOpacity(col.a, TriggerTypeBoxes::spawnTriggerFill.get())
@@ -106,8 +103,10 @@ namespace TriggerTypeBoxes {
 
         m_drawTriggerBoxes = ret;
 
-        editor::forEachInSection([this] (GameObject* obj) {
-            this->drawTriggerTypeBoxes(obj);
+        auto draw = TriggerTypeBoxes::drawInfront ? sillyedit::utils::getOverlayDraw() : sillyedit::utils::getGridDraw();
+        
+        editor::forEachInSection([this, draw] (GameObject* obj) {
+            this->drawTriggerTypeBoxes(obj, draw);
         });
     }
 }

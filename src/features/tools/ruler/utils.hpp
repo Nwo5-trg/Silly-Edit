@@ -12,17 +12,8 @@ namespace Ruler {
 
         MeasurementColor color;
 
-        geode::Label* xLabel = nullptr;
-        geode::Label* yLabel = nullptr;
-        
-        void cleanup() {
-            if (xLabel) {
-                xLabel->removeMeAndCleanup();
-            }
-            if (yLabel) {
-                yLabel->removeMeAndCleanup();
-            }
-        }
+        std::string measureStringX;
+        std::string measureStringY;
     };
 
     // catpuccin mocha :3

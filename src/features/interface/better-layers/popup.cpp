@@ -97,6 +97,7 @@ namespace BetterLayers {
                 LayerSettings::get()->exportSettings();
             }
         )
+            .id("close-button-but-cool"_spr)
             .layoutAnchor(geode::Anchor::Bottom).layoutAnchorOffsetY(PADDING / 2)
             .parent(m_mainLayer);
 
@@ -215,6 +216,7 @@ namespace BetterLayers {
                 LayerSettings::get()->exportSettings();
             }
         )
+            .id("close-button-but-cool"_spr)
             .layoutAnchor(geode::Anchor::Bottom).layoutAnchorOffsetY(PADDING / 2)
             .parent(m_mainLayer);
 
