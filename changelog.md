@@ -4,6 +4,7 @@
 - scribble !
 - auto edit text to shenanigans
 - keybinds to switch toolbar tab (ctrl+left/right)
+- ignore damage in playtest fix
 
 **Fixed**
 

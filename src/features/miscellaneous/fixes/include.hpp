@@ -24,6 +24,7 @@ namespace Fixes {
         void onUpdateDeleteFilter(cocos2d::CCObject* sender);
         void updateDeleteButtons();
         void selectObject(GameObject* object, bool ignoreFilter);
+        bool handleAction(int action, bool down, double timestamp);
     };
 
     class $feature_modify(GJBaseGameLayer) {
@@ -60,5 +61,8 @@ namespace Fixes {
     };
     inline Setting<bool> dontClearSmallStep{
         "Dont Clear Small Step", feature, true
+    };
+    inline Setting<bool> ignoreDamageInPlaytest{
+        "Ignore Damage In Playtest", feature, true
     };
 }

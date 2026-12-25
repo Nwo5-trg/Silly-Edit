@@ -188,7 +188,7 @@ namespace Scribble {
             :
                 #ifdef GEODE_IS_DESKTOP
                     editor::layer()->m_objectLayer->convertToNodeSpace(cocos::getMousePos());
-                #elif
+                #else
                     CCPoint{};
                 #endif
 

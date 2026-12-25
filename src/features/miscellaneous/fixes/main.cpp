@@ -123,6 +123,23 @@ namespace Fixes {
         }
     } 
 
+    bool EditorUI::handleAction(int action, bool down, double timestamp) {
+        if (Fixes::enabled() && Fixes::ignoreDamageInPlaytest && down && action == std::to_underlying(GJActionID::IgnoreDamage)) {
+            GD::EditorUI::handleEditorAction(action, down, timestamp);
+
+            if (auto p1 = m_editorLayer->m_player1) {
+                p1->m_ignoreDamage = m_editorLayer->m_ignoreDamage;
+            }
+            if (auto p2 = m_editorLayer->m_player2) {
+                p2->m_ignoreDamage = m_editorLayer->m_ignoreDamage;
+            }
+
+            return true;
+        }
+
+        return GD::EditorUI::handleAction(action, down, timestamp);
+    }
+
 
 
 
