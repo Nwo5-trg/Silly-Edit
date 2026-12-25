@@ -237,6 +237,20 @@
             "category": "editor",
             "default": "Alt+Right",
             "enable-if": "Silly-Keybinds-Enabled"
+        },
+        "Silly Keybinds-previous-toolbar-tab": {
+            "type": "keybind",
+            "name": "Previous Toolbar Tab",
+            "category": "editor",
+            "default": "Control+Left",
+            "enable-if": "Silly-Keybinds-Enabled"
+        },
+        "Silly Keybinds-next-toolbar-tab": {
+            "type": "keybind",
+            "name": "Next Toolbar Tab",
+            "category": "editor",
+            "default": "Control+Right",
+            "enable-if": "Silly-Keybinds-Enabled"
         }
     }
 }

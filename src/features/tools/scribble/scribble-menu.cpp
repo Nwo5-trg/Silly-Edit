@@ -62,6 +62,9 @@ namespace Scribble {
             self->setColor(misc::getChroma<ccColor3B>(sillyedit::settings::sayoDeviceSensitivity, 0.0f, 0.5f));
         }), nullptr)));
 
+        m_thicknessLabel = ui::label("Thickness", Font::Gold)
+            .scaleHeightToFit(THICKNESS_LABEL_HEIGHT);
+
         m_thicknessInput = ui::input(THICKNESS_INPUT_SIZE, "5", [this] (const std::string& str) {
             if (str.empty() || str.ends_with('.')) {
                 return;
@@ -224,8 +227,7 @@ namespace Scribble {
                 )
                     .id("thickness-menu"_spr)
                     .children(
-                        ui::label("Thickness", Font::Gold)
-                            .scaleWidthToFit(THICKNESS_LABEL_WIDTH),
+                       m_thicknessLabel,
                         m_thicknessInput,
                         m_thicknessSlider,
                         m_colorMenu
@@ -291,6 +293,10 @@ namespace Scribble {
         toggler->setToggled(true);
 
         m_thicknessSlider->setValue(ScribbleManager::get()->getThicknessForTool(m_tool));
+
+        Setup(m_thicknessLabel)
+                .text(tool == ScribbleTool::Text ? "Text Scale" : "Thickness")
+                .scaleHeightToFit(THICKNESS_LABEL_HEIGHT);
     }
 
     void ScribbleMenu::updateRecentColorButtons() {

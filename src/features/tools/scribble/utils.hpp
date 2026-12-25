@@ -24,6 +24,7 @@ namespace Scribble {
         geode::Button* m_undoButton = nullptr;
 
         cocos2d::CCMenu* m_toolOptionsMenu = nullptr;
+        geode::Label* m_thicknessLabel = nullptr;
         geode::TextInput* m_thicknessInput = nullptr;
         geode::SliderNode* m_thicknessSlider = nullptr;
         cocos2d::CCMenu* m_colorMenu = nullptr;
@@ -51,7 +52,7 @@ namespace Scribble {
         static constexpr float TOOL_OPTIONS_TOGGLE_GAP = 5.0f;
         static constexpr cocos2d::CCSize TOOL_OPTIONS_TOGGLE_LABEL_BOX{50.0f, 22.5f};
 
-        static constexpr float THICKNESS_LABEL_WIDTH = 75.0f;
+        static constexpr float THICKNESS_LABEL_HEIGHT = 15.0f;
         static constexpr cocos2d::CCSize THICKNESS_INPUT_SIZE{45.0f, 20.0f};
         static constexpr float THICKNESS_MENU_GAP = 7.5f;
         static constexpr float THICKNESS_SLIDER_WIDTH = 90.0f;

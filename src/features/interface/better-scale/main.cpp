@@ -100,9 +100,10 @@ namespace BetterScale {
     }
 
     void GJScaleControl::updateCustomNodes() {
+        // messy but idegaf
         auto fields = m_fields.self();
 
-        if (!fields->extrasMenu || fields->scaleNodes.empty() || fields->scaleXYNodes.empty()) {
+        if (fields->scaleNodes.empty() || fields->scaleXYNodes.empty()) {
             return;
         }
 
@@ -133,17 +134,33 @@ namespace BetterScale {
             return;
         }
 
-        if (BetterScale::shortcutsString.get().empty()) {
-            menu->setPositionY(scaleXYVisible ? LOCK_HEIGHT : LOCK_XY_HEIGHT);
+        if (fields->tinkerLoaded) {
+            if (BetterScale::shortcutsString.get().empty()) {
+                menu->setPositionY(scaleXYVisible ? TINKER_LOCK_HEIGHT : TINKER_LOCK_XY_HEIGHT);
 
-            containerY->setPositionY(CONTAINER_Y_HEIGHT);
+                containerY->setPositionY(TINKER_CONTAINER_Y_HEIGHT);
+            }
+            else {
+                menu->setPositionY(
+                    scaleXYVisible ? (TINKER_LOCK_HEIGHT + SHORTCUT_SPACE) : (TINKER_LOCK_XY_HEIGHT + SHORTCUT_SPACE * 2)
+                );
+
+                containerY->setPositionY(TINKER_CONTAINER_Y_HEIGHT + SHORTCUT_SPACE);
+            }
         }
         else {
-            menu->setPositionY(
-                scaleXYVisible ? (LOCK_HEIGHT + SHORTCUT_SPACE) : (LOCK_XY_HEIGHT + SHORTCUT_SPACE * 2)
-            );
+            if (BetterScale::shortcutsString.get().empty()) {
+                menu->setPositionY(scaleXYVisible ? LOCK_HEIGHT : LOCK_XY_HEIGHT);
 
-            containerY->setPositionY(CONTAINER_Y_HEIGHT + SHORTCUT_SPACE);
+                containerY->setPositionY(CONTAINER_Y_HEIGHT);
+            }
+            else {
+                menu->setPositionY(
+                    scaleXYVisible ? (LOCK_HEIGHT + SHORTCUT_SPACE) : (LOCK_XY_HEIGHT + SHORTCUT_SPACE * 2)
+                );
+
+                containerY->setPositionY(CONTAINER_Y_HEIGHT + SHORTCUT_SPACE);
+            }
         }
     }
 
@@ -346,6 +363,11 @@ namespace BetterScale {
                 Setup(control)
                     .scale(BetterScale::controlSize / zoom)
                     .pos(selection::center() + CCPoint{0.0f, BetterScale::controlOffset});
+
+                auto fields = m_fields.self();
+
+                fields->controlScale = control->getScale();
+                fields->controlPos = control->getPosition();
             }
 
             control->updateCustomNodes();
@@ -363,6 +385,14 @@ namespace BetterScale {
         if (auto control = reinterpret_cast<BetterScale::GJScaleControl*>(m_scaleControl)) {
             control->updateCustomNodes();
             control->updateInputValues();
+
+            if (!sillyedit::utils::getTinkerSetting<bool>("ImprovedControls-scale-with-zoom").value_or(false)) {
+                auto fields = m_fields.self();
+                
+                Setup(control)
+                    .scale(fields->controlScale)
+                    .pos(fields->controlPos);
+            }
         }
     }
 }

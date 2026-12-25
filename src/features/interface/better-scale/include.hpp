@@ -47,6 +47,10 @@ namespace BetterScale {
         static constexpr float CONTAINER_Y_HEIGHT = 60.0f;
         static constexpr float LOCK_XY_HEIGHT = 140.0f;
 
+        static constexpr float TINKER_LOCK_HEIGHT = LOCK_HEIGHT + 20.0f;
+        static constexpr float TINKER_CONTAINER_Y_HEIGHT = CONTAINER_Y_HEIGHT + 20.0f;
+        static constexpr float TINKER_LOCK_XY_HEIGHT = LOCK_XY_HEIGHT + 20.0f;
+
         static void onModify(auto& self) {
             (void)self.setHookPriorityAfterPost("GJScaleControl::init", TINKER_EDIT_ID);
         }
@@ -61,6 +65,11 @@ namespace BetterScale {
     };
 
     class $feature_modify(EditorUI) {
+        struct Fields {
+            float controlScale = 1.0f;
+            cocos2d::CCPoint controlPos;
+        };
+        
         void activateScaleControl(cocos2d::CCObject* sender);
         void updateScaleControl();
     };

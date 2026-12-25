@@ -1,3 +1,4 @@
+#include <alphalaneous.editortab_api/API.hpp>
 #include <utils/include.hpp>
 #include "include.hpp"
 
@@ -8,7 +9,7 @@ namespace SillyKeybinds {
         auto self = editor::ui();
 
         feature.registerKeybind<"make-object-invisible">([self] (bool down, bool) {
-            if (!down || selection::empty()) {
+            if (!down || selection::empty() || editor::isPlaytesting()) {
                 return;
             }
 
@@ -57,7 +58,7 @@ namespace SillyKeybinds {
         });
 
         feature.registerKeybind<"previous-z-layer">([self] (bool down, bool) {
-            if (!down || selection::empty()) {
+            if (!down || selection::empty() || editor::isPlaytesting()) {
                 return;
             }
 
@@ -69,7 +70,7 @@ namespace SillyKeybinds {
         });
         
         feature.registerKeybind<"next-z-layer">([self] (bool down, bool) {
-            if (!down || selection::empty()) {
+            if (!down || selection::empty() || editor::isPlaytesting()) {
                 return;
             }
 
@@ -81,7 +82,7 @@ namespace SillyKeybinds {
         });
 
         feature.registerKeybind<"previous-editor-layer">([self] (bool down, bool) {
-            if (!down || selection::empty()) {
+            if (!down || selection::empty() || editor::isPlaytesting()) {
                 return;
             }
 
@@ -93,7 +94,7 @@ namespace SillyKeybinds {
         });
         
         feature.registerKeybind<"next-editor-layer">([self] (bool down, bool) {
-            if (!down || selection::empty()) {
+            if (!down || selection::empty() || editor::isPlaytesting()) {
                 return;
             }
 
@@ -102,6 +103,26 @@ namespace SillyKeybinds {
             }
 
             editor::update();
+        });
+
+        feature.registerKeybind<"previous-toolbar-tab">([self] (bool down, bool) {
+            if (!down || editor::isPlaytesting()) {
+                return;
+            }
+
+            if (auto mode = alpha::editor_tabs::getCurrentMode()) {
+                mode->previousTab();
+            }
+        });
+
+        feature.registerKeybind<"next-toolbar-tab">([self] (bool down, bool) {
+            if (!down || editor::isPlaytesting()) {
+                return;
+            }
+
+            if (auto mode = alpha::editor_tabs::getCurrentMode()) {
+                mode->nextTab();
+            }
         });
     }
 }
