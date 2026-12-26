@@ -5,8 +5,7 @@ using namespace geode::prelude;
 
 namespace BetterSelectAll {
     void EditorCommandsPopup::onCommand(CCObject* sender) {
-        // ignore the bs enum shenanigans i js wanted to b silly
-        if (BetterSelectAll::enabled() && BetterSelectAll::openPopup && (std::max(0, sender->getTag() - std::to_underlying(EditorCommand::SelectAll)) <= 2)) {
+        if (BetterSelectAll::enabled() && BetterSelectAll::openPopup && sender->getTag() == std::to_underlying(EditorCommand::SelectAll)) {
             BetterSelectAllPopup::create()->show();
         }
         else {
