@@ -103,6 +103,12 @@ namespace FF {
     }
 
     void EditorUI::quickFill() {
+        if (std::ranges::any_of(selection::getExt<GameObject*>(), [] (auto obj) {
+            return obj->m_objectID == ObjectID::LinkedTeleportPortals || obj->m_objectID == ObjectID::LinkedOrangeTeleportPortal;
+        })) {
+            return;
+        }
+
         if (const auto count = selection::count(); count < 2) {
             return showNotification("no (or too little) objs selected !", NotificationIcon::Warning);
         }

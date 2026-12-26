@@ -12,7 +12,7 @@ namespace DefaultObjectOptions {
 
     class $feature_modify(LevelEditorLayer) {
         static void onModify(auto& self) {
-            (void)self.setHookPriorityPost("LevelEditorLayer::createObject", geode::Priority::Replace);
+            (void)self.setHookPriority("LevelEditorLayer::createObject", geode::Priority::Replace);
         }
 
         GameObject* createObject(int key, cocos2d::CCPoint position, bool noUndo);

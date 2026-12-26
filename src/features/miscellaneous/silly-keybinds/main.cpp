@@ -46,6 +46,8 @@ namespace SillyKeybinds {
                     obj->m_isHide = !isHide;
                 }
             }
+
+            editor::update();
         });
 
         feature.registerKeybind<"restart-playtest">([self] (bool down, bool repeat) {

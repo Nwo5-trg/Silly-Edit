@@ -44,7 +44,7 @@ namespace SetupStartpos {
                 continue;
             }
 
-            const auto x = obj->getRealPosition().x;
+            const auto x = obj->m_positionX;
 
             if (x > startposX) {
                 continue;
@@ -61,7 +61,7 @@ namespace SetupStartpos {
                 case ObjectID::RobotPortal: [[fallthrough]];
                 case ObjectID::SpiderPortal: [[fallthrough]];
                 case ObjectID::SwingPortal: {
-                    if (!gamemodeObj || x >= gamemodeObj->getRealPosition().x) {
+                    if (!gamemodeObj || x >= gamemodeObj->m_positionX) {
                         gamemodeObj = obj;
                     }
                 break; }
@@ -70,25 +70,25 @@ namespace SetupStartpos {
                 case ObjectID::FastSpeedPortal: [[fallthrough]];
                 case ObjectID::FasterSpeedPortal: [[fallthrough]];
                 case ObjectID::FastestSpeedPortal: {
-                    if (!speedObj || x >= speedObj->getRealPosition().x) {
+                    if (!speedObj || x >= speedObj->m_positionX) {
                         speedObj = obj;
                     }
                 break; }
                 case ObjectID::RegularSizePortal: [[fallthrough]];
                 case ObjectID::MiniSizePortal: {
-                    if (!miniObj || x >= miniObj->getRealPosition().x) {
+                    if (!miniObj || x >= miniObj->m_positionX) {
                         miniObj = obj;
                     }
                 break; }
                 case ObjectID::InverseMirrorPortal: [[fallthrough]];
                 case ObjectID::RegularMirrorPortal: {
-                    if (!mirrorObj || x >= mirrorObj->getRealPosition().x) {
+                    if (!mirrorObj || x >= mirrorObj->m_positionX) {
                         mirrorObj = obj;
                     }
                 break; }
                 case ObjectID::DualPortal: [[fallthrough]];
                 case ObjectID::ExitDualPortal: {
-                    if (!dualObj || x >= dualObj->getRealPosition().x) {
+                    if (!dualObj || x >= dualObj->m_positionX) {
                         dualObj = obj;
                     }
                 break; }
@@ -123,18 +123,17 @@ namespace SetupStartpos {
             startpos->m_startSettings->m_startSpeed = speedObj ? portalToSpeed(speedObj) : m_levelSettings->m_startSpeed;
         }
         if (SetupStartpos::mini) {
-            startpos->m_startSettings->m_startMini = miniObj ? miniObj->m_objectID == 101 : m_levelSettings->m_startMini;
+            startpos->m_startSettings->m_startMini = miniObj ? miniObj->m_objectID == ObjectID::MiniSizePortal : m_levelSettings->m_startMini;
         }
         if (SetupStartpos::mirror) {
-            startpos->m_startSettings->m_mirrorMode = mirrorObj ? mirrorObj->m_objectID == 45 : m_levelSettings->m_mirrorMode;
+            startpos->m_startSettings->m_mirrorMode = mirrorObj ? mirrorObj->m_objectID == ObjectID::InverseMirrorPortal : m_levelSettings->m_mirrorMode;
         }
         if (SetupStartpos::dual) {
-            startpos->m_startSettings->m_startDual = dualObj ? dualObj->m_objectID == 286 : m_levelSettings->m_startDual;
+            startpos->m_startSettings->m_startDual = dualObj ? dualObj->m_objectID == ObjectID::DualPortal : m_levelSettings->m_startDual;
         }
         if (SetupStartpos::gravity) {
-            std::ranges::sort(gravityObjs, [] (auto a, auto b) {
-                return a->m_positionX < b->m_positionX;
-            });
+            // im so modern cpp
+            std::ranges::sort(gravityObjs, std::ranges::less{}, &GameObject::m_positionX);
 
             bool flip = m_levelSettings->m_isFlipped;
 
@@ -179,8 +178,8 @@ namespace SetupStartpos {
     GameObject* LevelEditorLayer::createObject(int objectID, CCPoint position, bool noUndo) {
         GameObject* ret = GD::LevelEditorLayer::createObject(objectID, position, noUndo);
 
-        if (SetupStartpos::enabled() && sillyedit::utils::shouldApplyCustomPlacedObjectOptions() && objectID == 31) {
-            setupStartpos(static_cast<StartPosObject*>(ret));
+        if (SetupStartpos::enabled() && sillyedit::utils::shouldApplyCustomPlacedObjectOptions() && objectID == ObjectID::StartPos) {
+            this->setupStartpos(static_cast<StartPosObject*>(ret));
         }
         
         return ret;

@@ -8,7 +8,7 @@
     },
     "id": "nwo5.sillyedit",
     "name": "sillyedit",
-    "version": "v0.2.0-beta.9",
+    "version": "v0.2.0-beta.10",
     "developer": "Nwo5",
     "description": "betteredits adopted little sister est. 2.2091",
     "links": {
@@ -18,7 +18,7 @@
     "tags": ["editor", "bugfix", "customization", "enhancement", "interface", "utility", "offline"],
     "dependencies": {
         "geode.node-ids": ">=1.24.1",
-        "nwo5.silly-api": ">=3.4.4",
+        "nwo5.silly-api": ">=3.5.0",
         "alphalaneous.editortab_api": ">=v3.0.3",
         "alphalaneous.alphas-ui-pack": ">=v1.5.0-beta.3",
         "alphalaneous.level-storage-api": ">=v1.1.0-beta.1",
