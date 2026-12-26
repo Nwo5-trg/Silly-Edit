@@ -75,6 +75,65 @@ namespace DefaultObjectOptions {
             trigger->m_revolutions = 0;
             trigger->m_lineOpacity = 1.0f;
         }
+
+        if (trigger::category(obj) == trigger::Category::Area || trigger::category(obj) == trigger::Category::EditArea || trigger::category(obj) == trigger::Category::AdvancedEnter) {
+            auto trigger = static_cast<EnterEffectObject*>(obj);
+
+            trigger->m_enterType = 0;
+            trigger->m_length = 0;
+            trigger->m_lengthVariance = 0;
+            trigger->m_offset = 0;
+            trigger->m_offsetVariance = 0;
+            trigger->m_offsetY = 0;
+            trigger->m_offsetYVariance = 0;
+            trigger->m_moveDistance = 0;
+            trigger->m_moveDistanceVariance = 0;
+            trigger->m_areaScaleX = 0.0f;
+            trigger->m_areaScaleXVariance = 0.0f;
+            trigger->m_areaScaleY = 0.0f;
+            trigger->m_areaScaleYVariance = 0.0f;
+            trigger->m_moveAngle = 0;
+            trigger->m_moveAngleVariance = 0;
+            trigger->m_startAngle = false;
+            trigger->m_relative = false;
+            trigger->m_relativeFade = 0.0f;
+            trigger->m_easingInType = EasingType::None;
+            trigger->m_easingInRate = 2.0f;
+            trigger->m_easingInBuffer = 0;
+            trigger->m_easingOutType = EasingType::None;
+            trigger->m_easingOutRate = 2.0f;
+            trigger->m_easingOutBuffer = 0;
+            trigger->m_moveX = 0;
+            trigger->m_moveXVariance = 0;
+            trigger->m_moveY = 0;
+            trigger->m_moveYVariance = 0;
+            trigger->m_tintChannelID = 0;
+            trigger->m_property224 = 0;
+            trigger->m_directionType = 0;
+            trigger->m_xyMode = false;
+            trigger->m_easeOutEnabled = false;
+            trigger->m_modFront = 1.0f;
+            trigger->m_modBack = 1.0f;
+            trigger->m_areaTint = 0.0f;
+            trigger->m_property285 = 0.0f;
+            trigger->m_effectID = 0;
+            trigger->m_areaRotation = 0.0f;
+            trigger->m_areaRotationVariance = 0.0f;
+            trigger->m_toOpacity = 0.0f;
+            trigger->m_fromOpacity = 0.0f;
+            trigger->m_inbound = false;
+            trigger->m_hsvEnabled = false;
+            trigger->m_deadzone = 0.0f;
+            trigger->m_twoDirections = false;
+            trigger->m_dontEditAreaParent = false;
+            trigger->m_priority = 0;
+            trigger->m_unk7d8 = 0;
+            trigger->m_enterChannel = 0;
+            trigger->m_useEffectID = false;
+            trigger->m_negativeTargetX = false;
+            trigger->m_areaRange = 0;
+            trigger->m_unk7fc = 0;
+        }
         
         return obj;
     }

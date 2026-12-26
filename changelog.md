@@ -4,6 +4,7 @@
 - flood fill crash with teleportals
 - auto setup startpos (and fix default object options hook prio)
 - update object label properly with silly keybinds
+- more default object options stuff
 
 ## v0.2.0-beta.9
 **Added**

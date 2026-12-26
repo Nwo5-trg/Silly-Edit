@@ -14,6 +14,7 @@
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
 - make keybind stuff use my new sillyapi settingcache system
 - add view tab buttons for trigger indicators
+- make feature logos a bit bigger in settings popup
 - rework better select all ui
 - in default object options and better layers instead of string parsing bullshit just save the arrays in json cuz u can do that no shit are you fucking stupid ?????
 - option to center move controls in better edit menu and also option to split them in half across the left and right side
