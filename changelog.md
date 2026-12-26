@@ -1,3 +1,8 @@
+## v0.2.0-beta.11
+**Fixed**
+
+- better select all being kinda fucked
+
 ## v0.2.0-beta.10
 **Fixed**
 

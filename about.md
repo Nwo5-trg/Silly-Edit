@@ -325,7 +325,10 @@ the ***template button** is located in `level settings > level options` (the pop
 
 #### DasshuDev
 - copy particle string idea
-- testing windows/better edit
+- testing windows/better edit menu
 
 #### Rue
 - some icons
+
+#### rejsshdds
+- a bunch of bug reports

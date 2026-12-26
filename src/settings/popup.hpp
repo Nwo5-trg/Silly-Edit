@@ -170,12 +170,15 @@ R"(tyyyy <cr>\<3</c> !
 ### Doranell
 - text obj utils suggestion
 
-### DasshuDev
+#### DasshuDev
 - copy particle string idea
-- testing windows/better edit
+- testing windows/better edit menu
 
 #### Rue
 - some icons
+
+#### rejsshdds
+- a bunch of bug reports
 )";
     };
 }

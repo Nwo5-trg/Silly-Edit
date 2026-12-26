@@ -16,6 +16,7 @@
 - add view tab buttons for trigger indicators
 - make feature logos a bit bigger in settings popup
 - rework better select all ui
+- fix sync show hitboxes in better editor trail lol
 - in default object options and better layers instead of string parsing bullshit just save the arrays in json cuz u can do that no shit are you fucking stupid ?????
 - option to center move controls in better edit menu and also option to split them in half across the left and right side
 
@@ -30,6 +31,7 @@
 - make easing buttons inheret from geode button set their id inside easing popup not in init
 - mayb some uniform system for select filters throughout the mod cuz a few features use that alrdy
 - mayb actually subnamespace shared idk
+- figure out a way to import files from the repo so credits are easier to edit and also i can add fuller feature descriptions (and i dont rly even remember if feature descriptions are visible on mobile lol mayb handle that)
 - mayb a better system for "if key down" other than a listener + fields
 - font builder with custom objects (prolly not)
 - instead of converting from string to modifier in .down, do that in another helper method in setting-base.hpp
