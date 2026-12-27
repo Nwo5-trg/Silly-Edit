@@ -1,9 +1,9 @@
-// #include <utils/include.hpp>
-// #include "include.hpp"
+#include <utils/include.hpp>
+#include "include.hpp"
 
-// using namespace geode::prelude;
+using namespace geode::prelude;
 
-// namespace BetterSelectAll {
+namespace BetterSelectAll {
 //     void EditorCommandsPopup::onCommand(CCObject* sender) {
 //         if (BetterSelectAll::enabled() && BetterSelectAll::openPopup && sender->getTag() == std::to_underlying(EditorCommand::SelectAll)) {
 //             BetterSelectAllPopup::create()->show();
@@ -17,7 +17,7 @@
 
 
 
-//     void Feature::onEditor() {
+    void Feature::onEditor() {
 //         auto self = editor::ui();
 
 //         feature.registerKeybind<"open-popup">([] (bool down, bool repeat) {
@@ -75,5 +75,5 @@
 //                 editor::update(false, true);
 //             }
 //         });
-//     }
-// }
+    }
+}
