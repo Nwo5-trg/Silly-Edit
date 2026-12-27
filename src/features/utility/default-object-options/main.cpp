@@ -138,7 +138,8 @@ namespace DefaultObjectOptions {
         if (obj->m_objectID == ObjectID::GradientTrigger) {
             auto trigger = static_cast<GradientTriggerObject*>(obj);
 
-            trigger->m_blendingLayer = 0;
+            trigger->m_blendingLayer = 1;
+            
             trigger->m_blendingMode = 0;
             trigger->m_gradientID = 0;
             trigger->m_upBottomLeftID = 0;
