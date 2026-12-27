@@ -1,3 +1,10 @@
+## v0.2.0-beta.12
+**Fixed**
+
+- make double click edit object a bit nicer to use
+- link controls showing for some reason when enabling noclip in playtest
+- more default object options init fixes whats new
+
 ## v0.2.0-beta.11
 **Fixed**
 

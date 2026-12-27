@@ -110,7 +110,7 @@ namespace Shenanigans {
                             
                     editor::update();
                 }
-                else if (tryDoubleClick) {
+                else if (tryDoubleClick && objs->count() == 1) {
                     const auto editGroup = Shenanigans::doubleClickEditGroup || (!Shenanigans::doubleClickEditGroup && Shenanigans::doubleClickModifier.down());
                     
                     if (editGroup) {

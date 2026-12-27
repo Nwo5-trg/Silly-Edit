@@ -134,6 +134,22 @@ namespace DefaultObjectOptions {
             trigger->m_areaRange = 0;
             trigger->m_unk7fc = 0;
         }
+
+        if (obj->m_objectID == ObjectID::GradientTrigger) {
+            auto trigger = static_cast<GradientTriggerObject*>(obj);
+
+            trigger->m_blendingLayer = 0;
+            trigger->m_blendingMode = 0;
+            trigger->m_gradientID = 0;
+            trigger->m_upBottomLeftID = 0;
+            trigger->m_downBottomRightID = 0;
+            trigger->m_leftTopLeftID = 0;
+            trigger->m_rightTopRightID = 0;
+            trigger->m_vertexMode = false;
+            trigger->m_disable = false;
+            trigger->m_disableAll = false;
+            trigger->m_previewOpacity = 1.0f;
+        }
         
         return obj;
     }

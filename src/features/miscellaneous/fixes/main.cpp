@@ -134,6 +134,12 @@ namespace Fixes {
                 p2->m_ignoreDamage = m_editorLayer->m_ignoreDamage;
             }
 
+            if (m_linkBtn && editor::isPlaytesting()) {
+                if (auto menu = m_linkBtn->getParent()) {
+                    menu->setVisible(false);
+                }
+            }
+
             return true;
         }
 
