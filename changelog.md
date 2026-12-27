@@ -1,4 +1,8 @@
 ## v0.2.0-beta.12
+**Removed**
+
+- disabled better select all for now since its dumb and needs a rework
+
 **Fixed**
 
 - make double click edit object a bit nicer to use

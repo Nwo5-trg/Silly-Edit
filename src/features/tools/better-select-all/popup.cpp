@@ -1,97 +1,97 @@
-#include <utils/include.hpp>
-#include "include.hpp"
+// #include <utils/include.hpp>
+// #include "include.hpp"
 
-using namespace geode::prelude;
-using namespace nwo5::ui::prelude;
+// using namespace geode::prelude;
+// using namespace nwo5::ui::prelude;
 
-namespace BetterSelectAll {
-    bool BetterSelectAllPopup::init() {
-        if (!Popup::init(WIDTH, HEIGHT)) {
-            return false;
-        }
+// namespace BetterSelectAll {
+//     bool BetterSelectAllPopup::init() {
+//         if (!Popup::init(WIDTH, HEIGHT)) {
+//             return false;
+//         }
 
-        this->setTitle("Select All");
+//         this->setTitle("Select All");
 
-        auto menu = *ui::menu(ui::row()
-            .alignment(AxisAlignment::Start)
-            .gap(SELECT_BUTTON_GAP)
-            .crossAlignment(AxisAlignment::End)
-            .crossOverflow(false)
-            .autoScale(false)
-        )
-            .id("button-menu"_spr)
-            .size(SELECT_BUTTON_SIZE * 3 + SELECT_BUTTON_GAP * 2, SELECT_BUTTON_SIZE * 3 + SELECT_BUTTON_GAP * 2)
-            .pos(WIDTH / 2, HEIGHT / 2)
-            .parent(m_mainLayer);
+//         auto menu = *ui::menu(ui::row()
+//             .alignment(AxisAlignment::Start)
+//             .gap(SELECT_BUTTON_GAP)
+//             .crossAlignment(AxisAlignment::End)
+//             .crossOverflow(false)
+//             .autoScale(false)
+//         )
+//             .id("button-menu"_spr)
+//             .size(SELECT_BUTTON_SIZE * 3 + SELECT_BUTTON_GAP * 2, SELECT_BUTTON_SIZE * 3 + SELECT_BUTTON_GAP * 2)
+//             .pos(WIDTH / 2, HEIGHT / 2)
+//             .parent(m_mainLayer);
 
-        for (int i = 0; i < 9; i++) {
-            ui::button(EditorButtonSprite::createWithSprite(fmt::format("direction-{}.png"_spr, i).c_str(), 1.0f, EditorBaseColor::Gray), [this, i] (auto) {
-                selection::add(
-                    getObjectsWithDirection(enum_cast<SelectDirection>(i), m_selectedObjectMode), 
-                    true, !m_bypassAll
-                );
+//         for (int i = 0; i < 9; i++) {
+//             ui::button(EditorButtonSprite::createWithSprite(fmt::format("direction-{}.png"_spr, i).c_str(), 1.0f, EditorBaseColor::Gray), [this, i] (auto) {
+//                 selection::add(
+//                     getObjectsWithDirection(enum_cast<SelectDirection>(i), m_selectedObjectMode), 
+//                     true, !m_bypassAll
+//                 );
 
-                editor::update(false, true);
+//                 editor::update(false, true);
 
-                this->onClose(nullptr);
-            })
-                .id(fmt::format("select-button-{}", i))
-                .scaleToFit(SELECT_BUTTON_SIZE)
-                .parent(menu);
-        }
+//                 this->onClose(nullptr);
+//             })
+//                 .id(fmt::format("select-button-{}", i))
+//                 .scaleToFit(SELECT_BUTTON_SIZE)
+//                 .parent(menu);
+//         }
 
-        // im prolly never gonna rememebr to redo this unless i come back and redo the ui but in new silly api versions
-        // this isnt necessary
-        menu->updateLayout();
+//         // im prolly never gonna rememebr to redo this unless i come back and redo the ui but in new silly api versions
+//         // this isnt necessary
+//         menu->updateLayout();
 
-        auto selectedObjectModeToggle = *ui::toggler(
-            CircleButtonSprite::createWithSpriteFrameName("edit_areaModeBtn05_001.png", 0.75f, CircleBaseColor::Blue),
-            CircleButtonSprite::createWithSpriteFrameName("square_01_001.png", 0.75f, CircleBaseColor::Blue),
-            [this] (auto, bool toggled) {
-                m_bypassAll = toggled;
+//         auto selectedObjectModeToggle = *ui::toggler(
+//             CircleButtonSprite::createWithSpriteFrameName("edit_areaModeBtn05_001.png", 0.75f, CircleBaseColor::Blue),
+//             CircleButtonSprite::createWithSpriteFrameName("square_01_001.png", 0.75f, CircleBaseColor::Blue),
+//             [this] (auto, bool toggled) {
+//                 m_bypassAll = toggled;
 
-                Mod::get()->setSavedValue<bool>("better-select-all-bypass-all", m_bypassAll);
-            }
-        )
-            .id("selected-object-mode-toggle"_spr)
-            .scaleToFit(BUTTON_SIZE)
-            .pos((WIDTH - BACKGROUND_BUFFER) - BUTTON_SIZE / 2, BACKGROUND_BUFFER + BUTTON_SIZE / 2)
-            .parent(m_buttonMenu);
+//                 Mod::get()->setSavedValue<bool>("better-select-all-bypass-all", m_bypassAll);
+//             }
+//         )
+//             .id("selected-object-mode-toggle"_spr)
+//             .scaleToFit(BUTTON_SIZE)
+//             .pos((WIDTH - BACKGROUND_BUFFER) - BUTTON_SIZE / 2, BACKGROUND_BUFFER + BUTTON_SIZE / 2)
+//             .parent(m_buttonMenu);
         
-        m_selectedObjectMode = BetterSelectAll::saveState ? Mod::get()->getSavedValue<bool>("better-select-all-selected-object-mode") : false;
-        selectedObjectModeToggle->toggle(m_selectedObjectMode);
+//         m_selectedObjectMode = BetterSelectAll::saveState ? Mod::get()->getSavedValue<bool>("better-select-all-selected-object-mode") : false;
+//         selectedObjectModeToggle->toggle(m_selectedObjectMode);
 
-        auto bypassAllToggle = *ui::toggler(
-            CircleButtonSprite::createWithSpriteFrameName("GJ_filterIcon_001.png", 1.0f, CircleBaseColor::Green),
-            CircleButtonSprite::createWithSpriteFrameName("deleteFilter_none_001.png", 1.0f, CircleBaseColor::Gray),
-            [this] (auto, bool toggled) {
-                m_selectedObjectMode = toggled;
+//         auto bypassAllToggle = *ui::toggler(
+//             CircleButtonSprite::createWithSpriteFrameName("GJ_filterIcon_001.png", 1.0f, CircleBaseColor::Green),
+//             CircleButtonSprite::createWithSpriteFrameName("deleteFilter_none_001.png", 1.0f, CircleBaseColor::Gray),
+//             [this] (auto, bool toggled) {
+//                 m_selectedObjectMode = toggled;
 
-                Mod::get()->setSavedValue<bool>("better-select-all-selected-object-mode", m_selectedObjectMode);
-            }
-        )
-            .id("bypass-all-toggle"_spr)
-            .scaleToFit(BUTTON_SIZE)
-            .pos(ui::x(selectedObjectModeToggle), ui::y(selectedObjectModeToggle) + BUTTON_SIZE + PADDING)
-            .parent(m_buttonMenu);
+//                 Mod::get()->setSavedValue<bool>("better-select-all-selected-object-mode", m_selectedObjectMode);
+//             }
+//         )
+//             .id("bypass-all-toggle"_spr)
+//             .scaleToFit(BUTTON_SIZE)
+//             .pos(ui::x(selectedObjectModeToggle), ui::y(selectedObjectModeToggle) + BUTTON_SIZE + PADDING)
+//             .parent(m_buttonMenu);
 
-        m_bypassAll = BetterSelectAll::saveState ? Mod::get()->getSavedValue<bool>("better-select-all-bypass-all") : false;
-        bypassAllToggle->toggle(m_bypassAll);
+//         m_bypassAll = BetterSelectAll::saveState ? Mod::get()->getSavedValue<bool>("better-select-all-bypass-all") : false;
+//         bypassAllToggle->toggle(m_bypassAll);
 
-        return true;
-    }
+//         return true;
+//     }
 
-    BetterSelectAllPopup* BetterSelectAllPopup::create() {
-        auto ret = new BetterSelectAllPopup;
+//     BetterSelectAllPopup* BetterSelectAllPopup::create() {
+//         auto ret = new BetterSelectAllPopup;
 
-        if (!ret->init()) {
-            delete ret;
+//         if (!ret->init()) {
+//             delete ret;
 
-            return nullptr;
-        }
+//             return nullptr;
+//         }
 
-        ret->autorelease();
+//         ret->autorelease();
 
-        return ret;
-    } 
-}
+//         return ret;
+//     } 
+// }
