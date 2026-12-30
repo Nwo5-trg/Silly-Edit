@@ -120,57 +120,6 @@
             "default": "L",
             "enable-if": "Selection-Utils-Enabled"
         },
-        "Better Select All": {
-            "type": "title",
-            "name": "Better Select All"
-        },
-        "Better-Select-All-Enabled": {
-            "type": "bool",
-            "name": "Enabled",
-            "default": true
-        },
-        "Better Select All-open-popup": {
-            "type": "keybind",
-            "name": "Open Popup",
-            "category": "editor",
-            "default": "Shift+Ctrl+A",
-            "enable-if": "Better-Select-All-Enabled"
-        },
-        "Better Select All-select-all-key": {
-            "type": "keybind",
-            "name": "Select All",
-            "category": "editor",
-            "default": "Ctrl+A",
-            "enable-if": "Better-Select-All-Enabled"
-        },
-        "Better Select All-select-all-left-key": {
-            "type": "keybind",
-            "name": "Select All Left",
-            "category": "editor",
-            "default": "Ctrl+Left",
-            "enable-if": "Better-Select-All-Enabled"
-        },
-        "Better Select All-select-all-down-key": {
-            "type": "keybind",
-            "name": "Select All Down",
-            "category": "editor",
-            "default": "Ctrl+Down",
-            "enable-if": "Better-Select-All-Enabled"
-        },
-        "Better Select All-select-all-up-key": {
-            "type": "keybind",
-            "name": "Select All Up",
-            "category": "editor",
-            "default": "Ctrl+Up",
-            "enable-if": "Better-Select-All-Enabled"
-        },
-        "Better Select All-select-all-right-key": {
-            "type": "keybind",
-            "name": "Select All Right",
-            "category": "editor",
-            "default": "Ctrl+Right",
-            "enable-if": "Better-Select-All-Enabled"
-        },
         "Flood Fill": {
             "type": "title",
             "name": "Flood Fill"

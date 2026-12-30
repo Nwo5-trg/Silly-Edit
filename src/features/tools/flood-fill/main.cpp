@@ -169,7 +169,7 @@ namespace FF {
         auto self = editor::ui<FF::EditorUI>();
 
         feature.registerKeybind<"quick-fill">([self] (bool down, bool repeat) {
-            if (down && !repeat) {
+            if (down && !repeat && !editor::isPlaytesting()) {
                 self->quickFill();
             }
         });

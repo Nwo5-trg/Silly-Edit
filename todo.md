@@ -1,4 +1,5 @@
 # things i need to do before full release
+- find bindings for flip object x/y and use those instead of transformobjectcall cuz they deadass not working
 - make modifertype setting buttons their own thing that let u pick multiple modifiers
 - finish trigger ui feature
 - make a startpos disabled extra in group label shenanigans

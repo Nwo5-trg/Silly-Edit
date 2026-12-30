@@ -226,7 +226,7 @@ also u can make them chroma !
 
 faded preview of object at your cursor before you place it
 
-*this fucking feature took me so long because of so many dumb bugs so idegaf anymore*
+*this dumbass feature took me so long because of so many dumb bugs that were completely my fault so idegaf anymore*
 
 ### Miscellaneous
 #### Shenanigans

@@ -76,7 +76,26 @@ namespace DefaultObjectOptions {
             trigger->m_lineOpacity = 1.0f;
         }
 
-        if (trigger::category(obj) == trigger::Category::Area || trigger::category(obj) == trigger::Category::EditArea || trigger::category(obj) == trigger::Category::AdvancedEnter) {
+        if (obj->m_objectID == ObjectID::GradientTrigger) {
+            auto trigger = static_cast<GradientTriggerObject*>(obj);
+
+            trigger->m_blendingLayer = 1;
+            
+            trigger->m_blendingMode = 0;
+            trigger->m_gradientID = 0;
+            trigger->m_upBottomLeftID = 0;
+            trigger->m_downBottomRightID = 0;
+            trigger->m_leftTopLeftID = 0;
+            trigger->m_rightTopRightID = 0;
+            trigger->m_vertexMode = false;
+            trigger->m_disable = false;
+            trigger->m_disableAll = false;
+            trigger->m_previewOpacity = 1.0f;
+        }
+
+        const auto category = trigger::category(obj);
+
+        if (category == trigger::Category::Area || category == trigger::Category::EditArea || category == trigger::Category::AdvancedEnter) {
             auto trigger = static_cast<EnterEffectObject*>(obj);
 
             trigger->m_enterType = 0;
@@ -135,21 +154,36 @@ namespace DefaultObjectOptions {
             trigger->m_unk7fc = 0;
         }
 
-        if (obj->m_objectID == ObjectID::GradientTrigger) {
-            auto trigger = static_cast<GradientTriggerObject*>(obj);
+        if (category == trigger::Category::Shader) {
+            auto trigger = static_cast<ShaderGameObject*>(obj);
 
-            trigger->m_blendingLayer = 1;
-            
-            trigger->m_blendingMode = 0;
-            trigger->m_gradientID = 0;
-            trigger->m_upBottomLeftID = 0;
-            trigger->m_downBottomRightID = 0;
-            trigger->m_leftTopLeftID = 0;
-            trigger->m_rightTopRightID = 0;
-            trigger->m_vertexMode = false;
-            trigger->m_disable = false;
+            trigger->m_speed = 1.0f;
+            trigger->m_strength = 1.0f;
+            trigger->m_outer = 1.0f;
+            trigger->m_timeOff = 0.0f;
+            trigger->m_waveWidth = 1.0f;
+            trigger->m_targetX = 1.0f;
+            trigger->m_targetY = 1.0f;
+            trigger->m_fadeIn = 1.0f;
+            trigger->m_fadeOut = 1.0f;
+            trigger->m_screenOffsetX = 0.0f;
+            trigger->m_screenOffsetY = 0.0f;
+            trigger->m_invert = false;
+            trigger->m_inner = 0.0f;
+            trigger->m_maxSize = 0.0f;
+            trigger->m_flip = false;
+            trigger->m_rotate = false;
+            trigger->m_dual = false;
+            trigger->m_useX = false;
+            trigger->m_useY = false;
+            trigger->m_snapGrid = false;
+            trigger->m_hardEdges = false;
             trigger->m_disableAll = false;
-            trigger->m_previewOpacity = 1.0f;
+            trigger->m_zLayerMin = 0;
+            trigger->m_zLayerMax = 0;
+            trigger->m_animate = false;
+            trigger->m_relative = false;
+            trigger->m_editorDisabled = false;
         }
         
         return obj;

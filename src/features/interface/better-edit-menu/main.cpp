@@ -164,6 +164,8 @@ namespace BetterEditMenu {
             else if (name.contains("Rotate")) {
                 editMenu->createRotationShortcuts();
             }
+
+            self->recreateEditButtons();
         }
     }
 }

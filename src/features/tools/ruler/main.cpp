@@ -105,12 +105,12 @@ namespace Ruler {
         random::_getGenerator().seed(asp::SystemTime::now().timeSinceEpoch().seconds());
 
         feature.registerKeybind<"create-measurement-key">([self] (bool down, bool) {
-            if (down) {
+            if (down && !editor::isPlaytesting()) {
                 self->createMeasurement();
             }
         });
         feature.registerKeybind<"delete-last-measurement-key">([self] (bool down, bool repeat) {
-            if (down) {
+            if (down && !editor::isPlaytesting()) {
                 self->deleteMeasurement(repeat);
             }
         });

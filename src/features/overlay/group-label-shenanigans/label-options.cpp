@@ -40,10 +40,10 @@ namespace GroupLabelShenanigans {
 
         auto ptr = buf;
 
-        auto pushVal = [&] (int val, bool tryColorLabels, bool trySpecial) {
-            if (tryColorLabels && val >= 1000 && val <= 1014 && trigger::primaryTargetType(obj) == trigger::InputType::Color) {
-                const char* str = nullptr;
+        auto pushVal = [&] (int val) {
+            const char* str = nullptr;
 
+            if (val >= 1000 && val <= 1014 && trigger::primaryTargetType(obj) == trigger::InputType::Color) {
                 switch (val) {
                     case editor::constants::BACKGROUND_COLOR: str = "BG"; break;
                     case editor::constants::GROUND_COLOR: str = "G1"; break;
@@ -61,19 +61,22 @@ namespace GroupLabelShenanigans {
                     case editor::constants::MIDDLEGROUND_2_COLOR: str = "MG2"; break;
                     default: break;
                 }
-
-                if (str) {
-                    while (*str) {
-                        *(ptr++) = *(str++);
-                    }
-                    
-                    return;
+            }
+            else if (const auto id = obj->m_objectID; val == 0 && id == ObjectID::AdvancedFollowTrigger || id == ObjectID::ReTargetAdvancedFollowTrigger) {
+                if (const auto trigger = static_cast<AdvancedFollowTriggerObject*>(obj); trigger->m_targetPlayer1) {
+                    str = "P1";
+                }
+                else if (trigger->m_targetPlayer2) {
+                    str = "P2";
+                }
+                else if (trigger->m_followCPP) {
+                    str = "C";
+                }
+                else {
+                    str = "0";
                 }
             }
-
-            if (trySpecial && val >= -11 && val <= -1) {
-                const char* str = nullptr;
-
+            else if (val >= -11 && val <= -1) {
                 switch (val) {
                     case editor::constants::P1_AREA_SPECIAL_TARGET: str = "P1"; break;
                     case editor::constants::P2_AREA_SPECIAL_TARGET: str = "P2"; break;
@@ -88,14 +91,14 @@ namespace GroupLabelShenanigans {
                     case editor::constants::TOP_RIGHT_AREA_SPECIAL_TARGET: str = "TR"; break;
                     default: break;
                 }
+            }
 
-                if (str) {
-                    while (*str) {
-                        *(ptr++) = *(str++);
-                    }
-                    
-                    return;
+            if (str) {
+                while (*str) {
+                    *(ptr++) = *(str++);
                 }
+                
+                return;
             }
 
             if (const auto [out, ec] = std::to_chars(ptr, buf + (LabelOptions::BUF_SIZE - 1), val); ec == std::errc{}) {
@@ -129,7 +132,7 @@ namespace GroupLabelShenanigans {
                     break; }
                 }
 
-                pushVal(val, label == Label::Primary, label == Label::Secondary);
+                pushVal(val);
             }
         };
 
@@ -142,7 +145,7 @@ namespace GroupLabelShenanigans {
             }
         }
         else {
-            pushVal(trigger::primaryTarget(obj), true, true);
+            pushVal(trigger::primaryTarget(obj));
         }
 
         *ptr = '\0';

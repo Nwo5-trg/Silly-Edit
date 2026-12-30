@@ -73,7 +73,7 @@ namespace SelectionUtils {
         auto self = editor::ui<SelectionUtils::EditorUI>();
 
         feature.registerKeybind<"snap-selection">([self] (bool down, bool repeat) {
-            if (down && !repeat && !selection::empty()) {
+            if (down && !repeat && !selection::empty() && !editor::isPlaytesting()) {
                 self->snapSelection(selection::getFirst());
             }
         });

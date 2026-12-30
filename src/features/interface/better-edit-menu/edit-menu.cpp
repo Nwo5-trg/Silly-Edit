@@ -108,13 +108,17 @@ namespace BetterEditMenu {
                     .children(
                         m_moveAmountInput,
                         ui::circleButtonFrame(resources::frame::HORIZONTAL_ARROWS, [this] (auto) {
-                            editor::ui()->transformObjectCall(EditCommand::FlipX);
-                            editor::update();
+                            if (selection::count()) {
+                                editor::ui()->flipObjectsX(selection::get());
+                                editor::update();
+                            }
                         })
                             .scaleToFit(MOVE_INPUT_EXTRA_SIZE),
                         ui::circleButtonFrame(resources::frame::VERTICAL_ARROWS, [this] (auto) {
-                            editor::ui()->transformObjectCall(EditCommand::FlipX);
-                            editor::update();
+                            if (selection::count()) {
+                                editor::ui()->flipObjectsY(selection::get());
+                                editor::update();
+                            }
                         })
                             .scaleToFit(MOVE_INPUT_EXTRA_SIZE)
                     ),
@@ -129,49 +133,33 @@ namespace BetterEditMenu {
                     .children(
                         // this ordering doesnt have any logic behind it icl its js wat works after a bit of trial and error
                         ui::button(EditorButtonSprite::createWithSprite("direction-5.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
-                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
-
-                            if (res.isErr() || selection::empty()) {
-                                return;
+                            if (const auto res = utils::numFromString<float>(m_moveAmountInput->getString()); res.isOk() && selection::count()) {
+                                object::moveBy(selection::get(), {res.unwrap(), 0.0f}, true);
+                                editor::update();
                             }
-
-                            object::moveBy(selection::get(), {res.unwrap(), 0.0f}, true);
-                            editor::update();
                         })
                             .scaleToFit(MOVE_BUTTON_SIZE)
                             .layoutBreakLine(),
                         ui::button(EditorButtonSprite::createWithSprite("direction-7.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
-                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
-
-                            if (res.isErr() || selection::empty()) {
-                                return;
+                            if (const auto res = utils::numFromString<float>(m_moveAmountInput->getString()); res.isOk() && selection::count()) {
+                                object::moveBy(selection::get(), {0.0f, -res.unwrap()}, true);
+                                editor::update();
                             }
-
-                            object::moveBy(selection::get(), {0.0f, -res.unwrap()}, true);
-                            editor::update();
                         })
                             .scaleToFit(MOVE_BUTTON_SIZE),
                         ui::button(EditorButtonSprite::createWithSprite("direction-1.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
-                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
-
-                            if (res.isErr() || selection::empty()) {
-                                return;
+                            if (const auto res = utils::numFromString<float>(m_moveAmountInput->getString()); res.isOk() && selection::count()) {
+                                object::moveBy(selection::get(), {0.0f, res.unwrap()}, true);
+                                editor::update();
                             }
-
-                            object::moveBy(selection::get(), {0.0f, res.unwrap()}, true);
-                            editor::update();
                         })
                             .scaleToFit(MOVE_BUTTON_SIZE)
                             .layoutBreakLine(),
                         ui::button(EditorButtonSprite::createWithSprite("direction-3.png"_spr, 0.85f, EditorBaseColor::Green), [this] (auto) {
-                            const auto res = utils::numFromString<float>(m_moveAmountInput->getString());
-
-                            if (res.isErr() || selection::empty()) {
-                                return;
+                            if (const auto res = utils::numFromString<float>(m_moveAmountInput->getString()); res.isOk() && selection::count()) {
+                                object::moveBy(selection::get(), {-res.unwrap(), 0.0f}, true);
+                                editor::update();
                             }
-
-                            object::moveBy(selection::get(), {-res.unwrap(), 0.0f}, true);
-                            editor::update();
                         })
                             .scaleToFit(MOVE_BUTTON_SIZE)
                     )

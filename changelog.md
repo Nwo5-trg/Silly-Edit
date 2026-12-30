@@ -1,4 +1,8 @@
 ## v0.2.0-beta.12
+**Added**
+
+- advanced follow trigger targets to group label shenanigans
+
 **Removed**
 
 - disabled better select all for now since its dumb and needs a rework
@@ -8,11 +12,15 @@
 - make double click edit object a bit nicer to use
 - link controls showing for some reason when enabling noclip in playtest
 - more default object options init fixes whats new
+- removed some unnecessary profanity
+- better edit menu flip x/y buttons
+- group label shenanigans with some triggers
+- some keybinds affecting playtest when they shouldnt
 
 ## v0.2.0-beta.11
 **Fixed**
 
-- better select all being kinda fucked
+- better select all screwing up button callbacks in edit tools
 
 ## v0.2.0-beta.10
 **Fixed**
@@ -117,7 +125,7 @@
 
 **Changed**
 
-- visual tweaks to context menu (pls let lmk how to make it look better i still think it looks like shit)
+- visual tweaks to context menu (pls let lmk how to make it look better i still think it looks bad)
 
 ## v0.2.0-beta.1 (fuck semver fr)
 2.2091 support

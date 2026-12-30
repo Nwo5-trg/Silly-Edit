@@ -37,10 +37,16 @@ namespace CM {
             editor::ui()->toggleMode(editor::ui()->m_viewModeBtn);
         }},
         Option{"Flip X", [] (bool) {
-            editor::ui()->transformObjectCall(EditCommand::FlipX);
+            if (selection::count()) {
+                editor::ui()->flipObjectsY(selection::get());
+                editor::update();
+            }
         }},
         Option{"Flip Y", [] (bool) {
-            editor::ui()->transformObjectCall(EditCommand::FlipY);
+            if (selection::count()) {
+                editor::ui()->flipObjectsY(selection::get());
+                editor::update();
+            }
         }},
         Option{{"Scale", "Scale XY"}, [] (bool specialDown) {
             if (editor::ui()->m_scaleControl->isVisible()) {
@@ -153,7 +159,9 @@ namespace CM {
                 }
             }
 
-            editor::setLayer(layer.value());
+            if (layer.has_value()) {
+                editor::setLayer(layer.value());
+            }
         }}
     };}
 
