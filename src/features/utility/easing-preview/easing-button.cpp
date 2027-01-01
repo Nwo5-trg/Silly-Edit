@@ -21,7 +21,7 @@ namespace EasingPreview {
         m_exponent = exponent;
 
         Setup(this)
-            .callback([easing = easing, callback = std::move(callback)] (EasingButton*) mutable {
+            .callback([easing = easing, callback = std::move(callback)] (EasingButton*) {
                 callback(easing);
             })
             .id("select-easing-button"_spr);

@@ -48,7 +48,7 @@ namespace sillyedit::features {
             const static auto enabledkey = fmt::format("{}-Enabled", geode::utils::string::replace(m_id, " ", "-"));
 
             node->addEventListener(geode::KeybindSettingPressedEvent(geode::Mod::get(), fmt::format("{}-{}", m_id, std::string{Keybind.data()})), 
-            [this, callback = std::move(callback)] (const geode::Keybind&, bool down, bool repeat, double) mutable {
+            [this, callback = std::move(callback)] (const geode::Keybind&, bool down, bool repeat, double) {
                 if (this->enabled() && geode::Mod::get()->getSettingValue<bool>(enabledkey)) {
                     callback(down, repeat);
                 }
