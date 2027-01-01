@@ -142,7 +142,7 @@ namespace FF {
         }
 
         if (center) {
-            objs->removeObject(center, false);
+            objs->removeObject(center);
 
             this->createFromRects(
                 FF::gridFloodFill(std::move(FF::rectsFromObjects(objs)), FF::rectFromObject(center), false), objs, center, false
