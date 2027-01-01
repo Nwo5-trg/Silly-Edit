@@ -21,7 +21,7 @@ namespace Scribble {
 
 
     bool EditorUI::handleEditorAction(int action, bool down, double timestamp) {
-        if (down && action == std::to_underlying(GJActionID::Undo) && alpha::editor_tabs::getCurrentTabID() == "scribble"_spr) {
+        if (Scribble::enabled() && down && action == std::to_underlying(GJActionID::Undo) && !editor::isPlaytesting() && alpha::editor_tabs::getCurrentTabID() == "scribble"_spr) {
             auto fields = m_fields.self();
 
             if (fields->scribbleTouch) {

@@ -37,16 +37,12 @@ namespace CM {
             editor::ui()->toggleMode(editor::ui()->m_viewModeBtn);
         }},
         Option{"Flip X", [] (bool) {
-            if (selection::count()) {
-                editor::ui()->flipObjectsY(selection::get());
-                editor::update();
-            }
+            object::setFlip(selection::get(), object::Flip::X, true);
+            editor::update();
         }},
         Option{"Flip Y", [] (bool) {
-            if (selection::count()) {
-                editor::ui()->flipObjectsY(selection::get());
-                editor::update();
-            }
+            object::setFlip(selection::get(), object::Flip::Y, true);
+            editor::update();
         }},
         Option{{"Scale", "Scale XY"}, [] (bool specialDown) {
             if (editor::ui()->m_scaleControl->isVisible()) {

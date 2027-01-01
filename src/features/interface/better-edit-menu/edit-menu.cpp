@@ -108,17 +108,13 @@ namespace BetterEditMenu {
                     .children(
                         m_moveAmountInput,
                         ui::circleButtonFrame(resources::frame::HORIZONTAL_ARROWS, [this] (auto) {
-                            if (selection::count()) {
-                                editor::ui()->flipObjectsX(selection::get());
-                                editor::update();
-                            }
+                            object::setFlip(selection::get(), object::Flip::X, true);
+                            editor::update();
                         })
                             .scaleToFit(MOVE_INPUT_EXTRA_SIZE),
                         ui::circleButtonFrame(resources::frame::VERTICAL_ARROWS, [this] (auto) {
-                            if (selection::count()) {
-                                editor::ui()->flipObjectsY(selection::get());
-                                editor::update();
-                            }
+                            object::setFlip(selection::get(), object::Flip::Y, true);
+                            editor::update();
                         })
                             .scaleToFit(MOVE_INPUT_EXTRA_SIZE)
                     ),

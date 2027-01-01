@@ -33,39 +33,4 @@ namespace sillyedit::utils {
 
         return id <= editor::constants::MAX_OBJECT_ID && localTriggerInfoArray[id].isTrigger();
     }
-
-    CCTextInputNode* findUITextInputs(cocos2d::CCPoint pos) {
-        std::vector<CCTextInputNode*> inputs;
-
-        auto find = [&] (this auto&& self, CCNode* node) -> void {
-            for (auto node : node->getChildrenExt()) {
-                if (!node->isVisible()) {
-                    continue;
-                }
-
-                if (node->getChildrenCount() >= 3 && typeinfo_cast<CCTextInputNode*>(node)) {
-                    inputs.push_back(static_cast<CCTextInputNode*>(node));
-                }
-                else {
-                    self(node);
-                }
-            }
-        };
-
-        for (auto node : std::initializer_list<CCNode*>{editor::ui()->m_scaleControl, editor::ui()->m_rotationControl, editor::ui()->m_transformControl, editor::ui()}) {
-            find(node);
-            
-            for (auto input : inputs) {
-                const auto rect = input->boundingBox();
-
-                if (CCRect{rect.origin - rect.size / 2, rect.size}.containsPoint(
-                    input->getParent()->convertToNodeSpace(pos)
-                )) {
-                    return input;
-                }
-            }
-        }
-
-        return nullptr;
-    }
 }

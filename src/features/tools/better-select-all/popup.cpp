@@ -27,7 +27,7 @@
 //         for (int i = 0; i < 9; i++) {
 //             ui::button(EditorButtonSprite::createWithSprite(fmt::format("direction-{}.png"_spr, i).c_str(), 1.0f, EditorBaseColor::Gray), [this, i] (auto) {
 //                 selection::add(
-//                     getObjectsWithDirection(enum_cast<SelectDirection>(i), m_selectedObjectMode), 
+//                     getObjectsWithDirection(static_cast<SelectDirection>(i), m_selectedObjectMode), 
 //                     true, !m_bypassAll
 //                 );
 

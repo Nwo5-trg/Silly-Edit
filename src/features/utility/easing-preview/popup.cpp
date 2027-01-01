@@ -51,11 +51,11 @@ namespace EasingPreview {
             else {
                 const auto rate = prop == 30 ? popup->m_easingRate : popup->getValue(prop == 242 ? 243 : 249);
                 
-                button = Setup(EasingButton::create(enum_cast<EasingType>(i), type, rate, [this, prop, popup] (EasingType easingType) {
+                button = Setup(EasingButton::create(static_cast<EasingType>(i), type, rate, [this, prop, popup] (EasingType easingType) {
                     popup->valueChanged(prop, std::to_underlying(easingType));
 
                     if (prop == 30) {
-                        popup->m_easingType = enum_cast<EasingType>(easingType);
+                        popup->m_easingType = static_cast<EasingType>(easingType);
                         
                         popup->updateEaseLabel();
                         popup->toggleEaseRateVisibility();

@@ -13,6 +13,7 @@
 - add the custom filters feature in whatever way i eventually decide
 - create gradient with selection button (or if nothings selected create a square of objects)
 - mayb add warning to vanilla settings popup or hell prolly js disable it all together theres prolly an event i can listen to or smth
+- make snap work better with rotated objects
 - make keybind stuff use my new sillyapi settingcache system
 - add view tab buttons for trigger indicators
 - make feature logos a bit bigger in settings popup

@@ -16,6 +16,7 @@ namespace TriggerTypeBoxes {
         }
 
         auto trigger = static_cast<EffectGameObject*>(obj);
+        const CCSize scale{trigger->m_scaleX, trigger->m_scaleY};
 
         if (trigger->m_isTouchTriggered && TriggerTypeBoxes::touchTriggerIndicators) {
             const auto pos = ccAdd(
@@ -31,10 +32,13 @@ namespace TriggerTypeBoxes {
                 opacity
             );
 
+            const auto touchRadius = TriggerTypeBoxes::touchTriggerSize / 2;
+            const auto touchMultiRadius = touchRadius + TriggerTypeBoxes::multiTriggerDistance / 2;
+
             if (trigger->m_isMultiTriggered && TriggerTypeBoxes::multiTriggerIndicators) {
                 draw->drawRect(
-                    ccSub(pos, TriggerTypeBoxes::touchTriggerSize / 2 + TriggerTypeBoxes::multiTriggerDistance / 2),
-                    ccAdd(pos, TriggerTypeBoxes::touchTriggerSize / 2 + TriggerTypeBoxes::multiTriggerDistance / 2), Col::Clear,
+                    pos - scale * touchMultiRadius,
+                    pos + scale * touchMultiRadius, Col::Clear,
                     TriggerTypeBoxes::thickness / (TriggerTypeBoxes::scaleWithZoom ? editor::zoom() : 1.0f),
                     color_cast<ccColor4F>(misc::setOpacity(
                         col, sillyedit::utils::modifyOpacity(col.a, TriggerTypeBoxes::multiTriggerOpacity.get())
@@ -43,7 +47,8 @@ namespace TriggerTypeBoxes {
             }
 
             draw->drawRect(
-                ccSub(pos, TriggerTypeBoxes::touchTriggerSize / 2), ccAdd(pos, TriggerTypeBoxes::touchTriggerSize / 2),
+                pos - scale * touchRadius,
+                pos + scale * touchRadius,
                 color_cast<ccColor4F>(misc::setOpacity(
                     col, sillyedit::utils::modifyOpacity(col.a, TriggerTypeBoxes::touchTriggerFill.get())
                 )),
@@ -67,9 +72,12 @@ namespace TriggerTypeBoxes {
                 opacity
             );
 
+            const auto spawnRadius = TriggerTypeBoxes::spawnTriggerSize / 2;
+            const auto spawnMultiRadius = spawnRadius + TriggerTypeBoxes::multiTriggerDistance / 2;
+
             if (trigger->m_isMultiTriggered && TriggerTypeBoxes::multiTriggerIndicators) {
-                draw->drawCircle(
-                    pos, TriggerTypeBoxes::spawnTriggerSize / 2 + TriggerTypeBoxes::multiTriggerDistance / 2, Col::Clear, 32,
+                draw->drawEllipse(
+                    pos, scale * spawnMultiRadius, Col::Clear, 32,
                     TriggerTypeBoxes::thickness / (TriggerTypeBoxes::scaleWithZoom ? editor::zoom() : 1.0f),
                     color_cast<ccColor4F>(misc::setOpacity(
                         col, sillyedit::utils::modifyOpacity(col.a, TriggerTypeBoxes::multiTriggerOpacity.get())
@@ -77,8 +85,8 @@ namespace TriggerTypeBoxes {
                 );
             }
 
-            draw->drawCircle(
-                pos, TriggerTypeBoxes::spawnTriggerSize / 2,
+            draw->drawEllipse(
+                pos, scale * spawnRadius,
                 color_cast<ccColor4F>(misc::setOpacity(
                     col, sillyedit::utils::modifyOpacity(col.a, TriggerTypeBoxes::spawnTriggerFill.get())
                 )),

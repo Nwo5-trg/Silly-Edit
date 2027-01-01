@@ -21,7 +21,7 @@ namespace EasingPreview {
         m_exponent = exponent;
 
         Setup(this)
-            .callback([easing = easing, callback = std::move(callback)] (EasingButton*) {
+            .callback([easing = easing, callback = std::move(callback)] (EasingButton*) mutable {
                 callback(easing);
             })
             .id("select-easing-button"_spr);
@@ -43,7 +43,7 @@ namespace EasingPreview {
             CCSpawn::create(
                 GameToolbox::getEasedAction(
                     CCMoveBy::create(EasingPreview::animationDuration, {0.0f, ui::h(m_drawnode)}),
-                    enum_cast<int>(m_easing), m_exponent
+                    std::to_underlying(m_easing), m_exponent
                 ),
                 CCMoveBy::create(EasingPreview::animationDuration, {ui::w(m_drawnode), 0.0f}),
                 nullptr
@@ -72,7 +72,7 @@ namespace EasingPreview {
 
                 action = GameToolbox::getEasedAction(
                     CCMoveTo::create(EasingPreview::animationDuration, {SIZE.width - (SPRITE_SIZE + PADDING) / 2, SIZE.height / 2}),
-                    enum_cast<int>(m_easing), m_exponent
+                    std::to_underlying(m_easing), m_exponent
                 );
                 returnAction = CCMoveTo::create(0.0f, {(SPRITE_SIZE + PADDING) / 2, SIZE.height / 2});
             break; }
@@ -81,7 +81,7 @@ namespace EasingPreview {
 
                 action = GameToolbox::getEasedAction(
                     CCRotateBy::create(EasingPreview::animationDuration, 360.0f),
-                    enum_cast<int>(m_easing), m_exponent
+                    std::to_underlying(m_easing), m_exponent
                 );
             break; }
             case PreviewType::Scale: {
@@ -89,7 +89,7 @@ namespace EasingPreview {
                 
                 action = GameToolbox::getEasedAction(
                     CCScaleTo::create(EasingPreview::animationDuration, SIZE.height / SPRITE_SIZE - PADDING),
-                    enum_cast<int>(m_easing), m_exponent
+                    std::to_underlying(m_easing), m_exponent
                 );
                 returnAction = CCScaleTo::create(0.0f, m_sprite->getScale());
             break; }

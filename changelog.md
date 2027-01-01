@@ -14,8 +14,14 @@
 - more default object options init fixes whats new
 - removed some unnecessary profanity
 - better edit menu flip x/y buttons
+- scale shortcuts with tinker
+- trigger type boxes with scaled triggers
 - group label shenanigans with some triggers
 - some keybinds affecting playtest when they shouldnt
+
+**Internal**
+
+- some code cleanup
 
 ## v0.2.0-beta.11
 **Fixed**

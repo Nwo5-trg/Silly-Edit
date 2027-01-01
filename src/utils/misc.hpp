@@ -8,10 +8,6 @@ namespace sillyedit::settings {
 }
 
 namespace sillyedit::utils {
-    constexpr unsigned char modifyOpacity(unsigned char opacity, unsigned char by) {
-        return by ? static_cast<unsigned char>(std::clamp(opacity / (255.0f / by), 0.0f, 255.0f)) : 0;
-    }
-
     std::pair<float, float> getChromaSettings();
 
     template<typename T = cocos2d::ccColor4F, typename U = float>
@@ -23,11 +19,13 @@ namespace sillyedit::utils {
 
     bool triggerHasBodyOffset(int id);
 
+    GEODE_INLINE constexpr unsigned char modifyOpacity(unsigned char opacity, unsigned char by) noexcept {
+        return by ? static_cast<unsigned char>(std::clamp(opacity / (255.0f / by), 0.0f, 255.0f)) : 0;
+    }
+
     GEODE_INLINE constexpr float pointDistanceSQFast(float x1, float x2, float y1, float y2) noexcept {
         return (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
     }
-
-    // these help *a lot* btw
     inline constexpr auto localTriggerInfoArray = nwo5::editor::trigger::impl::createTriggerInfoArray();
     GEODE_INLINE inline bool isTriggerFast(GameObject* obj) noexcept {
         return obj->m_classType == GameObjectClassType::Effect && (obj->m_isTrigger || localTriggerInfoArray[std::min(obj->m_objectID, nwo5::editor::constants::MAX_OBJECT_ID)].isTrigger());
@@ -46,7 +44,4 @@ namespace sillyedit::utils {
 
         return false;
     }
-
-    // remind me to js move this to selection utils or smth cuz its only used there anyway and its dumb and stupod
-    CCTextInputNode* findUITextInputs(cocos2d::CCPoint pos);
 }

@@ -8,6 +8,41 @@
 using namespace geode::prelude;
 using namespace nwo5::ui::prelude;
 
+static CCTextInputNode* findUITextInputs(cocos2d::CCPoint pos) {
+    std::vector<CCTextInputNode*> inputs;
+
+    auto find = [&] (this auto&& self, CCNode* node) -> void {
+        for (auto node : node->getChildrenExt()) {
+            if (!node->isVisible()) {
+                continue;
+            }
+
+            if (node->getChildrenCount() >= 3 && typeinfo_cast<CCTextInputNode*>(node)) {
+                inputs.push_back(static_cast<CCTextInputNode*>(node));
+            }
+            else {
+                self(node);
+            }
+        }
+    };
+
+    for (auto node : std::initializer_list<CCNode*>{editor::ui()->m_scaleControl, editor::ui()->m_rotationControl, editor::ui()->m_transformControl, editor::ui()}) {
+        find(node);
+        
+        for (auto input : inputs) {
+            const auto rect = input->boundingBox();
+
+            if (CCRect{rect.origin - rect.size / 2, rect.size}.containsPoint(
+                input->getParent()->convertToNodeSpace(pos)
+            )) {
+                return input;
+            }
+        }
+    }
+
+    return nullptr;
+}
+
 namespace Shenanigans {
     bool EditorWindowPopup::initWindow(GD::EditorUI* editorUI, float width, float height, int windowID, int unused) {
         if (Shenanigans::enabled() && Shenanigans::bypassEditorWindowScale && !m_isEmotePicker && m_resizeMode == 2) {
@@ -97,7 +132,7 @@ namespace Shenanigans {
 
             const auto world = self->getTouchPoint(touch, nullptr);
 
-            if ((trySingleSelect || tryEmptyDeselect || tryDoubleClick) && !sillyedit::utils::findUITextInputs(world)) {
+            if ((trySingleSelect || tryEmptyDeselect || tryDoubleClick) && !findUITextInputs(world)) {
                 auto objs = editor::layer()->objectsAtPosition(self->m_editorLayer->m_objectLayer->convertToNodeSpace(world));
 
                 if (!objs->count() && tryEmptyDeselect) {

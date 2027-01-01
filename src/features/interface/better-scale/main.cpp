@@ -81,11 +81,11 @@ namespace BetterScale {
     }
 
     void GJScaleControl::updateInputValues() {
-        auto fields = m_fields.self();
-
-        if (!fields->scaleInput || !fields->scaleXInput || !fields->scaleYInput) {
+        if (selection::empty()) {
             return;
         }
+        
+        auto fields = m_fields.self();
 
         CCSize max{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
 
@@ -94,9 +94,22 @@ namespace BetterScale {
             max.height = std::max(max.height, obj->m_scaleY);
         }
 
-        fields->scaleInput->setString(misc::formatFloat(std::max(max.width, max.height)));
-        fields->scaleXInput->setString(misc::formatFloat(max.width));
-        fields->scaleYInput->setString(misc::formatFloat(max.height));
+        if (fields->scaleInput && fields->scaleXInput && fields->scaleYInput) {
+            fields->scaleInput->setString(misc::formatFloat(std::max(max.width, max.height)));
+            fields->scaleXInput->setString(misc::formatFloat(max.width));
+            fields->scaleYInput->setString(misc::formatFloat(max.height));
+        }
+        else if (fields->tinkerLoaded) {
+            if (auto input = *Query(this).byID("scale-xy-container").byID<TextInput>("scale-input"_tinker)) {
+                input->setString(fmt::format("{:.3f}", std::max(max.width, max.height)));
+            }
+            if (auto input = *Query(this).byID("scale-x-container").byID<TextInput>("scale-x-input"_tinker)) {
+                input->setString(fmt::format("{:.3f}", max.width));
+            }
+            if (auto input = *Query(this).byID("scale-y-container").byID<TextInput>("scale-y-input"_tinker)) {
+                input->setString(fmt::format("{:.3f}", max.height));
+            }
+        }
     }
 
     void GJScaleControl::updateCustomNodes() {
@@ -321,18 +334,6 @@ namespace BetterScale {
             .pos(ui::w(containerY) / 2, ui::y(m_scaleYLabel) + SHORTCUT_SPACE)
             .parent(containerY);
         fields->scaleXYNodes.push_back(fields->shortcutsYMenu);
-
-        if (sillyedit::utils::isBetterEditLoaded()) {
-            for (auto node : this->getChildrenExt()) {
-                if (node->getID().view().contains(BETTER_EDIT_ID)) {
-                    node->setScale(0.0f);
-
-                    if (auto label = typeinfo_cast<TextInput*>(node)) {
-                        label->setEnabled(false);
-                    }
-                }
-            }
-        }
 
         this->updateShortcuts();
 
